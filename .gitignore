@@ -1,0 +1,14 @@
+venv/
+__pycache__/
+*.pyc
+.env
+*.pt
+*.onnx
+runs/
+.DS_Store
+# Bỏ qua mọi thứ trong bus_ai_core
+bus_ai_core/*
+
+# Cho phép theo dõi lại 2 file cần push
+!bus_ai_core/main_onboard_ai.py
+!bus_ai_core/main_station_ai.py
