@@ -45,7 +45,7 @@ function FollowPosition({ position }: { position?: LatLng }) {
   return null
 }
 
-/** Fallback map (OpenStreetMap) used when no Google Maps API key is configured. */
+/** Fallback map (OpenStreetMap, OSM France tiles) used when no Google Maps API key is configured. */
 export default function LeafletMap({
   center,
   zoom = 15,
@@ -67,9 +67,13 @@ export default function LeafletMap({
       className="size-full"
       attributionControl
     >
+      {/* OpenStreetMap France tile server: free, no key. tile.openstreetmap.org is not used because
+          some Vietnamese networks block its DNS, which leaves the map blank. */}
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · tiles <a href="https://www.openstreetmap.fr">OSM France</a>'
+        url="https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png"
+        subdomains="abc"
+        maxZoom={20}
       />
       {segments.map((segment, i) => (
         <Polyline
