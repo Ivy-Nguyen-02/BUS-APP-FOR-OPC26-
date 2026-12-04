@@ -7,6 +7,7 @@ __v0_jsx-dev-runtime.ts
 .vercel/
 
 # Environment variables
+.env
 .env*.local
 
 # Common ignores
@@ -16,3 +17,17 @@ node_modules
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Python / AI
+venv/
+__pycache__/
+*.pyc
+*.pt
+*.onnx
+runs/
+# Bỏ qua mọi thứ trong bus_ai_core
+bus_ai_core/*
+
+# Cho phép theo dõi lại 2 file cần push
+!bus_ai_core/main_onboard_ai.py
+!bus_ai_core/main_station_ai.py
