@@ -1,14 +1,35 @@
+# v0 sandbox internal files
+__v0_runtime_loader.js
+__v0_devtools.tsx
+__v0_jsx-dev-runtime.ts
+.snowflake/
+.v0-trash/
+.vercel/
+
+# Environment variables
+.env
+.env*.local
+
+# Common ignores
+node_modules
+.next/
+.DS_Store
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# Python / AI
 venv/
 __pycache__/
 *.pyc
-.env
 *.pt
 *.onnx
 runs/
-.DS_Store
 # Bỏ qua mọi thứ trong bus_ai_core
 bus_ai_core/*
 
-# Cho phép theo dõi lại 2 file cần push
+# Cho phép theo dõi lại các file cần push
 !bus_ai_core/main_onboard_ai.py
 !bus_ai_core/main_station_ai.py
+!bus_ai_core/on_board_ai.bat
+!bus_ai_core/run_bus_ai.bat
