@@ -4,31 +4,48 @@ import { useMemo } from 'react'
 import { Gauge } from 'lucide-react'
 import { BusMap, type MapStop } from '@/components/map'
 import type { DriverProfile } from '@/lib/driver-auth'
+import { useLiveStatus } from '@/lib/use-live-status'
 import { useTripSimulation, type TrafficLevel } from '@/lib/use-trip-simulation'
 import { cn } from '@/lib/utils'
+import { LivePanel } from './live-panel'
 import { QuickActions } from './quick-actions'
 import { StatusBar } from './status-bar'
-import { StopAssistant } from './stop-assistant'
+import { StopAssistant, type DriverStop } from './stop-assistant'
 
 const TRAFFIC_LABEL: Record<TrafficLevel, string> = { free: 'Thông thoáng', busy: 'Đông xe', jam: 'Ùn tắc' }
 const TRAFFIC_DOT: Record<TrafficLevel, string> = { free: 'bg-traffic-free', busy: 'bg-traffic-busy', jam: 'bg-traffic-jam' }
 
 export function DriverDashboard({ driver }: { driver: DriverProfile }) {
   const sim = useTripSimulation()
+  const live = useLiveStatus('/api/driver/live')
+  const assistance = useMemo(() => live?.assistance ?? [], [live])
+
+  // Camera counts replace the simulated ones wherever a station camera is online.
+  const stops = sim.stops.map((s): typeof s & DriverStop => {
+    const camera = live?.stops[s.id]
+    return {
+      ...s,
+      waiting: camera?.waiting ?? s.waiting,
+      fromCamera: Boolean(camera),
+      cameraBlocked: camera?.cameraBlocked ?? false,
+      assisted: assistance.some((a) => a.stopId === s.id),
+    }
+  })
+  const nextStop = stops.find((s) => s.id === sim.nextStop.id) ?? stops[stops.length - 1]
 
   const mapStops: MapStop[] = useMemo(
     () =>
-      sim.stops.map((s) => ({
+      stops.map((s) => ({
         id: s.id,
         name: s.passed ? s.name : `${s.name} · ${s.waiting} người chờ`,
         position: s.position,
         badge: s.passed ? undefined : String(s.waiting),
         tone: s.passed ? 'muted' : 'driver',
-        highlight: s.id === sim.nextStop.id,
+        highlight: s.id === nextStop.id,
       })),
     // Recompute only when the visible stop data changes, not on every movement tick.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [sim.nextStop.id, sim.stops.map((s) => `${s.id}${s.waiting}${s.passed}`).join()],
+    [nextStop.id, stops.map((s) => `${s.id}${s.waiting}${s.passed}`).join()],
   )
 
   return (
@@ -90,8 +107,9 @@ export function DriverDashboard({ driver }: { driver: DriverProfile }) {
           <QuickActions position={sim.position} />
         </section>
 
-        <aside className="lg:w-[380px] lg:overflow-y-auto">
-          <StopAssistant nextStop={sim.nextStop} stops={sim.stops} />
+        <aside className="flex flex-col gap-3 lg:w-[380px] lg:overflow-y-auto">
+          <LivePanel vehicle={live?.vehicles[driver.vehicleId]} assistance={assistance} />
+          <StopAssistant nextStop={nextStop} stops={stops} />
         </aside>
       </main>
     </div>

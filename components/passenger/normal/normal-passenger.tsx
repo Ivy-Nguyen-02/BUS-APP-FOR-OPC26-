@@ -5,7 +5,8 @@ import { BusFront, Compass, Route, Star, type LucideIcon } from 'lucide-react'
 import { AccessibilityToggle } from '@/components/accessibility-toggle'
 import { BusMap, type MapSegment, type MapStop } from '@/components/map'
 import { SwitchRoleButton } from '@/components/switch-role-button'
-import { MAP_COLORS, NEARBY_STOPS, ROUTE_08_SEGMENTS, ROUTE_08_STOPS, USER_LOCATION } from '@/lib/bus-data'
+import { MAP_COLORS, NEARBY_STOPS, ROUTE_08_SEGMENTS, ROUTE_08_STOPS, USER_LOCATION, type BusRoute } from '@/lib/bus-data'
+import { useLiveStatus } from '@/lib/use-live-status'
 import { DEFAULT_HELP_MESSAGE } from '@/lib/speech'
 import { cn } from '@/lib/utils'
 import { ExploreTab } from './explore-tab'
@@ -21,24 +22,32 @@ const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: 'favorites', label: 'Yêu thích', icon: Star },
 ]
 
-const NEARBY_MARKERS: MapStop[] = NEARBY_STOPS.map((s) => ({
-  id: s.id,
-  name: `${s.name} · ${s.waiting} người đang chờ`,
-  position: s.position,
-}))
+export function NormalPassenger({ routes }: { routes: BusRoute[] }) {
+  const live = useLiveStatus()
+  const waitingKey = NEARBY_STOPS.map((s) => live?.stops[s.id]?.waiting ?? s.waiting).join()
+  const nearbyMarkers: MapStop[] = useMemo(
+    () =>
+      NEARBY_STOPS.map((s) => ({
+        id: s.id,
+        name: `${s.name} · ${live?.stops[s.id]?.waiting ?? s.waiting} người đang chờ`,
+        position: s.position,
+      })),
+    // Rebuild markers only when a waiting count changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [waitingKey],
+  )
 
-export function NormalPassenger() {
   const [tab, setTab] = useState<Tab>('explore')
   const [destination, setDestination] = useState('')
   const [selectedRoute, setSelectedRoute] = useState<string | null>(null)
 
   const { segments, stops } = useMemo(() => {
-    if (selectedRoute !== '08') return { segments: [] as MapSegment[], stops: NEARBY_MARKERS }
+    if (selectedRoute !== '08') return { segments: [] as MapSegment[], stops: nearbyMarkers }
     return {
       segments: [{ positions: ROUTE_08_SEGMENTS.flat(), color: MAP_COLORS.passenger, weight: 6 }],
       stops: ROUTE_08_STOPS.map((s) => ({ id: s.id, name: s.name, position: s.position })),
     }
-  }, [selectedRoute])
+  }, [selectedRoute, nearbyMarkers])
 
   function plan(value: string) {
     setDestination(value)
@@ -92,13 +101,13 @@ export function NormalPassenger() {
         </div>
 
         <main className="flex-1 overflow-y-auto bg-muted/40 px-4 pb-28 pt-5 lg:w-[440px] lg:flex-none lg:border-r lg:pb-8">
-          {tab === 'explore' && <ExploreTab onPlan={plan} onSelectRoute={selectRoute} />}
+          {tab === 'explore' && <ExploreTab live={live} onPlan={plan} onSelectRoute={selectRoute} />}
           {tab === 'plan' && <PlannerTab key={destination} initialDestination={destination} />}
-          {tab === 'routes' && <RoutesTab selectedRoute={selectedRoute} onSelectRoute={setSelectedRoute} />}
+          {tab === 'routes' && <RoutesTab routes={routes} selectedRoute={selectedRoute} onSelectRoute={setSelectedRoute} />}
           {tab === 'favorites' && (
             <div className="flex flex-col gap-3">
               <h2 className="text-lg font-bold">Tuyến yêu thích</h2>
-              <RoutesTab selectedRoute={selectedRoute} onSelectRoute={setSelectedRoute} onlyFavorites />
+              <RoutesTab routes={routes} selectedRoute={selectedRoute} onSelectRoute={setSelectedRoute} onlyFavorites />
             </div>
           )}
         </main>

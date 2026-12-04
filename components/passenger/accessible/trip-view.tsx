@@ -4,6 +4,7 @@ import { ArrowLeftRight, BusFront, Footprints, MapPinCheck, type LucideIcon } fr
 import { tripToSpeech, type GuideStep, type Trip } from '@/lib/bus-data'
 import { speak } from '@/lib/speech'
 import { cn } from '@/lib/utils'
+import { AssistanceRequest } from './assistance-request'
 import { BackBar } from './back-bar'
 import { A11Y_COLORS, type A11yColor } from './big-button'
 
@@ -27,6 +28,10 @@ export function TripView({ trip, onBack }: { trip: Trip; onBack: () => void }) {
           <p className="text-xl font-bold">Xe buýt số {trip.route}</p>
           <p className="text-3xl font-extrabold">{trip.duration}</p>
         </div>
+      </div>
+
+      <div className="mb-4">
+        <AssistanceRequest trip={trip} />
       </div>
 
       <ol className="flex flex-col gap-3">

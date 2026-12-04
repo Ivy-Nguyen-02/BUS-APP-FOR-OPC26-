@@ -11,16 +11,15 @@ export const MAP_COLORS = {
   jam: '#dc2626',
 } as const
 
-// `assisted`: a visually impaired rider has requested boarding help at this stop.
 export const ROUTE_08_STOPS = [
-  { id: 'bx-q8', name: 'Bến xe Quận 8', assisted: false },
-  { id: 'bach-khoa', name: 'ĐH Bách Khoa', assisted: true },
-  { id: 'bay-hien', name: 'Ngã tư Bảy Hiền', assisted: false },
-  { id: 'hoang-van-thu', name: 'Công viên Hoàng Văn Thụ', assisted: false },
-  { id: 'phu-nhuan', name: 'Ngã tư Phú Nhuận', assisted: false },
-  { id: 'hang-xanh', name: 'Ngã tư Hàng Xanh', assisted: false },
-  { id: 'thu-duc', name: 'Ngã tư Thủ Đức', assisted: true },
-  { id: 'dhqg', name: 'ĐH Quốc gia', assisted: false },
+  { id: 'bx-q8', name: 'Bến xe Quận 8' },
+  { id: 'bach-khoa', name: 'ĐH Bách Khoa' },
+  { id: 'bay-hien', name: 'Ngã tư Bảy Hiền' },
+  { id: 'hoang-van-thu', name: 'Công viên Hoàng Văn Thụ' },
+  { id: 'phu-nhuan', name: 'Ngã tư Phú Nhuận' },
+  { id: 'hang-xanh', name: 'Ngã tư Hàng Xanh' },
+  { id: 'thu-duc', name: 'Ngã tư Thủ Đức' },
+  { id: 'dhqg', name: 'ĐH Quốc gia' },
 ].map((stop, index) => ({ ...stop, position: STOP_COORDS[index] as LatLng }))
 
 export const ROUTE_08_SEGMENTS = ROUTE_SEGMENTS as LatLng[][]
@@ -35,16 +34,7 @@ export type BusRoute = {
   operator: string
 }
 
-export const BUS_ROUTES: BusRoute[] = [
-  { number: '08', name: 'Bến xe Quận 8 – ĐH Quốc gia', hours: '04:40 – 20:30', frequency: '8–12 phút/chuyến', fare: '7.000đ', operator: 'HTX Quyết Thắng' },
-  { number: '10', name: 'ĐH Quốc gia – Bến xe Miền Tây', hours: '05:00 – 19:00', frequency: '10–15 phút/chuyến', fare: '7.000đ', operator: 'HTX 19/5' },
-  { number: '19', name: 'Bến Thành – KCX Linh Trung – ĐH Quốc gia', hours: '05:00 – 19:00', frequency: '6–10 phút/chuyến', fare: '7.000đ', operator: 'Cty Xe khách Sài Gòn' },
-  { number: '33', name: 'Bến xe An Sương – ĐH Quốc gia', hours: '05:00 – 20:00', frequency: '10–15 phút/chuyến', fare: '7.000đ', operator: 'HTX Quyết Thắng' },
-  { number: '38', name: 'KDC Tân Quy Đông – Chợ Đầm Sen', hours: '05:15 – 19:00', frequency: '15–20 phút/chuyến', fare: '6.000đ', operator: 'HTX 19/5' },
-  { number: '56', name: 'Chợ Lớn – ĐH Giao thông Vận tải', hours: '05:00 – 19:00', frequency: '12–15 phút/chuyến', fare: '6.000đ', operator: 'Cty Xe khách Sài Gòn' },
-  { number: '93', name: 'Bến Thành – ĐH Nông Lâm', hours: '05:00 – 19:15', frequency: '8–12 phút/chuyến', fare: '7.000đ', operator: 'HTX Quyết Thắng' },
-  { number: '150', name: 'Chợ Lớn – Ngã 3 Tân Vạn', hours: '04:30 – 20:00', frequency: '6–12 phút/chuyến', fare: '7.000đ', operator: 'Cty Xe khách Sài Gòn' },
-]
+// The route list itself is stored in the database (seeded from lib/db/seed.ts); see lib/server/routes.ts.
 
 export const USER_LOCATION: LatLng = [10.7712, 106.6589]
 
@@ -60,7 +50,7 @@ export type NearbyStop = {
 
 export const NEARBY_STOPS: NearbyStop[] = [
   {
-    id: 'bk',
+    id: 'bach-khoa',
     name: 'ĐH Bách Khoa',
     street: '268 Lý Thường Kiệt',
     distance: '120 m',
@@ -105,6 +95,8 @@ export type Trip = {
   name: string
   destination: string
   route: string
+  /** Stop where the rider boards; used to ask the driver for boarding help. */
+  fromStopId: string
   duration: string
   steps: GuideStep[]
 }
@@ -115,6 +107,7 @@ export const FAVORITE_TRIPS: Trip[] = [
     name: 'Đến trường',
     destination: 'ĐH Quốc gia',
     route: '08',
+    fromStopId: 'bach-khoa',
     duration: '55 phút',
     steps: [
       { kind: 'walk', text: 'Đi bộ 120 mét đến trạm ĐH Bách Khoa.' },
@@ -127,6 +120,7 @@ export const FAVORITE_TRIPS: Trip[] = [
     name: 'Đi chợ Bến Thành',
     destination: 'Chợ Bến Thành',
     route: '93',
+    fromStopId: 'trung-vuong',
     duration: '30 phút',
     steps: [
       { kind: 'walk', text: 'Đi bộ 480 mét đến trạm Bệnh viện Trưng Vương.' },
@@ -139,6 +133,7 @@ export const FAVORITE_TRIPS: Trip[] = [
     name: 'Đến bệnh viện Chợ Rẫy',
     destination: 'Bệnh viện Chợ Rẫy',
     route: '56',
+    fromStopId: 'bach-khoa',
     duration: '20 phút',
     steps: [
       { kind: 'walk', text: 'Đi bộ 120 mét đến trạm ĐH Bách Khoa.' },
@@ -153,6 +148,7 @@ export const HOME_TRIP: Trip = {
   name: 'Về nhà',
   destination: 'Nhà – Bến xe Quận 8',
   route: '08',
+  fromStopId: 'phu-tho',
   duration: '25 phút',
   steps: [
     { kind: 'walk', text: 'Đi bộ 350 mét đến trạm Nhà thi đấu Phú Thọ.' },
@@ -180,6 +176,7 @@ const KNOWN_PLACES: { keywords: string[]; trip: Omit<Trip, 'id'> }[] = [
       name: 'Đến Bến xe Miền Đông',
       destination: 'Bến xe Miền Đông',
       route: '08',
+      fromStopId: 'bach-khoa',
       duration: '40 phút',
       steps: [
         { kind: 'walk', text: 'Đi bộ 120 mét đến trạm ĐH Bách Khoa.' },
@@ -201,6 +198,7 @@ export function findTripForPlace(spoken: string): Trip {
     name: `Đến ${destination}`,
     destination,
     route: '19',
+    fromStopId: 'bach-khoa',
     duration: '35 phút',
     steps: [
       { kind: 'walk', text: 'Đi bộ 120 mét đến trạm ĐH Bách Khoa.' },

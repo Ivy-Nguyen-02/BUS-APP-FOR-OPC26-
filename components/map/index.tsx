@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic'
 
-export const BusMap = dynamic(() => import('./bus-map'), {
+export const BusMap = dynamic(() => import('./leaflet-map'), {
   ssr: false,
   loading: () => (
     <div className="flex size-full items-center justify-center bg-muted text-sm text-muted-foreground">
@@ -11,4 +11,4 @@ export const BusMap = dynamic(() => import('./bus-map'), {
   ),
 })
 
-export type { MapSegment, MapStop } from './bus-map'
+export type { MapSegment, MapStop } from './types'
