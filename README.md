@@ -19,18 +19,6 @@ Mở http://localhost:3000. Lần chạy đầu, server tự tạo database (PGl
 
 Tài khoản tài xế mẫu (chỉ để chạy thử): `busapp` / `oisp2026` (xe 51B-12345) và `taixe2` / `oisp2026` (xe 51B-67890).
 
-### Bản đồ Google Maps
-
-Bản đồ dùng Google Maps khi có API key, nếu không thì dùng OpenStreetMap (không cần key).
-
-1. Vào [Google Cloud Console](https://console.cloud.google.com/google/maps-apis), tạo project và bật **Maps JavaScript API** (cần gắn tài khoản thanh toán; Google có hạn mức miễn phí hằng tháng).
-2. Tạo API key, giới hạn key theo **HTTP referrer** (ví dụ `http://localhost:3000/*` và domain khi deploy) và chỉ cho phép Maps JavaScript API.
-3. Tạo file `.env.local`:
-   ```
-   NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=<key của bạn>
-   ```
-4. Chạy lại `pnpm dev`.
-
 ### Giả lập camera (không cần camera thật)
 
 Mở terminal thứ hai trong lúc `pnpm dev` đang chạy:

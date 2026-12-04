@@ -45,7 +45,7 @@ function FollowPosition({ position }: { position?: LatLng }) {
   return null
 }
 
-/** Fallback map (OpenStreetMap, OSM France tiles) used when no Google Maps API key is configured. */
+/** Map with OpenStreetMap data (OSM France tiles), drawn with Leaflet. */
 export default function LeafletMap({
   center,
   zoom = 15,
