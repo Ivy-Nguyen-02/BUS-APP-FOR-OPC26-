@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // PGlite loads its WebAssembly Postgres from its own package files, so it must not be bundled.
+  serverExternalPackages: ['@electric-sql/pglite'],
   typescript: {
     ignoreBuildErrors: true,
   },

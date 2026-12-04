@@ -1,1 +1,76 @@
-# BUS-APP-FOR-OPC26-
+# SmartBus – BUS-APP-FOR-OPC26
+
+Ứng dụng xe buýt thông minh cho TP.HCM, gồm:
+
+- **Web app** (Next.js): giao diện hành khách (có chế độ hỗ trợ người khiếm thị) và bảng điều khiển tài xế.
+- **Backend** (Next.js Route Handlers + Postgres): lưu tuyến, trạm, tài xế, báo cáo SOS và nhận số liệu từ camera AI.
+- **Camera AI** (`bus_ai_core/`, Python + YOLOv8): đếm người trên xe và ở trạm, gửi số liệu lên backend.
+
+## Chạy web app
+
+Cần Node.js 20 trở lên và pnpm. Không cần cài database.
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Mở http://localhost:3000. Lần chạy đầu, server tự tạo database (PGlite, lưu ở `.data/pglite`) và dữ liệu mẫu.
+
+Tài khoản tài xế mẫu (chỉ để chạy thử): `busapp` / `oisp2026` (xe 51B-12345) và `taixe2` / `oisp2026` (xe 51B-67890).
+
+### Giả lập camera (không cần camera thật)
+
+Mở terminal thứ hai trong lúc `pnpm dev` đang chạy:
+
+```bash
+pnpm camera:simulate            # gửi số liệu giả cho mọi camera mẫu mỗi 2 giây
+pnpm camera:simulate --assist   # thêm một yêu cầu hỗ trợ người khiếm thị tại ĐH Bách Khoa
+```
+
+## Database
+
+| Tình huống | Dùng gì | Cần làm |
+|---|---|---|
+| Chạy trên máy (mặc định) | PGlite: Postgres chạy ngay trong Node | Không cần gì |
+| Postgres riêng (Docker/OrbStack) hoặc cloud (Neon, Supabase) | Postgres | Đặt `DATABASE_URL` trong `.env.local` (xem `.env.example`) |
+
+Lệnh:
+
+```bash
+pnpm db:setup      # tạo/cập nhật bảng và nạp dữ liệu mẫu (pnpm dev đã tự làm)
+pnpm db:reset      # xoá sạch dữ liệu rồi tạo lại
+pnpm db:generate   # sau khi sửa lib/db/schema.ts: sinh file migration mới trong drizzle/
+pnpm camera:add <mã camera> <bus|station> <mã xe | mã trạm>   # đăng ký camera, in ra API key
+```
+
+> Với PGlite, chỉ một tiến trình được mở `.data/pglite` cùng lúc: **tắt `pnpm dev` trước khi chạy `db:*` hay `camera:add`**.
+
+Bảng chính (`lib/db/schema.ts`): `routes`, `stops`, `route_stops`, `vehicles`, `drivers`, `driver_reports`, `cameras`, `telemetry`, `assistance_requests`.
+
+## API
+
+| Method | Đường dẫn | Ai gọi | Mô tả |
+|---|---|---|---|
+| POST | `/api/telemetry` | Camera AI (`Authorization: Bearer <key>`) | Gửi một bản ghi: JSON giống hệt script trong `bus_ai_core` in ra |
+| GET | `/api/live` | Mọi người | Số người chờ ở từng trạm và số khách trên từng xe (camera trong 60 giây gần nhất) |
+| GET | `/api/driver/live` | Tài xế đã đăng nhập | Như trên, kèm yêu cầu hỗ trợ trên tuyến của tài xế |
+| GET | `/api/routes`, `/api/routes/:number` | Mọi người | Tuyến, lịch chạy, danh sách trạm |
+| POST | `/api/assistance` | Hành khách | `{ "stopId", "routeNumber" }` → trả `id` và `token` |
+| GET / DELETE | `/api/assistance/:id` | Hành khách (`x-assistance-token`) | Xem trạng thái / huỷ yêu cầu |
+
+Đăng nhập, báo kẹt xe/SOS và xác nhận yêu cầu hỗ trợ của tài xế là server action trong `app/tai-xe/actions.ts`.
+
+## Camera AI (`bus_ai_core/`)
+
+```bash
+cd bus_ai_core
+pip install -r requirements.txt
+python main_station_ai.py   # camera ở trạm (STATION_BKHCMC_01 → trạm ĐH Bách Khoa)
+python main_onboard_ai.py   # camera trên xe (BUS_01 → xe 51B-12345)
+```
+
+Cần file model `best (1).pt` trong cùng thư mục (không có trong repo). Script gửi số liệu lên `http://localhost:3000/api/telemetry` mỗi 2 giây, cấu hình bằng biến môi trường:
+
+- `SMARTBUS_API_URL`: địa chỉ server, ví dụ `http://192.168.0.10:3000/api/telemetry` khi web chạy ở máy khác.
+- `SMARTBUS_CAMERA_KEY`: API key của camera. Khi chạy local, bỏ trống sẽ dùng key mẫu `dev-key-<mã camera>`.

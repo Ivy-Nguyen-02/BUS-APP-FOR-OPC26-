@@ -6,6 +6,9 @@ __v0_jsx-dev-runtime.ts
 .v0-trash/
 .vercel/
 
+# Local database (PGlite)
+.data/
+
 # Environment variables
 .env
 .env*.local
@@ -33,3 +36,5 @@ bus_ai_core/*
 !bus_ai_core/main_station_ai.py
 !bus_ai_core/on_board_ai.bat
 !bus_ai_core/run_bus_ai.bat
+!bus_ai_core/smartbus_client.py
+!bus_ai_core/requirements.txt

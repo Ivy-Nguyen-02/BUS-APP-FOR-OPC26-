@@ -1,6 +1,6 @@
 'use client'
 
-import { Camera, Eye, MapPin, UsersRound } from 'lucide-react'
+import { Camera, CameraOff, Eye, MapPin, UsersRound } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export type DriverStop = {
@@ -11,6 +11,9 @@ export type DriverStop = {
   meters: number
   etaMin: number
   waiting: number
+  /** True when `waiting` comes from a live station camera, false when simulated. */
+  fromCamera: boolean
+  cameraBlocked: boolean
   assisted: boolean
 }
 
@@ -64,9 +67,15 @@ export function StopAssistant({ nextStop, stops }: { nextStop: DriverStop; stops
               Có hành khách khiếm thị cần hỗ trợ lên xe
             </p>
           )}
+          {nextStop.cameraBlocked && (
+            <p role="status" className="mt-3 flex items-center gap-2 rounded-xl bg-amber-100 px-4 py-3 text-sm font-bold text-amber-900">
+              <CameraOff className="size-5 shrink-0" aria-hidden="true" />
+              Camera tại trạm đang bị che, số người chờ có thể sai
+            </p>
+          )}
           <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-            <span className="size-2 rounded-full bg-emerald-500" aria-hidden="true" />
-            Camera AI đếm người · cập nhật trực tiếp
+            <span className={cn('size-2 rounded-full', nextStop.fromCamera ? 'bg-emerald-500' : 'bg-gray-400')} aria-hidden="true" />
+            {nextStop.fromCamera ? 'Camera AI đếm người · cập nhật trực tiếp' : 'Trạm chưa có camera · số liệu mô phỏng'}
           </p>
         </div>
       </div>

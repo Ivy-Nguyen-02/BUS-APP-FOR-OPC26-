@@ -2,6 +2,8 @@
 
 import { Briefcase, GraduationCap, House, MapPin, Search, Users } from 'lucide-react'
 import { NEARBY_STOPS } from '@/lib/bus-data'
+import { CROWD_LABEL } from '@/lib/crowd'
+import type { LiveSnapshot } from '@/lib/live-types'
 import { cn } from '@/lib/utils'
 import { RouteBadge } from './route-badge'
 
@@ -11,18 +13,31 @@ const QUICK_PLACES = [
   { label: 'Công ty', icon: Briefcase, destination: 'Ngã tư Hàng Xanh' },
 ]
 
-const CROWD_STYLE = {
+const CROWD_STYLE: Record<string, string> = {
   Vắng: 'bg-passenger-soft text-passenger',
   Vừa: 'bg-amber-50 text-amber-700',
   Đông: 'bg-red-50 text-red-700',
-} as const
+  'Quá tải': 'bg-red-600 text-white',
+}
+
+/** Crowd on a route from its onboard cameras: the emptiest bus currently reporting, if any. */
+function liveRouteCrowd(live: LiveSnapshot | null, route: string) {
+  const order = ['low', 'medium', 'high', 'overload'] as const
+  const levels = Object.values(live?.vehicles ?? {})
+    .filter((v) => v.routeNumber === route)
+    .map((v) => v.level)
+    .sort((a, b) => order.indexOf(a) - order.indexOf(b))
+  return levels.length > 0 ? CROWD_LABEL[levels[0]] : null
+}
 
 type Props = {
+  live: LiveSnapshot | null
   onPlan: (destination: string) => void
   onSelectRoute: (route: string) => void
 }
 
-export function ExploreTab({ onPlan, onSelectRoute }: Props) {
+export function ExploreTab({ live, onPlan, onSelectRoute }: Props) {
+  const anyLive = NEARBY_STOPS.some((s) => live?.stops[s.id])
   return (
     <div className="flex flex-col gap-6">
       <form
@@ -75,11 +90,13 @@ export function ExploreTab({ onPlan, onSelectRoute }: Props) {
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-passenger opacity-75" />
               <span className="relative inline-flex size-2 rounded-full bg-passenger" />
             </span>
-            Cập nhật trực tiếp
+            {anyLive ? 'Camera AI · trực tiếp' : 'Số liệu mô phỏng'}
           </span>
         </div>
         <ul className="flex flex-col gap-3">
-          {NEARBY_STOPS.map((stop) => (
+          {NEARBY_STOPS.map((stop) => {
+            const waiting = live?.stops[stop.id]?.waiting ?? stop.waiting
+            return (
             <li key={stop.id} className="rounded-2xl border bg-white p-4 shadow-sm">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
@@ -98,11 +115,13 @@ export function ExploreTab({ onPlan, onSelectRoute }: Props) {
                   title="Số người đang chờ (Camera AI)"
                 >
                   <Users className="size-3.5" aria-hidden="true" />
-                  {stop.waiting} đang chờ
+                  {waiting} đang chờ
                 </span>
               </div>
               <ul className="mt-3 flex flex-col divide-y rounded-xl bg-muted/60">
-                {stop.arrivals.map((arrival) => (
+                {stop.arrivals.map((arrival) => {
+                  const crowd = liveRouteCrowd(live, arrival.route) ?? arrival.crowd
+                  return (
                   <li key={arrival.route}>
                     <button
                       type="button"
@@ -114,10 +133,10 @@ export function ExploreTab({ onPlan, onSelectRoute }: Props) {
                         <span
                           className={cn(
                             'rounded-full px-2 py-0.5 text-xs font-medium',
-                            CROWD_STYLE[arrival.crowd],
+                            CROWD_STYLE[crowd],
                           )}
                         >
-                          {arrival.crowd}
+                          {crowd}
                         </span>
                       </span>
                       <span className="text-right">
@@ -126,10 +145,12 @@ export function ExploreTab({ onPlan, onSelectRoute }: Props) {
                       </span>
                     </button>
                   </li>
-                ))}
+                  )
+                })}
               </ul>
             </li>
-          ))}
+            )
+          })}
         </ul>
       </section>
     </div>
