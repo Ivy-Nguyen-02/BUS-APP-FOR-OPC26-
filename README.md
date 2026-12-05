@@ -52,12 +52,13 @@ Lệnh:
 pnpm db:setup      # tạo/cập nhật bảng và nạp dữ liệu mẫu (pnpm dev đã tự làm)
 pnpm db:reset      # xoá sạch dữ liệu rồi tạo lại
 pnpm db:generate   # sau khi sửa lib/db/schema.ts: sinh file migration mới trong drizzle/
+pnpm db:studio     # xem/sửa dữ liệu trên trình duyệt (https://local.drizzle.studio)
 pnpm bus:check     # kiểm tra dữ liệu tuyến/trạm trong data/bus/
 pnpm bus:osm --around 10.7929,106.6535,600   # lấy thêm tuyến từ OpenStreetMap
 pnpm camera:add <mã camera> <bus|station> <mã xe | mã trạm>   # đăng ký camera, in ra API key
 ```
 
-> Với PGlite, chỉ một tiến trình được mở `.data/pglite` cùng lúc: **tắt `pnpm dev` trước khi chạy `db:*` hay `camera:add`**.
+> Với PGlite, chỉ một tiến trình được mở `.data/pglite` cùng lúc: **tắt `pnpm dev` trước khi chạy `db:*` (kể cả `db:studio`) hay `camera:add`**.
 
 Bảng chính (`lib/db/schema.ts`): `routes`, `stops`, `route_directions`, `route_stops`, `vehicles`, `drivers`, `driver_reports`, `cameras`, `telemetry`, `assistance_requests`.
 
