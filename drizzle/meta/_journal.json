@@ -15,6 +15,13 @@
       "when": 1796474248553,
       "tag": "0001_passengers",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796475325553,
+      "tag": "0002_bus_directions",
+      "breakpoints": true
     }
   ]
 }

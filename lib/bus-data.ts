@@ -32,6 +32,8 @@ export type BusRoute = {
   frequency: string
   fare: string
   operator: string
+  /** Line color on the map, "#rrggbb". */
+  color?: string
 }
 
 // The route list itself is stored in the database (seeded from lib/db/seed.ts); see lib/server/routes.ts.

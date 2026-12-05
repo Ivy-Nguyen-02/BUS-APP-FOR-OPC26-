@@ -2,8 +2,10 @@ import {
   bigserial,
   boolean,
   doublePrecision,
+  foreignKey,
   index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   serial,
@@ -11,40 +13,78 @@ import {
   timestamp,
 } from 'drizzle-orm/pg-core'
 
+/**
+ * Reference data below (routes, stops, directions, route_stops) is loaded from
+ * data/bus/ on every server start; edit those files rather than these tables.
+ */
+
 /** Bus routes and their published schedule. */
 export const routes = pgTable('routes', {
   number: text('number').primaryKey(),
   name: text('name').notNull(),
-  operator: text('operator').notNull(),
-  /** First and last departure, local time "HH:MM". */
-  firstDeparture: text('first_departure').notNull(),
-  lastDeparture: text('last_departure').notNull(),
-  headwayMinMinutes: integer('headway_min_minutes').notNull(),
-  headwayMaxMinutes: integer('headway_max_minutes').notNull(),
-  fareVnd: integer('fare_vnd').notNull(),
+  operator: text('operator'),
+  /** Line color on the map, "#rrggbb". */
+  color: text('color'),
+  /** Schedule fields are null when the source data does not say. First and last departure are local "HH:MM". */
+  firstDeparture: text('first_departure'),
+  lastDeparture: text('last_departure'),
+  headwayMinMinutes: integer('headway_min_minutes'),
+  headwayMaxMinutes: integer('headway_max_minutes'),
+  fareVnd: integer('fare_vnd'),
+  /** False once the route is removed from data/bus/ (kept because buses and history refer to it). */
+  active: boolean('active').notNull().default(true),
 })
 
 export const stops = pgTable('stops', {
+  /** Short slug used everywhere in the app, e.g. "bach-khoa". */
   id: text('id').primaryKey(),
+  /** The city's own stop code, when known. */
+  code: text('code'),
   name: text('name').notNull(),
   street: text('street'),
   lat: doublePrecision('lat').notNull(),
   lng: doublePrecision('lng').notNull(),
+  active: boolean('active').notNull().default(true),
 })
 
-/** Ordered list of stops served by a route. */
-export const routeStops = pgTable(
-  'route_stops',
+export type LatLngTuple = [number, number]
+
+/** One way of a route: direction 0 is "lượt đi", 1 is "lượt về". */
+export const routeDirections = pgTable(
+  'route_directions',
   {
     routeNumber: text('route_number')
       .notNull()
       .references(() => routes.number, { onDelete: 'cascade' }),
+    direction: integer('direction').notNull(),
+    /** Where the bus is heading, shown as "Đi <headsign>". */
+    headsign: text('headsign').notNull(),
+    /** Road geometry for the map, [lat, lng] points; null draws straight lines between stops. */
+    shape: jsonb('shape').$type<LatLngTuple[]>(),
+  },
+  (t) => [primaryKey({ columns: [t.routeNumber, t.direction] })],
+)
+
+/** Ordered stops of one direction. A stop may appear more than once (loop routes). */
+export const routeStops = pgTable(
+  'route_stops',
+  {
+    routeNumber: text('route_number').notNull(),
+    direction: integer('direction').notNull().default(0),
+    sequence: integer('sequence').notNull(),
     stopId: text('stop_id')
       .notNull()
       .references(() => stops.id, { onDelete: 'cascade' }),
-    sequence: integer('sequence').notNull(),
   },
-  (t) => [primaryKey({ columns: [t.routeNumber, t.stopId] })],
+  (t) => [
+    primaryKey({ columns: [t.routeNumber, t.direction, t.sequence] }),
+    foreignKey({
+      name: 'route_stops_direction_fk',
+      columns: [t.routeNumber, t.direction], foreignColumns: [routeDirections.routeNumber, routeDirections.direction] }).onDelete(
+      'cascade',
+    ),
+    index('route_stops_stop_idx').on(t.stopId),
+  ],
 )
 
 /** A physical bus. `id` matches the bus_id the onboard AI camera reports (e.g. BUS_01). */

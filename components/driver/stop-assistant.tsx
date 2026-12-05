@@ -27,7 +27,7 @@ function crowdTone(n: number) {
   return 'bg-emerald-600 text-white'
 }
 
-export function StopAssistant({ nextStop, stops }: { nextStop: DriverStop; stops: DriverStop[] }) {
+export function StopAssistant({ nextStop, stops, atStop = false }: { nextStop: DriverStop; stops: DriverStop[]; atStop?: boolean }) {
   const upcoming = stops.filter((s) => !s.passed && s.id !== nextStop.id).slice(0, 4)
 
   return (
@@ -35,7 +35,7 @@ export function StopAssistant({ nextStop, stops }: { nextStop: DriverStop; stops
       <div className="overflow-hidden rounded-2xl border-2 border-driver bg-white shadow-sm">
         <div className="flex items-center justify-between bg-driver px-4 py-2 text-driver-foreground">
           <h2 id="stop-assistant-title" className="text-sm font-bold uppercase tracking-wide">
-            Trạm kế tiếp
+            {atStop ? 'Đang dừng tại trạm' : 'Trạm kế tiếp'}
           </h2>
           <span className="flex items-center gap-1.5 text-xs font-semibold">
             <Camera className="size-3.5" aria-hidden="true" />
@@ -48,7 +48,7 @@ export function StopAssistant({ nextStop, stops }: { nextStop: DriverStop; stops
             {nextStop.name}
           </p>
           <p className="mt-1 pl-8 text-sm text-muted-foreground">
-            Còn {formatDistance(nextStop.meters)} · khoảng {nextStop.etaMin} phút
+            {atStop ? 'Mở cửa đón trả khách' : `Còn ${formatDistance(nextStop.meters)} · khoảng ${nextStop.etaMin} phút`}
           </p>
 
           <div className={cn('mt-4 flex items-center gap-4 rounded-xl p-4', crowdTone(nextStop.waiting))} aria-live="polite">

@@ -1,0 +1,835 @@
+id,code,name,street,lat,lng,osm_node
+bx-q8,,Bến xe buýt Quận 8,,10.73386,106.65668,9593196272
+bach-khoa,,Đại học Bách Khoa,268 Lý Thường Kiệt,10.77254,106.65765,5242148773
+bay-hien,,Bệnh viện Thống Nhất,,10.79208,106.65304,3116882997
+phu-nhuan,,Ngã tư Phú Nhuận,,10.79912,106.67915,1271240171
+hang-xanh,,Ngã ba Hàng Xanh,,10.80402,106.71155,8995806246
+phu-tho,,Nhà thi đấu Phú Thọ,1 Lữ Gia,10.76745,106.65909,9751137180
+trung-vuong,,Bệnh viện Trưng Vương,266 Lý Thường Kiệt,10.7697,106.65846,3116882983
+bui-minh-truc,,Bùi Minh Trực,,10.73632,106.65627,3116882960
+cau-nhi-thien-duong,,Cầu Nhị Thiên Đường,,10.73864,106.65633,3116882962
+tung-thien-vuong,,Tùng Thiện Vương,,10.74457,106.65684,11755528581
+cho-xom-cui,,Chợ Xóm Củi,,10.74613,106.65975,3116882966
+buu-dien-quan-5,,Bưu điện Quận 5,,10.75127,106.65919,4614188880
+rap-dai-quang,,Rạp Đại Quang,,10.75241,106.65894,2392398232
+benh-vien-cho-ray,,Bệnh viện Chợ Rẫy,,10.75451,106.65909,4615972579
+benh-vien-hung-vuong,,Bệnh viện Hùng Vương,,10.75752,106.66188,3116882975
+coopmart-ly-thuong-kiet,,CoopMart Lý Thường Kiệt,,10.7596,106.66124,3116882976
+dien-luc-phu-tho,,Điện lực Phú Thọ,,10.76519,106.65968,3116882980
+buu-dien-phu-tho,,Bưu điện Phú Thọ,,10.77652,106.65652,3116882987
+nga-ba-thanh-thai,,Ngã ba Thành Thái,,10.77868,106.65594,3116882988
+sieu-thi-nguyen-kim-cmc-tan-binh,,Siêu thị Nguyễn Kim - CMC Tân Bình,,10.781,106.65525,11755528589
+cay-xang-doi,,Cây xăng Đôi,,10.78383,106.65445,3116882992
+cho-tan-binh,,Chợ Tân Bình,,10.7862,106.65377,3116882994
+benh-vien-chinh-hinh-va-phuc-hoi-chuc-nang,,Bệnh viện Chỉnh hình và Phục hồi Chức năng,,10.78862,106.65309,3116882996
+benh-vien-quan-tan-binh,,Bệnh viện Quận Tân Bình,Hoàng Văn Thụ,10.79459,106.65505,3116882999
+nha-hang-dong-phuong,,Nhà hàng Đông Phương,,10.79855,106.65923,3116883004
+bao-tang-mien-dong,,Bảo tàng Miền Đông,Hoàng Văn Thụ,10.80021,106.66652,3372672461
+sieu-thi-big-c,,Siêu thị Big C,Hoàng Văn Thụ,10.79995,106.66957,1171615088
+khach-san-tan-son-nhat,,Khách sạn Tân Sơn Nhất,,10.79985,106.67094,11755528596
+cong-an-quan-phu-nhuan,,Công an Quận Phú Nhuận,,10.7996,106.67374,1171615062
+nga-tu-phan-xich-long,,Ngã tư Phan Xích Long,,10.80043,106.68171,1171615063
+nga-tu-thich-quang-duc,,Ngã tư Thích Quảng Đức,,10.80264,106.68398,1171615064
+truong-dai-hoc-van-hien,,Trường Đại học Văn Hiến,,10.8039,106.6861,1171615073
+benh-vien-phuoc-an,,Bệnh viện Phước An,,10.80365,106.6879,3141309028
+cong-vien-van-hoa-phu-nhuan,,Công viên Văn hóa Phú Nhuận,,10.80335,106.69039,1226457739
+uy-ban-nhan-dan-quan-binh-thanh,,Uỷ ban Nhân dân Quận Bình Thạnh,,10.8027,106.69515,3141309629
+lang-ong-ba-chieu,,Lăng Ông Bà Chiểu,,10.80245,106.69711,4989081996
+cho-ba-chieu,,Chợ Bà Chiểu,,10.80296,106.69943,1226457742
+toa-an-nhan-dan-quan-binh-thanh,,Tòa án Nhân dân Quận Bình Thạnh,,10.80364,106.70115,3116339962
+chua-bo-de,,Chùa Bồ Đề,,10.80331,106.70398,3116339964
+nha-tho-hang-xanh,,Nhà thờ Hàng Xanh,,10.8031,106.7067,1226494771
+cho-hang-xanh,,Chợ Hàng Xanh,,10.80278,106.71055,8995301271
+dai-liet-si,,Đài Liệt sĩ,,10.80873,106.71193,8995806250
+cong-ra-ben-xe-mien-dong-3,,Cổng ra - Bến xe Miền Đông 3,,10.81165,106.71251,11755528608
+nga-tu-binh-trieu,,Ngã tư Bình Triệu,,10.82606,106.71562,11755528610
+duong-so-20,,Đường số 20,,10.82787,106.72099,3116353269
+chua-uu-dam,,Chùa Ưu Đàm,,10.83063,106.72475,11755528611
+ca-sau-hoa-ca,,Cá sấu Hoa Cà,,10.83356,106.72834,3116353273
+truong-trung-hoc-co-so-ngo-chi-quoc,,Trường Trung học Cơ sở Ngô Chí Quốc,,10.83554,106.73078,3116353274
+chua-an-lac,,Chùa An Lạc,,10.83758,106.73352,3116353275
+cau-go-dua,,Cầu Gò Dưa,,10.83982,106.74056,11755528612
+tram-xang-27-7,,Trạm xăng 27-7,,10.84125,106.74627,3116353277
+cong-an-phuong-linh-dong,,Công an Phường Linh Đông,,10.84481,106.74964,11755528615
+tram-cau-ngang,,Trạm Cầu Ngang,,10.84743,106.75207,3116353278
+cho-thu-duc,,Chợ Thủ Đức,,10.85022,106.75443,2984717728
+nga-ba-chuong-duong,,Ngã ba Chương Dương,,10.85045,106.76084,2984717727
+truong-cao-dang-xay-dung,,Trường Cao đẳng Xây dựng,,10.85066,106.76447,2984717726
+sieu-thi-nguyen-kim,,Siêu thị Nguyễn Kim,,10.84966,106.76911,2984717721
+truong-dai-hoc-cong-nghe-ky-thuat-thanh-pho,,Trường Đại học Công nghệ Kỹ thuật Thành phố,,10.84959,106.77177,2984717719
+cong-an-quan-9,,Công an Quận 9,,10.84979,106.77503,11755184272
+cho-chieu,,Chợ Chiều,,10.85343,106.78051,11755528617
+hutech-khu-cong-nghe-cao,,HUTECH - Khu Công nghệ Cao,,10.85625,106.78534,11755184273
+khu-cong-nghe-cao-quan-9,,Khu Công nghệ cao Quận 9,,10.85832,106.78883,2984625915
+cau-vuot-tram-2,,Cầu vượt Trạm 2,,10.86363,106.79772,11755528618
+suoi-tien,,Suối Tiên,,10.86607,106.8022,7183291637
+nghia-trang-liet-si-thanh-pho,,Nghĩa trang Liệt sĩ Thành phố,,10.87359,106.8095,11755528619
+vanh-dai-dai-hoc-quoc-gia-thanh-pho,,Vành đại Đại học Quốc gia Thành phố,,10.87437,106.80701,6543789617
+ky-tuc-xa-khu-a-dai-hoc-quoc-gia-thanh-pho,,Ký túc xá Khu A Đại học Quốc gia Thành phố,,10.87578,106.80507,6543789616
+dai-hoc-quoc-te,,Đại học Quốc tế,,10.87664,106.80245,6742385295
+dai-hoc-khoa-hoc-xa-hoi-va-nhan-van,,Đại học Khoa học Xã hội và Nhân văn,,10.87345,106.80231,4838067292
+ben-xe-buyt-khu-a-dai-hoc-quoc-gia-thanh-pho-ho,,Bến xe buýt Khu A - Đại học Quốc gia Thành phố Hồ Chí Minh,,10.87483,106.80779,11755528621
+ktx-khu-a-dhqg,,KTX Khu A ĐHQG,,10.87779,106.80586,13095375548
+dai-hoc-bach-khoa-dhqg,,Đại học Bách khoa - ĐHQG,,10.87994,106.8073,12437038503
+toa-ah4-ktx-khu-a,,Tòa AH4- KTX Khu A,,10.88082,106.81068,13625136114
+ben-xe-buyt-khu-a,,Bến xe buýt Khu A,,10.87617,106.80751,13625136115
+nha-van-hoa-sinh-vien,,Nhà văn hóa sinh viên,,10.87465,106.7998,3148967611
+dai-hoc-an-ninh-nhan-dan,,Đại học An ninh Nhân dân,,10.87163,106.80672,11755528622
+truong-giao-duc-quoc-phong,,Trường Giáo dục Quốc phòng,,10.86922,106.80471,6841128309
+khu-du-lich-suoi-tien,,Khu du lịch Suối Tiên,,10.86601,106.80094,7183291636
+cau-vuot-tram-2-2,,Cầu vượt Trạm 2,,10.86393,106.79745,11755528623
+khu-cong-nghe-cao-quan-9-2,,Khu Công nghệ cao Quận 9,,10.86,106.79081,11755184279
+xa-lo-ha-noi,,Xa lộ Hà Nội,,10.8587,106.78866,11755184280
+cong-ty-coca-cola,,Công ty Coca-Cola,,10.85686,106.78552,3148967606
+truong-dai-hoc-cong-nghe-ky-thuat-thanh-pho-2,,Trường Đại học Công nghệ Kỹ thuật Thành phố,,10.84988,106.77242,2984717715
+sieu-thi-nguyen-kim-2,,Siêu thị Nguyễn Kim,,10.84979,106.76881,2984717720
+nha-thieu-nhi-thu-duc,,Nhà Thiếu nhi Thủ Đức,,10.85051,106.76685,11755528624
+truong-cao-dang-xay-dung-2,,Trường Cao đẳng Xây dựng,,10.85079,106.76411,3116282957
+nga-ba-chuong-duong-2,,Ngã ba Chương Dương,,10.85061,106.76016,2984717730
+cho-thu-duc-2,,Chợ Thủ Đức,,10.85033,106.75405,11755528625
+tram-cau-ngang-2,,Trạm Cầu Ngang,,10.84717,106.75164,11755528626
+cong-an-phuong-linh-dong-2,,Công an Phường Linh Đông,,10.84511,106.74979,11755528627
+tram-xang-27-7-2,,Trạm xăng 27-7,,10.8417,106.74661,11755528628
+nut-giao-linh-dong-pham-van-dong,,Nút giao Linh Đông - Phạm Văn Đồng,,10.84074,106.74261,11755528630
+chua-an-lac-2,,Chùa An Lạc,,10.83708,106.73216,11755528632
+ca-sau-hoa-ca-2,,Cá sấu Hoa Cà,,10.83357,106.72782,11755528633
+duong-so-20-2,,Đường số 20,,10.8282,106.72093,11755528634
+nga-tu-binh-trieu-2,,Ngã tư Bình Triệu,,10.82657,106.71591,11755528635
+cong-vao-ben-xe-mien-dong,,Cổng vào Bến xe Miền Đông,,10.81659,106.71117,8995301261
+nga-tu-nguyen-xi,,Ngã tư Nguyễn Xí,,10.81255,106.70917,8995301262
+nga-tu-chu-van-an,,Ngã tư Chu Văn An,,10.80972,106.70907,8995301264
+cau-dinh-bo-linh,,Cầu Đinh Bộ Lĩnh,,10.80687,106.70934,8995301266
+tram-xang-dau-dinh-bo-linh,,Trạm xăng dầu Đinh Bộ Lĩnh,,10.80443,106.70939,8995301267
+nha-tho-hang-xanh-2,,Nhà thờ Hàng Xanh,,10.80317,106.70809,1171587740
+chua-bo-de-2,,Chùa Bồ Đề,,10.80345,106.70405,1204093501
+toa-an-nhan-dan-quan-binh-thanh-2,,Tòa án Nhân dân Quận Bình Thạnh,,10.80386,106.7012,1204093498
+cho-ba-chieu-2,,Chợ Bà Chiểu,,10.80315,106.69936,1204093495
+uy-ban-nhan-dan-quan-binh-thanh-2,,Uỷ ban Nhân dân Quận Bình Thạnh,,10.80286,106.69569,4989081989
+benh-vien-gia-dinh,,Bệnh viện Gia Định,,10.80311,106.69344,1171583923
+phong-chay-chua-chay-quan-binh-thanh,,Phòng cháy Chữa cháy Quận Bình Thạnh,,10.80334,106.69167,1171583921
+benh-vien-phuoc-an-2,,Bệnh viện Phước An,,10.80388,106.68757,1171583920
+dai-hoc-van-hien,,Đại học Văn Hiến,,10.80407,106.68609,1171583911
+nga-tu-thich-quang-duc-2,,Ngã tư Thích Quảng Đức,,10.80252,106.68364,1171583941
+nga-tu-phan-xich-long-2,,Ngã tư Phan Xích Long,,10.80087,106.68194,1204093531
+nga-tu-phu-nhuan,,Ngã tư Phú Nhuận,,10.79932,106.67921,11755528646
+cong-an-quan-phu-nhuan-2,,Công an Quận Phú Nhuận,,10.79972,106.67434,11755528647
+sieu-thi-big-c-2,,Siêu thị Big C,,10.80013,106.66956,3116902314
+san-van-dong-quan-khu-7,,Sân vận động Quân khu 7,,10.80086,106.66676,1774952214
+vong-xoay-lang-cha-ca,,Vòng xoay Lăng Cha Cả,,10.80166,106.66259,1171564036
+vong-xoay-lang-cha-ca-2,,Vòng xoay Lăng Cha Cả,,10.79874,106.65915,11755528649
+cong-an-quan-tan-binh,,Công an Quận Tân Bình,,10.79709,106.65749,11755528650
+hoi-cho-trien-lam-tan-binh,,Hội chợ Triển lãm Tân Bình,,10.7961,106.65514,3116883000
+truong-pham-ngu-lao,,Trường Phạm Ngũ Lão,,10.79597,106.65403,11755528651
+cay-xang-doi-2,,Cây xăng Đôi,,10.79421,106.65217,3116883001
+benh-vien-thong-nhat,,Bệnh viện Thống Nhất,,10.79209,106.65283,3116882998
+benh-vien-chinh-hinh-va-phuc-hoi-chuc-nang-2,,Bệnh viện Chỉnh hình và Phục hồi Chức năng,,10.78875,106.65286,3116882995
+cho-tan-binh-2,,Chợ Tân Bình,,10.78614,106.65363,3116882993
+sieu-thi-nguyen-kim-cmc-tan-binh-2,,Siêu thị Nguyễn Kim - CMC Tân Bình,,10.78267,106.65461,3116882991
+truong-trung-hoc-pho-thong-nguyen-thai-binh,,Trường Trung học Phổ thông Nguyễn Thái Bình,,10.77928,106.65559,11755528657
+buu-dien-phu-tho-2,,Bưu điện Phú Thọ,,10.7754,106.65664,3116882986
+dai-hoc-bach-khoa,,Đại học Bách Khoa,,10.7713,106.65783,3116882984
+benh-vien-trung-vuong,,Bệnh viện Trung Vương,,10.76961,106.65827,3116882982
+dien-luc-phu-tho-2,,Điện lực Phú Thọ,,10.76577,106.65934,5271925721
+cho-nhat-tao,,Chợ Nhật Tảo,,10.76172,106.66052,3116882979
+benh-vien-hung-vuong-2,,Bệnh viện Hùng Vương,,10.75573,106.66217,3116882974
+hung-vuong-plaza,,Hùng Vương Plaza,,10.75522,106.66096,11755184300
+benh-vien-cho-ray-2,,Bệnh viện Chợ Rẫy,,10.75487,106.65945,3116315721
+rap-dai-quang-2,,Rạp Đại Quang,,10.75249,106.6588,2392398227
+buu-dien-quan-5-2,,Bưu điện Quận 5,,10.75125,106.65893,4614188879
+tung-thien-vuong-2,,Tùng Thiện Vương,,10.74477,106.65687,3116882965
+chua-phap-quang,,Chùa Pháp Quang,,10.73861,106.65618,3116882963
+bui-minh-truc-2,,Bùi Minh Trực,,10.73648,106.65616,3116882961
+ben-xe-buyt-khu-a-2,,Bến xe buýt Khu A,,10.876,106.80764,13625136112
+toa-ah4-ktx-khu-a-2,,Tòa AH4- KTX Khu A,,10.88072,106.8108,13625136113
+dai-hoc-bach-khoa-dhqg-2,,Đại học Bách khoa - ĐHQG,,10.88005,106.80713,12450644878
+ki-tuc-xa-khu-a-dai-hoc-quoc-gia-thanh-pho-ho-ch,,Kí túc xá Khu A Đại học Quốc gia Thành phố Hồ Chí Minh,,10.87778,106.80564,11787220794
+vanh-dai-dai-hoc-quoc-gia-thanh-pho-2,,Vành đại Đại học Quốc gia Thành phố,,10.87461,106.80625,11755528620
+ton-that-tung,,Tôn Thất Tùng,,10.76759,106.69079,4616360490
+nguyen-thi-nghia,,Nguyễn Thị Nghĩa,,10.7688,106.6937,6315672385
+truong-ernst-thalmann,,Trường Ernst Thälmann,,10.76957,106.6957,6956317386
+khach-san-new-world,,Khách sạn New World,,10.77125,106.69579,6795152088
+vo-van-tan,,Võ Văn Tần,,10.77399,106.68893,11811380950
+benh-vien-mat-binh-dan-da-lieu,,Bệnh viện Mắt - Bình Dân - Da Liễu,,10.77636,106.68451,11757386616
+cong-truong-dan-chu,,Công trường Dân Chủ,,10.77743,106.68253,3164258340
+cong-truong-dan-chu-2,,Công trường Dân Chủ,,10.77851,106.68045,3160535889
+nga-ba-chi-hoa,,Ngã ba Chí Hòa,,10.78067,106.67639,4877811752
+chua-buu-da,,Chùa Bửu Đà,,10.78159,106.67469,11771724355
+cho-hoa-hung,,Chợ Hòa Hưng,,10.78408,106.67,3160535893
+cong-vien-le-thi-rieng,,Công viên Lê Thị Riêng,,10.78575,106.66691,3160535894
+bac-hai,,Bắc Hải,,10.78745,106.66369,11771724358
+nga-ba-banh-van-tran,,Ngã ba Bành Văn Trân,,10.78866,106.66146,11771724359
+ong-ta,,Ông Tạ,,10.78964,106.65965,11771724360
+cu-xa-tu-do,,Cư xá Tự Do,,10.79141,106.65622,11771724361
+nga-tu-bay-hien,,Ngã tư Bảy Hiền,,10.79412,106.65122,11468863430
+nha-tho-dac-lo,,Nhà thờ Đắc Lộ,,10.795,106.64958,11771724363
+nga-ba-hoang-hoa-tham,,Ngã ba Hoàng Hoa Thám,Trường Chinh,10.79597,106.64778,3152632052
+nga-ba-binh-gia,,Ngã ba Bình Giã,,10.79776,106.64448,11771724364
+nga-ba-ap-bac,,Ngã ba Ấp Bắc,,10.79959,106.64102,11761069769
+cho-vo-thanh-trang,,Chợ Võ Thành Trang,Trường Chinh,10.80145,106.63764,3152637749
+nga-tu-tan-ky-tan-quy,,Ngã tư Tân Kỳ Tân Quý,Trường Chinh,10.80476,106.63557,3152700068
+go-truong-chinh,,GO! Trường Chinh,,10.80607,106.63518,3152700070
+mui-tau-cong-hoa,,Mũi tàu Cộng Hòa,Trường Chinh,10.80821,106.63469,3152711998
+nga-ba-che-lan-vien,,Ngã ba Chế Lan Viên,Trường Chinh,10.81214,106.63362,3152712000
+uy-ban-nhan-dan-phuong-15,,Uỷ ban Nhân dân Phường 15,,10.81837,106.63156,3152712004
+khu-cong-nghiep-tan-binh,,Khu công nghiệp Tân Bình,Trường Chinh,10.82237,106.63032,3152712006
+cau-tham-luong-sieu-thi-thien-hoa,,Cầu Tham Lương - Siêu thị Thiên Hòa,Trường Chinh,10.82687,106.62591,3153973652
+chua-vinh-phuoc,,Chùa Vĩnh Phước,,10.82861,106.62459,11811380952
+chua-lac-quang,,Chùa Lạc Quang,Trường Chinh,10.83462,106.62073,3153973655
+biti-s,,Biti's,,10.83821,106.6184,11753290093
+ben-xe-an-suong,,Bến xe An Sương,,10.84607,106.61339,9393345389
+cay-xang-quan-doi-quoc-lo-22,,Cây xăng Quân đội Quốc lộ 22,,10.84934,106.61127,11766198223
+trung-tam-van-hoa-quan-12,,Trung tâm Văn hóa Quận 12,,10.85462,106.60788,11757386621
+lien-doan-lao-dong-huyen-hoc-mon,,Liên đoàn Lao động Huyện Hóc Môn,,10.85706,106.60627,11802296453
+cay-xang-cu-cai,,Cây xăng Củ Cải,,10.8598,106.60433,9393280492
+nga-ba-cu-cai,,Ngã ba Củ Cải,,10.86197,106.60279,9393280491
+truong-dai-hoc-ngoai-ngu-tin-hoc-thanh-pho,,Trường Đại học Ngoại ngữ - Tin học Thành phố,,10.86454,106.60096,11757386623
+truong-trung-hoc-co-so-tan-xuan,,Trường Trung học Cơ sở Tân Xuân,,10.86677,106.59941,9393280493
+nga-ba-bui-mon,,Ngã ba Bùi Môn,,10.87004,106.59709,11802296456
+nga-ba-bui-mon-2,,Ngã ba Bùi Môn,,10.87133,106.59615,9393315722
+sai-gon-vien-dong,,Sài Gòn Viễn Đông,,10.87505,106.59354,9393315723
+nga-tu-gieng-nuoc,,Ngã tư Giếng Nước,,10.87753,106.59174,9393315729
+cay-xang-xuyen-a,,Cây xăng Xuyên Á,,10.88108,106.58926,9393315730
+nga-tu-hoc-mon,,Ngã tư Hóc Môn,,10.88468,106.58675,9393742076
+dan-thang,,Dân Thắng,,10.8886,106.584,9393742077
+nga-ba-lam-son,,Ngã ba Lam Sơn,,10.89318,106.58078,9393742082
+doanh-trai-quan-doi-quoc-lo-22,,Doanh trại Quân đội - Quốc lộ 22,,10.89562,106.57907,9393742083
+nga-ba-hong-chau,,Ngã ba Hồng Châu,,10.89972,106.57621,11757386627
+cong-ty-sakos,,Công ty Sakos,,10.9037,106.57341,9393742089
+cay-xang-hoang-anh-2,,Cây xăng Hoàng Anh 2,,10.90567,106.57201,9393742090
+cong-ty-thoat-nuoc-do-thi,,Công ty Thoát nước Đô thị,,10.9118,106.56772,5778364309
+cau-an-ha,,Cầu An Hạ,,10.91694,106.56411,9393742091
+cong-ty-fujifilm,,Công ty Fujifilm,,10.92117,106.56117,9393742093
+benh-vien-xuyen-a,,Bệnh viện Xuyên Á,,10.9268,106.55725,9395660867
+cho-chieu-tan-phu-trung,,Chợ chiều Tân Phú Trung,,10.93129,106.55379,9395660868
+mui-tau-tinh-lo-2,,Mũi tàu Tỉnh lộ 2,,10.93503,106.54952,9395660871
+nha-tho-bac-doan,,Nhà thờ Bắc Đoàn,,10.93795,106.54345,9395660872
+truong-trung-hoc-co-so-tan-phu-trung,,Trường Trung học Cơ sở Tân Phú Trung,,10.93944,106.54039,9395660874
+nha-tho-son-loc,,Nhà thờ Sơn Lộc,,10.94189,106.53538,9395660875
+chua-phap-hanh,,Chùa Pháp Hạnh,,10.94477,106.52941,9395660876
+nga-tu-quan-doi,,Ngã tư Quán đôi,,10.94715,106.52458,9395660878
+hong-dao,,Hồng Đào,,10.95003,106.52038,9395660885
+truong-mam-non-tan-thong-hoi-1,,Trường Mầm non Tân Thông Hội 1,,10.95287,106.51625,9395660886
+nuoc-mia-vuon-cau,,Nước mía Vườn Cau,,10.9552,106.51278,14026250097
+cong-ty-sai-gon-cap,,Công ty Sài Gòn Cáp,,10.95704,106.50996,9395660900
+nha-tho-tan-thong,,Nhà thờ Tân Thông,,10.95948,106.50513,9395660901
+dien-luc-cu-chi-nga-ba-viet-kieu,,Điện lực Củ Chi - Ngã ba Việt Kiều,,10.96131,106.50162,9395660902
+xom-hue,,Xóm Huế,,10.96347,106.49786,9395660906
+duong-nguyen-giao,,Đường Nguyễn Giao,,10.96579,106.49309,9395696184
+cau-vuot-cu-chi,,Cầu vượt Củ Chi,,10.96763,106.4883,11813882848
+ben-xe-cu-chi,,Bến xe Củ Chi,,10.97139,106.48221,5198050957
+lan-b-ben-xe-buyt-sai-gon,,Làn B - Bến xe buýt Sài Gòn,,10.76783,106.68994,11962967606
+cho-cu-chi,,Chợ Củ Chi,,10.97055,106.48239,11757386633
+truong-trung-hoc-co-so-cu-chi,,Trường Trung học Cơ sở Củ Chi,,10.96706,106.489,9395696183
+duong-nguyen-giao-2,,Đường Nguyễn Giao,,10.96555,106.4929,9395696185
+xom-hue-2,,Xóm Huế,,10.96336,106.49742,9398179374
+dien-luc-cu-chi-nga-ba-viet-kieu-2,,Điện lực Củ Chi - Ngã ba Việt Kiều,,10.96014,106.50317,9398179376
+nha-thieu-nhi-cu-chi,,Nhà Thiếu nhi Củ Chi,,10.95925,106.50495,11813882853
+cong-ty-sai-gon-cap-2,,Công ty Sài Gòn Cáp,,10.95677,106.50968,9398179373
+nuoc-mia-vuon-cau-2,,Nước mía Vườn Cau,,10.95425,106.51367,14026250098
+truong-mam-non-tan-thong-hoi-1-2,,Trường Mầm non Tân Thông Hội 1,,10.95301,106.51546,11813882854
+hong-dao-2,,Hồng Đào,,10.95066,106.51892,11813882855
+nga-tu-quan-doi-2,,Ngã tư Quán đôi,,10.9479,106.52292,11757386637
+chua-phap-hanh-2,,Chùa Pháp Hạnh,,10.94367,106.53092,11813882856
+nha-tho-son-loc-2,,Nhà thờ Sơn Lộc,,10.94108,106.5363,11813882857
+truong-trung-hoc-co-so-tan-phu-trung-2,,Trường Trung học Cơ sở Tân Phú Trung,,10.93915,106.54027,11757386638
+nha-tho-bac-doan-2,,Nhà thờ Bắc Đoàn,,10.93754,106.5436,11813882858
+mui-tau-tinh-lo-2-2,,Mũi tàu Tỉnh lộ 2,,10.9345,106.54985,11813882859
+cho-chieu-tan-phu-trung-2,,Chợ chiều Tân Phú Trung,,10.9319,106.55285,11757386639
+cong-ty-thuy-loi-thanh-pho,,Công ty Thủy lợi Thành phố,,10.9294,106.55503,12212047738
+benh-vien-xuyen-a-2,,Bệnh viện Xuyên Á,,10.92627,106.55722,11813882860
+cong-ty-fujifilm-2,,Công ty Fujifilm,,10.92333,106.55928,11659130069
+cau-an-ha-2,,Cầu An Hạ,,10.91624,106.56423,11757386640
+cong-ty-thoat-nuoc-do-thi-2,,Công ty Thoát nước Đô thị,,10.9115,106.5675,11813882861
+cay-xang-hoang-anh-2-2,,Cây xăng Hoàng Anh 2,,10.90613,106.5713,11813882862
+nga-ba-hong-chau-2,,Ngã ba Hồng Châu,,10.89963,106.57585,11757386641
+doanh-trai-quan-doi-48-10a-quoc-lo-22,,Doanh trại Quận đội - 48/10A Quốc lộ 22,,10.89599,106.5784,11813882863
+nga-ba-lam-son-2,,Ngã ba Lam Sơn,,10.8923,106.58097,11757386642
+dan-thang-2,,Dân Thắng,,10.88806,106.58395,11766198244
+nga-tu-hoc-mon-2,,Ngã tư Hóc Môn,,10.88334,106.58725,11757386643
+cong-ty-khanh-dong,,Công ty Khánh Đông,,10.88038,106.58931,11813882864
+nga-tu-gieng-nuoc-2,,Ngã tư Giếng Nước,,10.87708,106.59168,11757386644
+cay-xang-hoang-anh-1,,Cây xăng Hoàng Anh 1,,10.87502,106.59311,11802297383
+cong-ty-suat-an-cong-nghiep,,Công ty Suất ăn Công nghiệp,,10.87295,106.5946,11802297384
+nga-ba-bui-mon-3,,Ngã ba Bùi Môn,,10.86991,106.59674,11757386645
+truong-trung-hoc-co-so-tan-xuan-2,,Trường Trung học Cơ sở Tân Xuân,,10.86679,106.59894,11802297385
+agribank-5-1-quoc-lo-22,,Agribank - 5/1 Quốc lộ 22,,10.86257,106.60194,11802297386
+nga-ba-cu-cai-2,,Ngã ba Củ Cải,,10.86073,106.60326,11757386646
+chua-linh-son,,Chùa Linh Sơn,,10.85668,106.60613,11802297387
+nga-tu-trung-chanh,,Ngã tư Trung Chánh,,10.85343,106.60824,11766198260
+cu-xa-ba-diem,,Cư xá Bà Điểm,,10.84965,106.61066,11766198261
+ben-xe-an-suong-2,,Bến xe An Sương,,10.84525,106.61335,11754611869
+biti-s-2,,Biti's,,10.83887,106.61738,3153973658
+chua-lac-quang-2,,Chùa Lạc Quang,Trường Chinh,10.83451,106.62021,3153973656
+chua-vinh-phuoc-2,,Chùa Vĩnh Phước,Trường Chinh,10.83198,106.62185,1271240159
+cau-tham-luong-sieu-thi-thien-hoa-2,,Cầu Tham Lương - Siêu thị Thiên Hòa,Trường Chinh,10.82625,106.62579,2091954745
+det-thanh-cong,,Dệt Thành Công,Trường Chinh,10.82204,106.62993,1271240445
+khu-cong-nghiep-tan-binh-2,,Khu công nghiệp Tân Bình,Trường Chinh,10.81968,106.63067,1271240125
+nga-ba-che-lan-vien-2,,Ngã ba Chế Lan Viên,Trường Chinh,10.81448,106.63227,3152712005
+dai-liet-si-2,,Đài Liệt sĩ,Trường Chinh,10.80867,106.63407,3152711999
+sieu-thi-bigc,,Siêu thị BigC,,10.80632,106.63477,3152700071
+tan-ky-tan-quy,,Tân Kỳ Tân Quý,,10.80479,106.6354,3152700069
+cho-vo-thanh-trang-2,,Chợ Võ Thành Trang,Trường Chinh,10.80126,106.6376,3152637750
+nga-ba-truong-cong-dinh,,Ngã ba Trương Công Định,Trường Chinh,10.79912,106.64157,3152637747
+nga-ba-hoang-hoa-tham-2,,Ngã ba Hoàng Hoa Thám,Trường Chinh,10.79663,106.64625,3152632055
+nha-tho-dac-lo-2,,Nhà thờ Đắc Lộ,Trường Chinh,10.795,106.64929,3152632053
+nga-tu-bay-hien-2,,Ngã tư Bảy Hiền,,10.79384,106.65142,11468863429
+benh-vien-thong-nhat-2,,Bệnh viện Thống Nhất,,10.79235,106.65422,4875814763
+tram-y-te-phuong-4,,Trạm y tế Phường 4,,10.79158,106.65574,11771724325
+ho-boi-cong-hoa,,Hồ bơi Cộng Hòa,,10.79011,106.65856,11771724326
+nga-ba-banh-van-tran-2,,Ngã ba Bành Văn Trân,,10.78809,106.66235,3160535895
+hoi-thanh-tin-lanh-hoa-hung,,Hội thánh Tin lành Hòa Hưng,,10.78469,106.66871,11771724328
+nga-ba-to-hien-thanh,,Ngã ba Tô Hiến Thành,,10.78257,106.67269,11771724329
+chua-buu-da-2,,Chùa Bửu Đà,,10.78126,106.6751,4877811751
+nga-ba-hoa-hung,,Ngã ba Hòa Hưng,,10.78035,106.67684,11771724330
+cong-truong-dan-chu-3,,Công trường Dân Chủ,,10.77825,106.68072,11757386651
+cong-an-quan-3,,Công an Quận 3,,10.77728,106.68246,3164258339
+benh-vien-mat-binh-dan-da-lieu-2,,Bệnh viện Mắt - Bình Dân - Da Liễu,,10.77623,106.68438,3164258338
+vo-van-tan-2,,Võ Văn Tần,,10.77472,106.68723,3164237717
+nguyen-thi-nghia-2,,Nguyễn Thị Nghĩa,,10.77084,106.69363,11625833669
+nguyen-thi-nghia-3,Q1T041,Nguyễn Thị Nghĩa,,10.76995,106.69342,3166133532
+ton-that-tung-2,Q1T040,Tôn Thất Tùng,Lê Lai,10.76873,106.69038,3334343861
+lan-c-ben-xe-buyt-sai-gon,,Làn C - Bến xe buýt Sài Gòn,,10.7678,106.68987,14144236601
+cu-xa-nhieu-loc,,Cư xá Nhiêu Lộc,,10.78762,106.6221,3168362866
+truong-cao-dang-giao-thong-van-tai,,Trường Cao đẳng Giao thông Vận tải,,10.78784,106.62207,11771724309
+binh-long,,Bình Long,,10.78834,106.61889,3171982843
+le-sat,,Lê Sát,,10.78973,106.61835,3156074821
+cho-tan-huong,,Chợ Tân Hương,,10.79005,106.6217,3156074822
+nha-tho-tan-huong,,Nhà Thờ Tân Hương,,10.78971,106.62455,3156074824
+cafe-suoi-reo,,Cafe Suối Reo,,10.79038,106.62829,11771724314
+nha-tho-martino,,Nhà thờ Martino,,10.79246,106.62885,3158928454
+truong-tieu-hoc-le-van-tam,,Trường Tiểu học Lê Văn Tám,,10.7925,106.63133,11771724316
+ubnd-phuong-tan-thanh,,UBND Phường Tân Thành,,10.79216,106.63343,11771724317
+nga-ba-tham-my,,Ngã ba Thẩm Mỹ,,10.79165,106.63677,11771724318
+au-co,,Âu Cơ,,10.79456,106.63813,11771724319
+luy-ban-bich,,Lũy Bán Bích,,10.79393,106.63883,11768103476
+bau-cat-2,,Bàu Cát 2,,10.79482,106.64065,11771724320
+chua-thien-quang,,Chùa Thiền Quang,,10.79782,106.64161,11771724321
+cach-mang-thang-8,,Cách mạng Tháng 8,,10.77708,106.68415,3116339948
+benh-vien-mat-thanh-pho,,Bệnh viện Mắt Thành phố,,10.77824,106.68544,3116339949
+so-khoa-hoc-va-cong-nghe-thanh-pho,,Sở Khoa học Và Công nghệ Thành phố,,10.78025,106.68758,3116339950
+truong-trung-hoc-pho-thong-marie-curie,,Trường Trung học Phổ thông Marie Curie,,10.78285,106.69023,3116339951
+pham-ngoc-thach,,Phạm Ngọc Thạch,Điện Biên Phủ,10.78503,106.69242,3116339952
+dien-bien-phu,,Điện Biên Phủ,,10.78488,106.69345,11771724336
+dai-hoc-kinh-te,,Đại học Kinh tế,,10.78327,106.69522,11771724337
+nha-van-hoa-thanh-nien,,Nhà Văn hóa Thanh niên,,10.78175,106.6968,11771724338
+nha-van-hoa-thanh-nien-2,,Nhà Văn hóa Thanh niên,,10.78141,106.69718,12451337731
+diamond-plaza,,Diamond Plaza,,10.78092,106.69917,11758401306
+khach-san-sofitel,,Khách sạn Sofitel,,10.78415,106.70225,411921743
+mam-non-hoa-lu,,Mầm non Hoa Lư,,10.78519,106.70871,3166140582
+ho-boi-hai-quan,,Hồ bơi Hải Quân,,10.78912,106.71079,3166144990
+chung-cu-manor,,Chung cư Manor,,10.79333,106.71845,3166144992
+tan-cang,,Tân Cảng,,10.79652,106.71979,3166144873
+cong-vien-cau-sai-gon,,Công viên Cầu Sài Gòn,,10.79907,106.72221,12435545080
+cau-sai-gon,,Cầu Sài Gòn,,10.79894,106.71962,11755184289
+ben-xe-buyt-van-thanh,,Bến xe buýt Văn Thánh,,10.80132,106.71753,8359535961
+cau-thu-thiem,,Cầu Thủ Thiêm,,10.78892,106.71556,14346370643
+chung-cu-riverside,,Chung cư Riverside,,10.7898,106.71755,14346370644
+khu-du-lich-van-thanh,,Khu du lịch Văn Thánh,,10.80026,106.71722,11625828069
+dai-hoc-hutech,,Đại học HUTECH,,10.80125,106.71481,11755184290
+tram-xang-dau-dien-bien-phu,,Trạm xăng dầu Điện Biên Phủ,,10.80167,106.71289,11755184291
+dai-hoc-hutech-2,,Đại học HUTECH,,10.80084,106.71426,9585048355
+khu-du-lich-van-thanh-2,,Khu du lịch Văn Thánh,,10.79956,106.7174,11363404641
+cau-sai-gon-2,607,Cầu Sài Gòn,,10.79842,106.71933,11363404642
+113-nguyen-huu-canh,,113 Nguyễn Hữu Cảnh,,10.79512,106.71808,12435545083
+ho-boi-hai-quan-2,,Hồ bơi Hải Quân,,10.78949,106.71063,3166144991
+mam-non-hoa-lu-2,,Mầm non Hoa Lư,,10.78417,106.70758,11771724347
+tttm-sai-gon,,TTTM Sài Gòn,,10.78429,106.70432,11771724348
+khach-san-sofitel-2,,Khách sạn Sofitel,,10.78423,106.70202,11760154437
+diamond-plaza-2,,Diamond Plaza,,10.78076,106.69882,11758401405
+nha-van-hoa-thanh-nien-3,,Nhà Văn hóa Thanh niên,,10.78147,106.69724,12451337729
+nha-van-hoa-thanh-nien-4,,Nhà Văn hóa Thanh niên,,10.78179,106.69689,11771724349
+dai-hoc-kinh-te-2,,Đại học Kinh tế,,10.78401,106.69454,11771724350
+dien-bien-phu-2,,Điện Biên Phủ,,10.7851,106.69336,11771724352
+vo-thi-sau,,Võ Thị Sáu,,10.78656,106.69169,11771724351
+pham-ngoc-thach-2,,Phạm Ngọc Thạch,,10.78696,106.69101,11771724353
+nha-thieu-nhi-thanh-pho,,Nhà Thiếu nhi Thành phố,,10.78558,106.68967,3162508872
+bao-tang-phu-nu,,Bảo tàng Phụ nữ,,10.78351,106.68754,11768103489
+tran-quoc-thao,,Trần Quốc Thảo,,10.78226,106.6863,11757109507
+nga-sau-dan-chu,,Ngã sáu Dân Chủ,,10.77852,106.68265,3162506784
+chua-thien-quang-2,,Chùa Thiền Quang,,10.79823,106.64167,11771724365
+bau-cat-2-2,,Bàu Cát 2,,10.79458,106.64052,11771724366
+cong-ty-giay-mai-lan,,Công ty Giấy Mai Lan,,10.79369,106.63901,3158979297
+au-co-2,,Âu Cơ,,10.7944,106.63797,11771724367
+10-doc-lap,,10 Độc Lập,Độc Lập,10.79169,106.63703,11771724368
+ubnd-phuong-tan-thanh-2,,UBND Phường Tân Thành,,10.79225,106.63348,11771727969
+truong-tieu-hoc-le-van-tam-2,,Trường Tiểu học Lê Văn Tám,,10.79255,106.63129,11771727970
+nha-tho-martino-2,,Nhà thờ Martino,,10.79263,106.62883,11771727971
+cafe-suoi-reo-2,,Cafe Suối Reo,,10.78988,106.6278,3158928453
+nha-tho-tan-huong-2,,Nhà thờ Tân Hương,,10.78985,106.62398,11771727973
+cho-tan-huong-2,,Chợ Tân Hương,,10.79017,106.62135,11771727974
+le-sat-2,,Lê Sát,,10.78993,106.61906,11771727975
+binh-long-2,,Bình Long,,10.78814,106.61885,11771727976
+chung-cu-manor-2,,Chung cư Manor,,10.79194,106.71801,11771724345
+cau-thu-thiem-2,,Cầu Thủ Thiêm,,10.78931,106.71523,14346370645
+dai-hoc-bach-khoa-2,,Đại học Bách Khoa,,10.774,106.66146,3118842030
+dai-hoc-bach-khoa-cong-sau,,Đại học Bách Khoa (cổng sau),,10.77336,106.66115,11775251420
+benh-vien-trung-vuong-2,,Bệnh viên Trung Vương,,10.77139,106.65919,4766351183
+rap-tan-son-nhat,,Rạp Tân Sơn Nhất,,10.80254,106.66591,3167034797
+bai-xe-buyt-pho-quang,,Bãi xe buýt Phổ Quang,,10.80533,106.66666,3167034798
+cay-xang-quan-doi,,Cây xăng Quân đội,,10.8072,106.66846,3167034799
+truong-dai-hoc-ky-thuat-cong-nghe,,Trường Đại học Kỹ thuật Công nghệ,,10.80824,106.67223,3167034800
+cuoi-cong-vien-gia-dinh,,Cuối công viên Gia Định,,10.80975,106.67491,3167038258
+nga-ba-dang-van-sam,,Ngã ba Đặng Văn Sâm,,10.81144,106.67643,2363997552
+dau-cong-vien-gia-dinh,,Đầu Công viên Gia Định,,10.81314,106.67791,3167039162
+le-lai,,Lê Lai,,10.81724,106.68533,11787220774
+pham-van-dong,,Phạm Văn Đồng,,10.81858,106.68805,11787220775
+nut-giao-le-quang-dinh,,Nút giao Lê Quang Định,,10.81948,106.69075,11787220776
+nut-giao-pham-van-dong-phan-van-tri,,Nút giao Phạm Văn Đồng - Phan Văn Trị,,10.82059,106.69496,11787220777
+cau-rach-lang,,Cầu Rạch Lăng,,10.82129,106.69762,11787220778
+chung-cu-cuu-long,,Chung cư Cửu Long,,10.82213,106.7007,11787220779
+cau-binh-loi,,Cầu Bình Lợi,,10.82301,106.70401,11787220780
+duong-30,,Đường 30,,10.84179,106.74478,11787220782
+chua-quan-am,,Chùa Quan Âm,,10.84754,106.74806,11787220783
+nga-tu-to-ngoc-van-pham-van-dong,,Ngã tư Tô Ngọc Vân - Phạm Văn Đồng,,10.85184,106.75055,11787220784
+dai-hoc-canh-sat-nhan-dan,,Đại học Cảnh sát Nhân dân,,10.86022,106.75291,11787220785
+duong-so-9,,Đường số 9,,10.86291,106.75547,11787220786
+nga-tu-binh-duong,,Ngã tư Bình Đường,,10.86467,106.7587,11787220787
+nut-giao-kha-van-can-pham-van-dong,,Nút giao Kha Vạn Cân - Phạm Văn Đồng,,10.86586,106.76099,11787220788
+nha-hang-tiec-cuoi-pho-doi,,Nhà hàng tiệc cưới Phố Đôi,,10.86869,106.76332,11787220789
+cau-vuot-linh-xuan,,Cầu vượt Linh Xuân,,10.87132,106.7639,11787220790
+vietcombank-quoc-lo-1,,Vietcombank - Quốc lộ 1,,10.87157,106.76957,3164004056
+nghia-trang-thanh-pho,,Nghĩa trang Thành phố,,10.87051,106.77295,11760154425
+dai-hoc-kinh-te-luat,,Đại học Kinh tế Luật,,10.86925,106.77674,3107514194
+cong-ty-dien-tu-samsung,,Công ty Điện tử Samsung,,10.86863,106.77867,11760154426
+dai-hoc-nong-lam,,Đại học Nông Lâm,,10.86708,106.78718,11760154427
+dai-hoc-nong-lam-2,,Đại học Nông Lâm,,10.86683,106.79032,11755184278
+thu-vien-trung-tam-dai-hoc-quoc-gia-thanh-pho-ho,,Thư viện Trung tâm Đại học Quốc gia Thành phố Hồ Chí Minh,,10.86753,106.79504,11787220791
+thu-vien-trung-tam-dai-hoc-quoc-gia-thanh-pho-ho-2,,Thư viện Trung tâm Đại học Quốc gia Thành phố Hồ Chí Minh,,10.8704,106.79648,6775983736
+ho-cau-ca,,Hồ Câu cá,,10.87174,106.79811,11787220792
+dai-hoc-quoc-te-2,,Đại học Quốc tế,,10.8764,106.80248,6742352526
+giao-xu-man-coi,,Giáo xứ Mân Côi,,10.81467,106.68069,14209006153
+dai-hoc-quoc-te-3,,Đại học Quốc Tế,,10.87813,106.80276,6741814225
+dai-hoc-quoc-te-4,,Đại học Quốc Tế,,10.87712,106.80288,4766201337
+ho-cau-ca-2,,Hồ Câu cá,,10.87145,106.79779,11789253325
+dai-hoc-the-duc-the-thao,,Đại học Thể dục Thể thao,,10.87053,106.79614,3164002580
+khu-cong-nghe-phan-mem-dai-hoc-quoc-gia,,Khu Công nghệ Phần mềm Đại học Quốc gia,,10.8669,106.79466,11789253327
+thao-nguyen,,Thảo Nguyên,,10.86532,106.79398,11760154429
+dai-hoc-nong-lam-3,,Đại học Nông Lâm,,10.86697,106.79109,11755184275
+dai-hoc-nong-lam-4,,Đại học Nông Lâm,,10.8674,106.78725,11760154430
+cong-ty-dien-tu-samsung-2,,Công ty Điện tử Samsung,,10.86786,106.78211,11760154431
+dai-hoc-kinh-te-luat-2,,Đại học Kinh tế Luật,,10.86945,106.77722,11760154432
+trung-tam-kho-van-linh-xuan,,Trung tâm Kho vận Linh Xuân,,10.87024,106.77491,11760154433
+nghia-trang-thanh-pho-2,,Nghĩa trang Thành phố,,10.8713,106.77166,11760154434
+cong-ty-nissan,,Công ty Nissan,,10.87242,106.76827,11760154435
+cau-vuot-linh-xuan-2,,Cầu vượt Linh Xuân,,10.87139,106.76371,11789253328
+nha-hang-tiec-cuoi-pho-doi-2,,Nhà hàng tiệc cưới Phố Đôi,,10.86779,106.7625,11789253329
+nga-tu-binh-duong-2,,Ngã tư Bình Đường,,10.86541,106.75965,11789253330
+duong-so-9-2,,Đường số 9,,10.86317,106.75546,11789253331
+dai-hoc-canh-sat-nhan-dan-2,,Đại học Cảnh sát Nhân dân,,10.86035,106.7527,11789253332
+nga-tu-to-ngoc-van-pham-van-dong-2,,Ngã tư Tô Ngọc Vân - Phạm Văn Đồng,,10.8541,106.75154,11789253333
+dinh-than-binh-quoi-dong,,Đình thần Bình Quới Đông,,10.84783,106.74794,11789253334
+cau-binh-loi-2,,Cầu Bình Lợi,,10.8233,106.70388,11789253335
+chung-cu-cuu-long-2,,Chung cư Cửu Long,,10.82244,106.70061,11789253336
+cau-rach-lang-2,,Cầu Rạch Lăng,,10.82144,106.69685,11789253337
+chua-pho-minh,,Chùa Phổ Minh,,10.82048,106.69324,11789253338
+nut-giao-le-quang-dinh-2,,Nút giao Lê Quang Định,,10.8194,106.68933,11789253339
+le-loi,,Lê Lợi,,10.81758,106.68524,11789253340
+dau-cong-vien-gia-dinh-2,,Đầu Công viên Gia Định,,10.81334,106.67759,11753277760
+cuoi-cong-vien-gia-dinh-2,,Cuối Công viên Gia Định,,10.81011,106.67489,3167038259
+truong-dai-hoc-ky-thuat-cong-nghe-2,,Trường Đại học Kỹ thuật Công nghệ,,10.80845,106.67208,11789253341
+cay-xang-quan-doi-2,,Cây xăng Quân đội,,10.80751,106.66844,11789253342
+bai-xe-buyt-pho-quang-2,,Bãi xe buýt Phổ Quang,,10.80536,106.66659,11789253343
+rap-tan-son-nhat-2,,Rạp Tân Sơn Nhất,,10.80249,106.66583,11789253344
+quan-vuon-dua,,Quán Vườn Dừa,,10.80359,106.66492,9404173939
+tran-quoc-hoan,,Trần Quốc Hoàn,,10.80393,106.66397,4875108321
+benh-vien-trung-vuong-3,,Bệnh viện Trung Vương,,10.7711,106.65908,11775251430
+dai-hoc-bach-khoa-cong-sau-2,,Đại học Bách Khoa (cổng sau),,10.77306,106.66108,3118842029
+nha-van-hoa-sinh-vien-2,,Nhà văn hóa Sinh viên,,10.87448,106.80021,11787220793
+giao-xu-man-coi-2,,Giáo xứ Mân Côi,,10.81495,106.6807,14209006154
+cau-hiep-an,,Cầu Hiệp Ân,,10.7415,106.65924,11799114418
+quan-uy-quan-8,,Quận ủy Quận 8,,10.74246,106.66487,11799114419
+ubnd-quan-8,,UBND Quận 8,,10.74028,106.66622,3171978000
+ta-quang-buu,,Tạ Quang Bửu,,10.73653,106.66736,3186096225
+pham-hung,,Phạm Hùng,,10.7358,106.66855,11774744188
+nha-tho-nam-hai,,Nhà thờ Nam Hải,,10.73755,106.67091,11799114422
+san-van-dong-quan-8,,Sân vận động Quận 8,,10.7398,106.66931,3186096226
+chua-an-phu,,Chùa An Phú,,10.74737,106.66919,3186096227
+sieu-thi-dien-may,,Siêu thị Điện máy,,10.75414,106.66962,11799114424
+benh-vien-nguyen-tri-phuong,,Bệnh viện Nguyễn Tri Phương,,10.75541,106.6697,6759766763
+cong-vien-van-lang,,Công viên Văn Lang,,10.75708,106.66964,3116315718
+truong-trung-hoc-pho-thong-tran-khai-nguyen,,Trường Trung học Phổ thông Trần Khai Nguyên,,10.75872,106.66924,11755184303
+dai-hoc-kinh-te-3,,Đại học Kinh tế,,10.76144,106.66861,11755184304
+truong-trung-hoc-co-so-hoang-van-thu,,Trường Trung học Cơ sở Hoàng Văn Thụ,,10.76309,106.66825,11755184305
+cho-nhat-tao-2,,Chợ Nhật Tảo,,10.76535,106.66775,4623078285
+hoc-vien-quan-y,,Học viện Quân y,,10.76706,106.66738,4623079391
+nha-tho-dong-tien,,Nhà thờ Đồng Tiến,,10.76986,106.66626,6315672868
+benh-vien-115,,Bệnh viện 115,,10.77268,106.66516,6791474052
+quan-hoang-ty,,Quán Hoàng Ty,,10.77548,106.66406,6315672917
+ngan-hang-quan-doi-136-to-hien-thanh,,Ngân hàng Quân Đội - 136 Tô Hiến Thành,,10.77559,106.66287,3118842031
+cau-vuot-nguyen-thai-son-nguyen-kiem,,Cầu vượt Nguyễn Thái Sơn - Nguyễn Kiệm,,10.81624,106.68043,3167039164
+nga-ba-pham-ngu-lao,,Ngã ba Phạm Ngũ Lão,,10.8197,106.68311,3167044461
+cau-vuot-nga-sau-go-vap,,Cầu vượt Ngã sáu Gò Vấp,,10.82455,106.68122,11753277712
+cau-vuot-nga-sau-go-vap-2,,Cầu vượt Ngã sáu Gò Vấp,,10.82898,106.67877,3168055831
+nga-tu-phan-van-tri,,Ngã tư Phan Văn Trị,,10.83244,106.67671,11753277714
+cu-xa-lam-son,,Cư xá Lam Sơn,,10.83611,106.67559,3168055834
+dai-liet-si-3,,Đài Liệt sĩ,,10.83928,106.67584,3168055835
+nga-tu-an-nhon,,Ngã tư An Nhơn,,10.84218,106.67675,11753277716
+ben-do,,Bến Đò,,10.8468,106.67842,3168057762
+cau-an-loc,,Cầu An Lộc,,10.84914,106.67876,3168057764
+nha-hang-ben-xua,,Nhà hàng Bến Xưa,,10.85262,106.6792,11753277718
+nga-tu-ga,,Ngã tư Ga,,10.85733,106.67982,3168057768
+nga-tu-ga-bus-station,,Nga Tu Ga Bus Station,Đỗ Mười,10.86231,106.67872,9587486355
+khu-qlgtdt-so-3,,Khu QLGTĐT số 3,,10.86193,106.67448,11773635186
+to-ngoc-van,,Tô Ngọc Vân,,10.8619,106.67179,3164009009
+cay-xang-thanh-xuan,,Cây xăng Thạnh Xuân,,10.86158,106.67175,3164009010
+cau-ca-bon,,Cầu Cả Bốn,,10.86163,106.67446,11773635189
+ben-xe-nga-tu-ga,,Bến xe Ngã tư Ga,,10.86147,106.67816,11773635190
+nga-tu-ga-2,,Ngã tư Ga,,10.85794,106.67969,3168057769
+nha-hang-ben-xua-2,,Nhà hàng Bến Xưa,,10.85347,106.67914,11753277748
+cau-an-loc-2,,Cầu An Lộc,,10.84879,106.67854,11753277749
+ben-do-2,,Bến Đò,,10.847,106.67832,3168057763
+buu-dien-an-nhon,,Bưu điện An Nhơn,,10.84397,106.67724,11753277751
+nga-tu-an-nhon-2,,Ngã tư An Nhơn,,10.84159,106.6764,10964744893
+dai-liet-si-4,,Đài Liệt sĩ,,10.8395,106.67574,11753277753
+truong-vinhempic,,Trường Vinhempic,,10.83693,106.67546,11753277754
+cu-xa-lam-son-2,,Cư xá Lam Sơn,,10.83497,106.67559,11753277755
+nga-tu-phan-van-tri-2,,Ngã tư Phan Văn Trị,,10.83168,106.67692,11753277756
+cau-vuot-nga-sau-go-vap-3,,Cầu vượt Ngã sáu Gò Vấp,,10.8285,106.67886,3168055832
+cau-vuot-nga-sau-go-vap-4,,Cầu vượt Ngã sáu Gò Vấp,,10.82371,106.67899,3167044467
+xom-chay,,Xóm Cháy,,10.82186,106.67879,11799114427
+benh-vien-quan-y-175,,Bệnh viện Quân y 175,,10.82002,106.67875,11753277758
+cho-tan-son-nhat,,Chợ Tân Sơn Nhất,,10.81744,106.67868,11753277759
+ngan-hang-quan-doi-405-to-hien-thanh,,Ngân hàng Quân Đội - 405 Tô Hiến Thành,,10.77558,106.663,11775251432
+quan-hoang-ty-2,,Quán Hoàng Ty,,10.77514,106.66406,6315683486
+benh-vien-115-2,,Bệnh Viện 115,,10.77385,106.66456,3118842033
+nha-tho-dong-tien-2,,Nhà thờ Đồng Tiến,,10.77041,106.6659,11775251434
+hoc-vien-quan-y-2,,Học viện Quân y,,10.7668,106.66723,11755184347
+cho-nhat-tao-3,,Chợ Nhật Tảo,,10.76494,106.66763,4623078286
+truong-trung-hoc-co-so-hoang-van-thu-2,,Trường Trung học Cơ sở Hoàng Văn Thụ,,10.76333,106.66801,3150110708
+dai-hoc-kinh-te-4,,Đại học Kinh tế,,10.76107,106.66852,11755184349
+truong-trung-hoc-pho-thong-tran-khai-nguyen-2,,Trường Trung học phổ thông Trần Khai Nguyên,,10.75826,106.66917,11799114428
+benh-vien-nguyen-tri-phuong-2,,Bệnh viện Nguyễn Tri Phương,,10.75576,106.66953,3116339939
+sieu-thi-dien-may-2,,Siêu thị Điện máy,,10.75395,106.66942,9497070790
+nha-van-hoa-quan-5,,Nhà Văn hóa Quận 5,,10.75302,106.66856,3150110712
+chua-an-phu-2,,Chùa An Phú,,10.74748,106.66901,3186096228
+san-van-dong-quan-8-2,,Sân vận động Quận 8,,10.74037,106.66889,11799114431
+duong-1011,,Đường 1011,,10.7363,106.66913,11774744184
+duong-1011-2,,Đường 1011,,10.73674,106.66744,11799114432
+toa-an-quan-8,,Tòa án Quận 8,,10.7411,106.66618,11799114433
+quan-uy-quan-8-2,,Quận ủy Quận 8,,10.74234,106.66323,3171528318
+cau-nhi-thien-duong-2,,Cầu Nhị Thiên Đường,,10.74158,106.6592,11799114435
+ben-xe-tan-phu,,Bến xe Tân Phú,,10.80913,106.63344,11758401275
+thuong-uyen,,Thượng Uyển,,10.80612,106.63605,3168079238
+nga-tu-tan-ky-tan-quy-2,,Ngã tư Tân Kỳ Tân Quý,,10.80353,106.6379,1271240415
+etown,,ETown,,10.80238,106.64022,1120762115
+nga-ba-binh-gia-2,,Ngã ba Bình Giã,,10.80205,106.64427,1271240089
+cong-ty-lo-hoi,,Công ty Lô Hội,,10.80153,106.6504,1271240204
+pico-plaza,,Pico Plaza,,10.80131,106.65358,1171591060
+nga-ba-ut-tich,,Ngã ba Út Tịch,,10.80102,106.65661,11754611881
+maximark-cong-hoa,,Maximark Cộng Hòa,,10.8008,106.65877,1271240380
+song-day,,Sông Đáy,,10.80664,106.66462,5449587521
+parkson-truong-son,,Parkson Trường Sơn,,10.8097,106.66492,7192405888
+truong-ngo-sy-lien,,Trường Ngô Sỹ Liên,,10.81064,106.66474,6284328886
+sieu-thi-super-bow,,Siêu thị Super Bow,,10.80819,106.66455,5411634222
+thuan-kieu-plaza,,Thuận Kiều Plaza,,10.75458,106.65801,3116315722
+duong-tu-giang,,Dương Tử Giang,,10.75415,106.65555,11755184301
+ben-xe-cho-lon,,Bến xe Chợ Lớn,,10.75362,106.65255,11761069845
+cay-mai,,Cây Mai,,10.75371,106.6493,4595643036
+lo-sieu,,Lò Siêu,,10.75394,106.64675,4595643035
+cay-go,,Cây Gõ,,10.75423,106.64436,11757081904
+tan-hoa,,Tân Hóa,,10.75469,106.63957,4587199113
+cau-ong-buong,,Cầu Ông Buông,,10.75477,106.63554,4587199112
+vong-xoay-phu-lam,,Vòng xoay Phú Lâm,,10.75342,106.63334,3160552805
+cu-xa-phu-lam,,Cư xá Phú Lâm,,10.75153,106.63086,11757081906
+ho-boi-phu-lam,,Hồ bơi Phú Lâm,,10.74962,106.6284,3160552804
+cong-vien-phu-lam,,Công viên Phú Lâm,,10.74642,106.62441,3160552802
+vong-xoay-kinh-duong-vuong,,Vòng xoay Kinh Dương Vương,,10.74478,106.62247,11757081909
+ben-xe-mien-tay,,Bến xe Miền Tây,,10.74197,106.6191,11757081910
+428-kinh-duong-vuong,,428 Kinh Dương Vương,,10.74139,106.61841,11757081911
+benh-vien-trieu-an,,Bệnh viện Triều An,,10.73877,106.61534,11757081912
+hang-duong,,Hàng Dương,,10.73523,106.61312,11757081913
+sinco,,SinCo,,10.73182,106.61112,3164037419
+hoa-hong-620-kinh-duong-vuong,,Hoa Hồng - 620 Kinh Dương Vương,,10.72902,106.60821,11757081915
+an-lac-676-kinh-duong-vuong,,An Lạc - 676 Kinh Dương Vương,,10.72741,106.60579,11757081916
+thoi-trang-724-kinh-duong-vuong,,Thời trang - 724 Kinh Dương Vương,,10.72545,106.60299,11757081917
+bai-xe-phuong-trang,,Bãi xe Phương Trang,,10.72112,106.60039,3169000947
+hung-nhon,,Hưng Nhơn,,10.71225,106.59882,11757081919
+duong-dinh-cuc,,Dương Đình Cúc,,10.70708,106.59812,11757081920
+nguyen-huu-tri,,Nguyễn Hữu Trí,,10.69614,106.59648,11757081921
+nut-giao-binh-thuan,,Nút giao Bình Thuận,,10.69189,106.59503,3168995666
+an-phu-tay,,An Phú Tây,,10.68742,106.59359,11757081922
+cong-ty-thien-loc,,Công ty Thiên Lộc,,10.68455,106.59217,11757081923
+van-phong-ap-5,,Văn phòng Ấp 5,,10.68139,106.58898,11757081924
+o-to-hai-au,,Ô tô Hải Âu,,10.6765,106.58316,11757081925
+bui-thanh-khiet,,Bùi Thanh Khiết,,10.67396,106.5804,11757081926
+trinh-nhu-khue,,Trịnh Như Khuê,,10.67047,106.57669,11757081927
+truong-trung-cap-nghe-tran-dai-nghia,,Trường Trung cấp Nghề Trần Đại Nghĩa,,10.66883,106.57463,11757081928
+cho-binh-chanh,,Chợ Bình Chánh,,10.66642,106.57163,11757081929
+bo-nha-tho,,Bờ Nhà thờ,,10.66217,106.56568,11802296438
+ba-lang,,Ba Làng,,10.65665,106.55627,11802296440
+ben-xe-tien-giang,,Bến xe Tiền Giang,,10.37342,106.34629,11809731176
+ba-lang-2,,Ba Làng,,10.6566,106.55659,11802296443
+bo-nha-tho-2,,Bờ Nhà thờ,,10.66222,106.56616,11802296445
+cho-binh-chanh-2,,Chợ Bình Chánh,,10.66625,106.57176,11757109482
+truong-trung-cap-nghe-tran-dai-nghia-2,,Trường Trung cấp Nghề Trần Đại Nghĩa,,10.6687,106.5748,11757109483
+trinh-nhu-khue-2,,Trịnh Như Khuê,,10.67016,106.57662,11757109484
+o-to-hai-au-2,,Ô tô Hải Âu,,10.67563,106.58247,11757109485
+van-phong-ap-5-2,,Văn phòng Ấp 5,,10.68144,106.58925,11757109486
+cong-ty-thien-loc-2,,Công ty Thiên Lộc,,10.68436,106.59228,11757109487
+an-phu-tay-2,,An Phú Tây,,10.6868,106.59375,11757109488
+nut-giao-binh-thuan-2,,Nút giao Bình Thuận,,10.69179,106.59543,11757109489
+nguyen-huu-tri-2,,Nguyễn Hữu Trí,,10.69707,106.59701,11757109490
+duong-dinh-cuc-2,,Dương Đình Cúc,,10.70631,106.59823,11757109491
+hung-nhan,,Hưng Nhân,,10.71195,106.59938,11757109492
+tran-dai-nghia,,Trần Đại Nghĩa,,10.72108,106.60094,3169000948
+cau-an-lac,,Cầu An Lạc,,10.72427,106.60226,4923102921
+hoa-hong-771-kinh-duong-vuong,,Hoa Hồng - 771 Kinh Dương Vương,,10.72663,106.60522,3164037418
+hang-duong-703-kinh-duong-vuong,,Hàng Dương - 703 Kinh Dương Vương,,10.72818,106.60755,11757109495
+uy-ban,QBT 004,Ủy ban,Đường Kinh Dương Vương,10.73004,106.61027,11757109496
+lam-thanh,,Lâm Thành,,10.73413,106.61289,11757109497
+ten-lua-251-kinh-duong-vuong,,Tên Lửa - 251 Kinh Dương Vương,,10.73752,106.61492,11757109498
+benh-vien-trieu-an-2,,Bệnh viện Triều An,,10.73967,106.61687,4921983122
+ben-xe-mien-tay-2,,Bến xe Miền Tây,,10.74106,106.61853,11757109499
+cho-an-lac,,Chợ An Lạc,,10.74345,106.62135,3160552800
+kinh-duong-vuong,,Kinh Dương Vương,,10.74491,106.62319,3160552801
+cong-vien-phu-lam-2,,Công viên Phú Lâm,,10.74754,106.62633,4935382221
+ho-boi-phu-lam-2,,Hồ bơi Phú Lâm,,10.7489,106.62799,11757109500
+cu-xa-phu-lam-2,,Cư xá Phú Lâm,,10.75117,106.6309,11757109501
+vong-xoay-phu-lam-2,,Vòng xoay Phú Lâm,,10.75324,106.63359,11757109502
+cau-ong-buong-2,,Cầu Ông Buông,,10.7546,106.6383,4921995521
+acb-hong-bang,,ACB Hồng Bàng,,10.75425,106.64126,11757109503
+truong-trung-hoc-co-so-nguyen-duc-canh,,Trường Trung học Cơ sở Nguyễn Đức Cảnh,,10.75396,106.64398,4587199114
+chua-nam-pho-da,,Chùa Nam Phổ Đà,,10.75379,106.64607,11757109504
+lo-sieu-2,,Lò Siêu,,10.75355,106.64818,11757109505
+ben-xe-cho-lon-2,,Bến xe Chợ Lớn,,10.75335,106.65232,4615972584
+thuan-kieu-plaza-2,,Thuần Kiều Plaza,,10.7541,106.65673,3160545656
+maximark-cong-hoa-2,,Maximark Cộng Hòa,,10.80103,106.6591,1127291109
+nha-hat-quan-doi,,Nhà hát Quân đội,,10.80122,106.65679,4793262624
+cong-ty-lo-hoi-2,,Công ty Lô Hội,,10.80173,106.65114,1171550045
+nga-tu-hoang-hoa-tham,,Ngã tư Hoàng Hoa Thám,,10.80213,106.64621,1120776025
+nga-ba-binh-gia-3,,Ngã ba Bình Giã,,10.80225,106.64441,1204093614
+etown-2,,ETown,,10.80254,106.64096,1120760987
+bai-hau-can-2,,Bãi hậu cần 2,,10.80376,106.63802,11799344259
+thuong-uyen-2,,Thượng Uyển,,10.80618,106.6363,3168079237
+duong-18e,,Đường 18E,,10.80139,106.65483,14205581800
+ben-xe-mien-dong,,Bến xe Miền Đông,Đường Đinh Bộ Lĩnh,10.81494,106.7107,11757386654
+nga-tu-dinh-bo-linh,,Ngã tư Đinh Bộ Lĩnh,,10.81373,106.70922,11809731180
+nha-sach-mien-dong,,Nhà sách Miền Đông,,10.81583,106.70734,11809731181
+nga-tu-no-trang-long,,Ngã tư Nơ Trang Long,,10.81869,106.70476,11809731182
+ubnd-phuong-13,,UBND Phường 13,,10.81967,106.70303,11773317341
+truong-trung-cap-xay-dung-thanh-pho-ho-chi-minh,,Trường Trung cấp Xây dựng Thành phố Hồ Chí Minh,,10.81905,106.70092,3162352203
+cau-rach-lang-3,,Cầu Rạch Lăng,,10.81627,106.70065,11809731183
+hoc-vien-can-bo-thanh-pho,,Học viện Cán bộ Thành phố,,10.8126,106.70109,11809731184
+nha-van-hoa-lao-dong,,Nhà văn hóa Lao động,,10.8156,106.69793,11773317343
+sieu-thi-satra-food,,Siêu thị Satra Food,,10.81331,106.69705,6315390589
+nga-nam-binh-hoa,,Ngã năm Bình Hòa,,10.81188,106.69593,11773317344
+nha-tho-binh-hoa,,Nhà thờ Bình Hòa,,10.80995,106.69509,11773317345
+ho-boi-dai-dong,,Hồ bơi Đại Đồng,,10.80705,106.69503,3162351957
+benh-vien-gia-dinh-2,,Bệnh viện Gia Định,,10.80398,106.69494,11758401401
+hoi-chu-thap-do-tan-binh,,Hội Chữ thập đỏ Tân Bình,,10.79631,106.64561,11809731185
+truong-tieu-hoc-tran-quoc-toan,,Trường Tiểu học Trần Quốc Toản,,10.79258,106.64424,3186191726
+phuong-nam,,Phương Nam,,10.79234,106.64302,11809731187
+nga-tu-nguyen-hong-dao,,Ngã tư Nguyễn Hồng Đào,,10.79311,106.64112,11809731188
+nguyen-hong-dao,,Nguyễn Hồng Đào,,10.78956,106.64031,11761069831
+thoai-ngoc-hau,,Thoại Ngọc Hầu,,10.77921,106.63532,11802296430
+dinh-hoa-thanh,,Đình Hòa Thạnh,,10.77698,106.63416,11802296431
+cong-ty-nhua-tan-phu,,Công ty Nhựa Tân Phú,,10.77461,106.63268,11802296432
+cay-keo,,Cây Keo,,10.77156,106.63189,11802296433
+nga-tu-hoa-binh,,Ngã tư Hòa Bình,,10.77004,106.63249,11757446005
+truong-trung-hoc-co-so-hoang-dieu,,Trường Trung học Cơ sở Hoàng Diệu,,10.7695,106.63397,3168357170
+thuy-ta,,Thủy Tạ,,10.76882,106.63787,6725031193
+ben-xe-buyt-dam-sen,,Bến xe buýt Đầm Sen,,10.76769,106.64017,11757446006
+nga-tu-thoai-ngoc-hau,,Ngã tư Thoại Ngọc Hầu,,10.78664,106.64131,11761069832
+truong-trung-cap-cntt-sai-gon,,Trường Trung cấp CNTT Sài Gòn,,10.78529,106.64063,11802296429
+ubnd-quan-tan-phu,,UBND Quận Tân Phú,,10.78322,106.63778,12216140091
+truong-tieu-hoc-hoa-binh,,Trường Tiểu học Hòa Bình,,10.7684,106.63917,3168357168
+dam-sen,,Đầm Sen,,10.76927,106.63703,11757446010
+chua-hue-quang,,Chùa Huệ Quang,,10.76952,106.63459,11757446011
+nga-tu-hoa-binh-2,,Ngã tư Hòa Bình,,10.77,106.63281,11757446012
+cay-keo-2,,Cây Keo,,10.77189,106.63211,11799722423
+cong-ty-nhua-tan-phu-2,,Công ty Nhựa Tân Phú,,10.77445,106.63279,11799722424
+dinh-hoa-thanh-2,,Đình Hòa Thạnh,,10.77638,106.63397,11799722425
+thoai-ngoc-hau-2,,Thoại Ngọc Hầu,,10.77948,106.63558,11799722426
+phu-tho-hoa,,Phú Thọ Hòa,,10.78312,106.63632,11809731196
+ubnd-quan-tan-phu-2,,UBND Quận Tân Phú,,10.78502,106.6366,11809731197
+luy-ban-bich-2,,Lũy Bán Bích,,10.78702,106.63784,11809731198
+thien-hoa,,Thiên Hòa,,10.78691,106.64037,11809731199
+bau-cat-8,,Bàu Cát 8,,10.78725,106.64116,3158966913
+cho-bau-cat,,Chợ Bàu Cát,,10.79025,106.64018,11768103471
+nga-tu-nguyen-hong-dao-2,,Ngã tư Nguyễn Hồng Đào,,10.79295,106.64099,11809731200
+benh-vien-gia-dinh-3,,Bệnh viện Gia Định,,10.80358,106.695,3116339958
+ho-boi-dai-dong-2,,Hồ bơi Đại Đồng,,10.80637,106.69509,11758401313
+nha-tho-binh-hoa-2,,Nhà Thờ Bình Hòa,,10.80968,106.69515,1001114482
+nga-nam-binh-hoa-2,,Ngã năm Bình Hòa,,10.81193,106.69608,3162351958
+sieu-thi-satra-food-2,,Siêu thị Satra Food,,10.81345,106.69727,11771727999
+nha-van-hoa-lao-dong-2,,Nhà văn hóa Lao động,,10.81592,106.69796,1635104056
+truong-trung-cap-xay-dung-thanh-pho-ho-chi-minh-2,,Trường Trung cấp Xây dựng Thành phố Hồ Chí Minh,,10.81899,106.70104,6315388840
+ubnd-phuong-13-2,,UBND Phường 13,,10.81969,106.70338,3162352204
+nga-tu-no-trang-long-2,,Ngã tư Nơ Trang Long,,10.81858,106.70471,11809731205
+nha-sach-mien-dong-2,,Nhà sách Miền Đông,,10.81556,106.70741,3162352206
+nga-tu-dinh-bo-linh-2,,Ngã tư Đinh Bộ Lĩnh,,10.81367,106.70914,11809731207
+nga-nam-liet-si,,Ngã năm Liệt sĩ,,10.81207,106.71059,11757386655
+cong-ra-ben-xe-mien-dong-2,,Cổng ra - Bến xe Miền Đông 2,,10.81231,106.71257,11755528609
+tram-trung-chuyen-ham-nghi,,Trạm trung chuyển Hàm Nghi,,10.77098,106.70085,9402954183
+tram-trung-chuyen-ham-nghi-2,,Trạm trung chuyển Hàm Nghi,,10.77105,106.69949,9402954187
+ben-xe-an-suong-3,,Bến xe An Sương,,10.84352,106.61322,9587252980
+lan-a-ben-xe-buyt-sai-gon,,Làn A - Bến xe buýt Sài Gòn,,10.76787,106.69001,14144225600
+truong-cao-dang-ky-thuat-cao-thang,,Trường Cao đẳng Kỹ thuật Cao Thắng,,10.77105,106.70184,9468454791
+nguyen-trai,,Nguyễn Trãi,,10.77103,106.69278,11628663569
+ton-that-tung-3,,Tôn Thất Tùng,,10.76966,106.69076,11769143878
+ben-xe-buyt-cho-lon,,Bến xe buýt Chợ Lớn,,10.75134,106.65268,11753277688
+benh-vien-cho-ray-3,,Bệnh viện Chợ Rẫy,,10.75805,106.66023,8995806217
+nguyen-thi-nho,,Nguyễn Thị Nhỏ,,10.75176,106.65065,11761010952
+ta-uyen,,Tạ Uyên,,10.75459,106.65386,11761010953
+khach-san-hoang-hau,,Khách sạn Hoàng Hậu,,10.75701,106.65512,8995784515
+cho-thiec,,Chợ Thiếc,,10.75749,106.65744,9013343797
+benh-vien-rang-ham-mat,,Bệnh viện Răng Hàm Mặt,,10.75833,106.6608,8995435222
+cho-thiec-2,,Chợ Thiếc,,10.75765,106.65735,8995435256
+ta-uyen-2,,Tạ Uyên,,10.75717,106.6551,8995435226
+ta-uyen-3,,Tạ Uyên,,10.75524,106.65371,11761069844
+tran-quy-ta-uyen,,Trần Quý - Tạ Uyên,,10.758,106.65363,11761010954
+ta-uyen-4,,Tạ Uyên,,10.76038,106.65378,11757445970
+le-dai-hanh,Q11T015,Lê Đại Hành,Đường 3 Tháng 2,10.7616,106.65603,3160527870
+phu-tho-2,Q11T016,Phú Thọ,Đường 3 Tháng 2,10.76253,106.65774,3339195239
+thanh-thai-noi-dai,,Thành Thái nối dài,,10.77773,106.66235,11861137467
+truong-trung-hoc-pho-thong-nguyen-du,,Trường Trung học phổ thông Nguyễn Du,,10.7785,106.66228,3169680595
+nga-tu-dong-nai,,Ngã tư Đồng Nai,,10.78111,106.66174,3169680597
+nga-tu-nguyen-gian-thanh,,Ngã tư Nguyễn Giản Thanh,,10.78264,106.66487,3169680596
+cong-vien-le-thi-rieng-2,,Công viên Lê Thị Riềng,,10.78523,106.66623,11861142570
+san-bay-quoc-te-tan-son-nhat,,Sân bay Quốc tế Tân Sơn Nhất,,10.81556,106.66375,2991929333
+ga-quoc-noi-san-bay-tan-son-nhat,,Ga Quốc nội Sân bay Tân Sơn Nhất,,10.81389,106.6626,11813095032
+doan-tiep-vien-76-78-hong-ha,,Đoàn tiếp viên - 76-78 Hồng Hà,,10.8131,106.66906,3169684691
+nga-tu-bach-dang,,Ngã tư Bạch Đằng,,10.81299,106.67259,11861142572
+nga-tu-kenh-nhat-ban-hong-ha,,Ngã tư Kênh Nhật Bản - Hồng Hà,,10.81365,106.67416,11861142573
+vong-xoay-nguyen-thai-son,,Vòng xoay Nguyễn Thái Sơn,,10.81402,106.67763,11861142574
+sieu-thi-van-lang,,Siêu thị Văn Lang,,10.82682,106.67919,11758401322
+truong-tieu-hoc-kim-dong-co-so-1,,Trường Tiểu học Kim Đồng - Cơ sở 1,,10.82805,106.67548,11758401323
+nha-tho-xom-thuoc,,Nhà thờ Xóm Thuốc,,10.82908,106.67266,11758401324
+ubnd-phuong-go-vap,,UBND Phường Gò Vấp,,10.83101,106.6692,11758401325
+vksnd-khu-vuc-7-tp-hcm,,VKSND Khu vực 7 - TP.HCM,,10.83293,106.66675,11758401326
+chua-huynh-kim,,Chùa Huỳnh Kim,,10.83513,106.66347,11758401327
+city-mart,,City Mart,,10.83588,106.66104,11758401328
+cho-cay-tram,,Chợ Cây Trâm,,10.83862,106.65781,11861142575
+nga-ba-cay-tram,,Ngã ba Cây Trâm,,10.84353,106.65716,11861142576
+cau-lac-bo-tennis-322-le-van-tho,,Câu lạc bộ Tennis - 322 Lê Văn Thọ,,10.84607,106.65705,3174416234
+nha-hang-tu-tri,,Nhà hàng Tư Trì,,10.84906,106.65667,3169711127
+nga-ba-le-duc-tho,,Ngã ba Lê Đức Thọ,,10.85388,106.65608,3169702454
+nha-tho-nu-vuong-hoa-binh,,Nhà thờ Nữ Vương Hòa Bình,,10.85642,106.65455,3169702459
+nga-tu-tan-thoi-hiep,,Ngã tư Tân Thới Hiệp,,10.86191,106.65117,11773635241
+ubnd-quan-12,,UBND Quận 12,,10.86176,106.65415,11773635242
+bai-xe-tri-an,,Bãi xe Tri Ân,,10.86162,106.65712,11773635243
+cau-ben-cat,,Cầu Bến Cát,,10.86142,106.6623,11773635244
+go-sao,,Gò Sao,,10.8615,106.6665,11773635245
+cau-truong-dai,,Cầu Trường Đai,,10.86117,106.64996,13434550149
+ngoc-lan,,Ngọc Lan,,10.86324,106.68182,11773323817
+truong-mam-non-ngoi-nha-tre-tho,,Trường Mầm non Ngôi nhà Trẻ thơ,,10.86186,106.66749,11773641378
+co-khi-minh-huy,,Cơ khí Minh Huy,,10.86177,106.66135,11773641379
+da-hoa-cuong-chi-thanh,,Đá hoa cương Chí Thành,,10.86193,106.65719,11773641380
+quan-uy-quan-12,,Quận ủy Quận 12,,10.86209,106.65328,11773641381
+nga-tu-tan-thoi-hiep-2,,Ngã tư Tân Thới Hiệp,,10.86223,106.6509,11773641382
+nha-tho-nu-vuong-hoa-binh-2,,Nhà thờ Nữ Vương Hòa Bình,,10.85684,106.65385,11774744243
+nga-ba-le-duc-tho-2,,Ngã ba Lê Đức Thọ,,10.85405,106.65596,11861142580
+nha-hang-tu-tri-2,,Nhà hàng Tư Trì,,10.84875,106.65667,11861142581
+cau-lac-bo-tennis-329-le-van-tho,,Câu lạc bộ Tennis - 329 Lê Văn Thọ,,10.84591,106.65695,11861142582
+nga-ba-cay-tram-2,,Ngã ba Cây Trâm,,10.84317,106.65709,11861142583
+cho-cay-tram-2,,Chợ Cây Trâm,,10.83804,106.65786,11861142584
+city-mart-2,,City Mart,,10.83566,106.6612,11758401385
+chua-huynh-kim-2,,Chùa Huỳnh Kim,,10.83506,106.66314,3169694169
+vksnd-khu-vuc-7-tp-hcm-2,,VKSND Khu vực 7 - TP.HCM,,10.83323,106.66614,11758401387
+ubnd-phuong-go-vap-2,,UBND Phường Gò Vấp,,10.83063,106.66945,11758401388
+nha-tho-xom-thuoc-2,,Nhà thờ Xóm Thuốc,,10.8292,106.67193,11758401389
+xom-thuoc,,Xóm Thuốc,,10.82847,106.67396,11758401390
+truong-tieu-hoc-kim-dong-co-so-1-2,,Trường Tiểu học Kim Đồng - Cơ sở 1,,10.8275,106.67675,11758401391
+sieu-thi-van-lang-2,,Siêu thi Văn Lang,,10.8268,106.67882,11758401392
+cho-tan-son-nhat-2,,Chợ Tân Sơn Nhất,,10.81465,106.6778,11861142585
+ngan-hang-quan-doi-179-bach-dang,,Ngân hàng Quận đội - 179 Bạch Đằng,,10.81545,106.67542,11861142586
+nga-tu-hong-ha,,Ngã tư Hồng Hà,,10.8142,106.66905,11861142587
+cong-ty-satsco,,Công ty Satsco,,10.81405,106.66638,11861142588
+cong-vien-le-thi-rieng-3,,Công viên Lê Thị Riềng,,10.78458,106.66578,11861142589
+nga-tu-nguyen-gian-thanh-2,,Ngã tư Nguyễn Giản Thanh,,10.78202,106.66371,11861142590
+nga-tu-dong-nai-2,,Ngã tư Đồng Nai,,10.78126,106.66176,11861142591
+truong-trung-hoc-pho-thong-nguyen-du-2,,Trường Trung học phổ thông Nguyễn Du,,10.77925,106.66238,11861142592
+thanh-thai-noi-dai-2,,Thành Thái nối dài,,10.77775,106.66205,11861142593
+nha-sach-phuong-nam,,Nhà sách Phương Nam,,10.76314,106.65851,3150623836
+le-dai-hanh-2,,Lê Đại Hành,,10.76179,106.65603,11757386662
+ta-uyen-5,,Tạ Uyên,,10.76048,106.6536,11757386663
+tran-quy-ta-uyen-2,,Trần Quý - Tạ Uyên,,10.75803,106.65348,11761069843
+cau-truong-dai-2,,Cầu Trường Đai,,10.86097,106.64973,13434550150
+ben-xe-cho-lon-3,,Bến xe Chợ Lớn,,10.75118,106.65095,9587246059
+cay-go-2,,Cây Gõ,,10.75535,106.64346,5179321823
+ubnd-phuong-2,,UBND Phường 2,,10.75746,106.64386,3172030508
+truong-tieu-hoc-thai-phien,,Trường Tiểu học Thái Phiên,,10.75972,106.64423,11868138095
+doi-cung,,Đội Cung,,10.7619,106.64466,3172030509
+cong-an-phuong-10,,Công an Phường 10,,10.76386,106.64497,11868138097
+truong-tieu-hoc-phung-hung,,Trường Tiểu học Phùng Hưng,,10.76454,106.64225,3159048512
+truong-trung-hoc-co-so-le-quy-don,,Trường Trung học cơ sở Lê Quý Đôn,,10.7675,106.64297,11775251427
+tram-dang-kiem-432-lac-long-quan,,Trạm đăng kiểm - 432 Lạc Long Quân,,10.77043,106.64506,7607626985
+au-co-3,,Âu Cơ,,10.77388,106.64749,4926889822
+nga-tu-au-co,,Ngã tư Âu Cơ,,10.77529,106.64849,11868138099
+chua-giac-lam,,Chùa Giác Lâm,,10.77821,106.64995,3158989499
+ni-su-huynh-lien,,Ni sư Huỳnh Liên,,10.78102,106.65011,3158989498
+cong-tho,,Công Thọ,,10.78433,106.65101,3158989497
+cay-xang-lac-long-quan,,Cây xăng Lạc Long Quân,,10.78836,106.65186,11868138103
+trung-tam-van-hoa-quan-12-2,,Trung tâm Văn hóa Quận 12,,10.85581,106.60763,11766198225
+truong-cao-dang-giao-thong-van-tai-2,,Trường Cao đẳng Giao thông Vận tải,,10.85822,106.60922,11766198226
+giao-xu-trung-chanh,,Giáo xứ Trung Chánh,,10.86123,106.61118,11766198227
+trung-my-tan-xuan,,Trung Mỹ - Tân Xuân,,10.86407,106.61318,11766198228
+truong-trung-hoc-pho-thong-nguyen-huu-cau,,Trường Trung học Phổ thông Nguyễn Hữu Cầu,,10.86663,106.61505,11766198229
+to-ky,,Tô Ký,,10.86828,106.6167,11758401345
+bui-van-ngu,,Bùi Văn Ngữ,,10.87001,106.61842,11758401346
+tan-chanh-hiep-10,,Tân Chánh Hiệp 10,,10.87294,106.62109,11758401347
+tan-chanh-hiep-07,,Tân Chánh Hiệp 07,,10.87537,106.62334,11758401348
+tan-chanh-hiep-39,,Tân Chánh Hiệp 39,,10.87729,106.62503,11758401349
+truong-tieu-hoc-nguyen-trai,,Trường Tiểu học Nguyễn Trãi,,10.87887,106.6263,11758401350
+cay-xang-sai-gon-petro,,Cây xăng Sài Gòn Petro,,10.88229,106.62871,11758401351
+nga-ba-dong-quang,,Ngã ba Đông Quang,,10.88279,106.63025,11758401352
+khu-cong-nghiep-tan-thoi-hiep,,Khu công nghiệp Tân Thới Hiệp,,10.88139,106.63278,11758401353
+hiep-thanh-11,,Hiệp Thành 11,,10.88049,106.63444,11758401354
+nha-van-hoa-lao-dong-quan-12,,Nhà Văn hóa Lao động Quận 12,,10.87818,106.63861,11758401355
+truong-mam-non-hoa-mi-2,,Trường Mầm non Họa Mi 2,,10.87716,106.64087,11758401356
+ben-xe-buyt-hiep-thanh,,Bến xe buýt Hiệp Thành,,10.87763,106.64189,9593797952
+truong-mam-non-hoa-mi-2-2,,Trường Mầm non Họa Mi 2,,10.87726,106.64083,11758401357
+nha-van-hoa-lao-dong-quan-12-2,,Nhà Văn hóa Lao động Quận 12,,10.87811,106.63889,11758401358
+hiep-thanh-11-2,,Hiệp Thành 11,,10.88045,106.63473,11758401359
+khu-cong-nghiep-tan-thoi-hiep-2,,Khu công nghiệp Tân Thới Hiệp,,10.88135,106.63305,11758401360
+nga-ba-dong-quang-2,,Ngã ba Đông Quang,,10.88299,106.63014,11758401361
+cay-xang-sai-gon-petro-2,,Cây xăng Sài Gòn Petro,,10.88198,106.62839,11758401362
+truong-tieu-hoc-nguyen-trai-2,,Trường Tiểu học Nguyễn Trãi,,10.8788,106.62617,11758401363
+tan-chanh-hiep-39-2,,Tân Chánh Hiệp 39,,10.87687,106.6245,11758401364
+tan-chanh-hiep-07-2,,Tân Chánh Hiệp 07,,10.87507,106.6229,11758401365
+cay-xang-hiep-thanh,,Cây xăng Hiệp Thành,,10.87226,106.62034,11758401366
+bui-van-ngu-2,,Bùi Văn Ngữ,,10.87044,106.61868,11758401367
+to-ky-2,,Tô Ký,,10.86803,106.61616,11758401368
+truong-trung-hoc-co-so-ha-huy-tap,,Trường Trung học cơ sở Hà Huy Tập,,10.86648,106.61483,11766198256
+trung-my-tan-xuan-2,,Trung Mỹ - Tân Xuân,,10.86407,106.61306,11766198257
+giao-xu-trung-chanh-2,,Giáo xứ Trung Chánh,,10.86086,106.61084,5009516021
+truong-cao-dang-giao-thong-van-tai-3,,Trường Cao đẳng Giao thông Vận tải,,10.85794,106.60893,11766198258
+trung-tam-van-hoa-quan-12-3,,Trung tâm Văn hóa Quận 12,,10.85644,106.60794,11766198259
+cay-xang-lac-long-quan-2,,Cây xăng Lạc Long Quân,,10.78851,106.65178,11868138105
+cong-tho-2,,Công Thọ,,10.78421,106.65085,3158989496
+ni-su-huynh-lien-2,,Ni sư Huỳnh Liên,,10.78144,106.65004,11868138106
+chua-giac-lam-2,,Chùa Giác Lâm,,10.77784,106.64982,11868138107
+nga-tu-lac-long-quan,,Ngã tư Lạc Long Quân,,10.77544,106.64846,11868138108
+au-co-4,,Âu Cơ,,10.77413,106.64746,3158989500
+tram-dang-kiem-345f-lac-long-quan,,Trạm đăng kiểm - 345F Lạc Long Quân,,10.77025,106.64472,11775251423
+truong-trung-hoc-co-so-le-quy-don-2,,Trường Trung học cơ sở Lê Quý Đôn,,10.76787,106.64298,3159048510
+cong-1-dam-sen,,Cổng 1 Đầm Sen,,10.76512,106.64215,5778168934
+cong-an-phuong-10-2,,Công an Phường 10,,10.76366,106.64474,11868138110
+doi-cung-2,,Đội Cung,,10.762,106.64445,11868138111
+truong-tieu-hoc-thai-phien-2,,Trường Tiểu học Thái Phiên,,10.75946,106.64399,11868138112
+ubnd-phuong-2-2,,UBND Phường 2,,10.75739,106.64361,11868138113
+cay-go-3,,Cây Gõ,,10.75523,106.64321,11868138114
+ben-xe-mien-tay-3,,Bến xe Miền Tây,,10.7402,106.61938,9587252977
+mui-tau-phu-lam,,Mũi tàu Phú Lâm,,10.74551,106.62492,11768041158
+dong-que,,Đồng Quê,,10.74631,106.62808,11768041159
+binh-phu,,Bình Phú,,10.74757,106.63347,11768041160
+nguyen-van-luong,,Nguyễn Văn Luông,,10.74827,106.63618,11768041161
+cho-hoa,,Chợ Hoa,,10.74876,106.63825,11768041162
+cho-minh-phung,,Chợ Minh Phụng,Đường Minh Phụng,10.75086,106.6426,3339195231
+vong-xoay-cay-go,,Vòng xoay Cây Gõ,Minh Phụng,10.75348,106.6431,3171502928
+nga-ba-pham-ngu-lao-2,,Ngã ba Phạm Ngũ Lão,,10.82084,106.68403,11755184322
+truong-dai-hoc-cong-nghiep,,Trường Đại học Công nghiệp,,10.82282,106.68559,11755184323
+uy-ban-nhan-dan-phuong-5,,Uỷ ban Nhân dân Phường 5,,10.82515,106.68797,3168915061
+bai-hau-can-so-1,,Bãi hậu cần số 1,,10.82301,106.69136,5196280423
+uy-ban-nhan-dan-phuong-5-2,,Uỷ ban Nhân dân Phường 5,,10.8255,106.68827,11755184327
+truong-dai-hoc-cong-nghiep-2,,Trường Đại học Công nghiệp,,10.82276,106.68529,11755184328
+nga-ba-pham-ngu-lao-3,,Ngã ba Phạm Ngũ Lão,,10.82093,106.68388,11755184329
+vong-xoay-cay-go-2,,Vòng xoay Cây Gõ,,10.75324,106.64295,11868497844
+cho-minh-phung-2,,Chợ Minh Phụng,,10.75091,106.64249,11868497845
+cau-hau-giang,,Cầu Hậu Giang,,10.74978,106.64149,11766257771
+cho-hoa-2,,Chợ Hoa,,10.74867,106.63732,11766257772
+nguyen-van-luong-2,,Nguyễn Văn Luông,,10.748,106.63463,3160562076
+binh-phu-2,,Bình Phú,,10.74769,106.63333,11766257774
+dong-que-2,,Đồng Quê,,10.7465,106.62849,11766257775
+mui-tau-phu-lam-2,,Mũi tàu Phú Lâm,,10.7455,106.62463,3160562074
+bai-hau-can-so-1-2,,Bãi hậu cần số 1,,10.82396,106.69195,3168915062

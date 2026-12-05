@@ -19,6 +19,9 @@
     "db:setup": "tsx scripts/db.ts setup",
     "db:reset": "tsx scripts/db.ts reset",
     "db:generate": "drizzle-kit generate",
+    "bus:check": "tsx scripts/bus-data.ts check",
+    "bus:sync": "tsx scripts/bus-data.ts sync",
+    "bus:osm": "tsx scripts/import-osm.ts",
     "camera:add": "tsx scripts/add-camera.ts",
     "camera:simulate": "tsx scripts/simulate-cameras.ts",
     "clean": "node -e \"require('fs').rmSync('.next', { recursive: true, force: true })\""

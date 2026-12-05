@@ -1,8 +1,9 @@
 import 'server-only'
 
-import { asc, eq, sql } from 'drizzle-orm'
+import { asc, eq, or, sql, isNull } from 'drizzle-orm'
 import { getDb } from '@/lib/db'
 import { cameras, routeStops, stops, vehicles } from '@/lib/db/schema'
+import { DEMO_ROUTE } from '@/lib/db/seed'
 
 export type CameraOption = {
   id: string
@@ -22,14 +23,19 @@ export async function listCameras(): Promise<CameraOption[]> {
       routeNumber: vehicles.routeNumber,
       seats: vehicles.seats,
       standing: vehicles.standing,
-      sequence: routeStops.sequence,
     })
     .from(cameras)
     .leftJoin(stops, eq(stops.id, cameras.stopId))
     .leftJoin(vehicles, eq(vehicles.id, cameras.vehicleId))
-    .leftJoin(routeStops, eq(routeStops.stopId, cameras.stopId))
-    // Stations in the order a bus passes them, then stops that are on no route.
-    .orderBy(asc(cameras.kind), sql`${routeStops.sequence} asc nulls last`, asc(cameras.id))
+    // Hide cameras of stops that were removed from data/bus/.
+    .where(or(isNull(cameras.stopId), eq(stops.active, true)))
+    // Stations in the order a bus on the demo route passes them (lượt đi first), then the rest.
+    .orderBy(
+      asc(cameras.kind),
+      sql`(select min(${routeStops.direction} * 1000 + ${routeStops.sequence}) from ${routeStops}
+           where ${routeStops.stopId} = ${cameras.stopId} and ${routeStops.routeNumber} = ${DEMO_ROUTE}) asc nulls last`,
+      asc(cameras.id),
+    )
 
   const seen = new Set<string>()
   return rows.filter((r) => !seen.has(r.id) && seen.add(r.id)).map((r) => ({

@@ -1,12 +1,12 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { BusFront, Compass, QrCode, Route, Star, UserRound, type LucideIcon } from 'lucide-react'
 import { AccessibilityToggle } from '@/components/accessibility-toggle'
 import { BusMap, type MapSegment, type MapStop } from '@/components/map'
 import { SwitchRoleButton } from '@/components/switch-role-button'
-import { MAP_COLORS, NEARBY_STOPS, ROUTE_08_SEGMENTS, ROUTE_08_STOPS, USER_LOCATION, type BusRoute } from '@/lib/bus-data'
+import { MAP_COLORS, NEARBY_STOPS, USER_LOCATION, type BusRoute, type LatLng } from '@/lib/bus-data'
 import { useLiveStatus } from '@/lib/use-live-status'
 import { DEFAULT_HELP_MESSAGE } from '@/lib/speech'
 import { cn } from '@/lib/utils'
@@ -22,6 +22,10 @@ const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: 'routes', label: 'Tuyến xe', icon: BusFront },
   { id: 'favorites', label: 'Yêu thích', icon: Star },
 ]
+
+type RouteDetail = BusRoute & {
+  directions: { direction: number; headsign: string; shape: LatLng[] | null; stops: { id: string; name: string; lat: number; lng: number }[] }[]
+}
 
 export function NormalPassenger({ routes }: { routes: BusRoute[] }) {
   const live = useLiveStatus()
@@ -42,13 +46,33 @@ export function NormalPassenger({ routes }: { routes: BusRoute[] }) {
   const [destination, setDestination] = useState('')
   const [selectedRoute, setSelectedRoute] = useState<string | null>(null)
 
+  // Shape and stops of the selected route, from /api/routes/<number> (both directions).
+  const [routeDetail, setRouteDetail] = useState<RouteDetail | null>(null)
+  useEffect(() => {
+    if (!selectedRoute) return
+    const controller = new AbortController()
+    fetch(`/api/routes/${encodeURIComponent(selectedRoute)}`, { signal: controller.signal })
+      .then((res) => (res.ok ? (res.json() as Promise<RouteDetail>) : null))
+      .then((detail) => setRouteDetail(detail))
+      .catch(() => {})
+    return () => controller.abort()
+  }, [selectedRoute])
+  const shownRoute = routeDetail && routeDetail.number === selectedRoute ? routeDetail : null
+
   const { segments, stops } = useMemo(() => {
-    if (selectedRoute !== '08') return { segments: [] as MapSegment[], stops: nearbyMarkers }
+    if (!shownRoute || shownRoute.directions.length === 0) return { segments: [] as MapSegment[], stops: nearbyMarkers }
+    const color = shownRoute.color ?? MAP_COLORS.passenger
+    const line = (d: RouteDetail['directions'][number]): LatLng[] => d.shape ?? d.stops.map((st) => [st.lat, st.lng])
+    // Lượt đi bold, lượt về faint underneath.
+    const [outbound, inbound] = shownRoute.directions
     return {
-      segments: [{ positions: ROUTE_08_SEGMENTS.flat(), color: MAP_COLORS.passenger, weight: 6 }],
-      stops: ROUTE_08_STOPS.map((s) => ({ id: s.id, name: s.name, position: s.position })),
+      segments: [
+        ...(inbound ? [{ positions: line(inbound), color, weight: 4, opacity: 0.35 }] : []),
+        { positions: line(outbound), color, weight: 6 },
+      ],
+      stops: outbound.stops.map((st) => ({ id: st.id, name: st.name, position: [st.lat, st.lng] as LatLng })),
     }
-  }, [selectedRoute, nearbyMarkers])
+  }, [shownRoute, nearbyMarkers])
 
   function plan(value: string) {
     setDestination(value)
@@ -107,11 +131,12 @@ export function NormalPassenger({ routes }: { routes: BusRoute[] }) {
 
       <div className="flex flex-1 flex-col lg:min-h-0 lg:flex-row-reverse">
         <div className="relative h-[38vh] shrink-0 lg:h-auto lg:flex-1">
-          <BusMap center={USER_LOCATION} zoom={selectedRoute === '08' ? 12 : 16} segments={segments} stops={stops} user={USER_LOCATION} />
+          <BusMap center={USER_LOCATION} zoom={shownRoute?.directions.length ? 12 : 16} segments={segments} stops={stops} user={USER_LOCATION} />
           {selectedRoute && (
             <div className="pointer-events-none absolute left-3 top-3 z-[1000] rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow-md">
               Đang xem tuyến <span className="text-passenger">{selectedRoute}</span>
-              {selectedRoute !== '08' && ' · bản đồ tuyến đang cập nhật'}
+              {shownRoute && shownRoute.directions.length === 0 && ' · chưa có dữ liệu lộ trình'}
+              {shownRoute?.directions[0] && ` · ${shownRoute.directions[0].stops.length} trạm lượt đi`}
             </div>
           )}
         </div>

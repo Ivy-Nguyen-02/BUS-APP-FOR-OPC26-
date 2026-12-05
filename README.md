@@ -52,12 +52,16 @@ Lệnh:
 pnpm db:setup      # tạo/cập nhật bảng và nạp dữ liệu mẫu (pnpm dev đã tự làm)
 pnpm db:reset      # xoá sạch dữ liệu rồi tạo lại
 pnpm db:generate   # sau khi sửa lib/db/schema.ts: sinh file migration mới trong drizzle/
+pnpm bus:check     # kiểm tra dữ liệu tuyến/trạm trong data/bus/
+pnpm bus:osm --around 10.7929,106.6535,600   # lấy thêm tuyến từ OpenStreetMap
 pnpm camera:add <mã camera> <bus|station> <mã xe | mã trạm>   # đăng ký camera, in ra API key
 ```
 
 > Với PGlite, chỉ một tiến trình được mở `.data/pglite` cùng lúc: **tắt `pnpm dev` trước khi chạy `db:*` hay `camera:add`**.
 
-Bảng chính (`lib/db/schema.ts`): `routes`, `stops`, `route_stops`, `vehicles`, `drivers`, `driver_reports`, `cameras`, `telemetry`, `assistance_requests`.
+Bảng chính (`lib/db/schema.ts`): `routes`, `stops`, `route_directions`, `route_stops`, `vehicles`, `drivers`, `driver_reports`, `cameras`, `telemetry`, `assistance_requests`.
+
+**Tuyến và trạm** không nằm trong code mà ở `data/bus/` (CSV + JSON), được đồng bộ vào database mỗi lần server khởi động. Hiện có tuyến 08 và 11 tuyến khác chạy qua Ngã tư Bảy Hiền, cả lượt đi và lượt về, lấy từ OpenStreetMap (© OpenStreetMap contributors, ODbL). Cách thêm/sửa tuyến: xem [`data/bus/README.md`](data/bus/README.md).
 
 ## API
 
@@ -66,7 +70,7 @@ Bảng chính (`lib/db/schema.ts`): `routes`, `stops`, `route_stops`, `vehicles`
 | POST | `/api/telemetry` | Camera AI (`Authorization: Bearer <key>`) | Gửi một bản ghi: JSON giống hệt script trong `bus_ai_core` in ra |
 | GET | `/api/live` | Mọi người | Số người chờ ở từng trạm và số khách trên từng xe (camera trong 60 giây gần nhất) |
 | GET | `/api/driver/live` | Tài xế đã đăng nhập | Như trên, kèm yêu cầu hỗ trợ trên tuyến của tài xế |
-| GET | `/api/routes`, `/api/routes/:number` | Mọi người | Tuyến, lịch chạy, danh sách trạm |
+| GET | `/api/routes`, `/api/routes/:number` | Mọi người | Tuyến, lịch chạy; với `:number` thêm lượt đi/lượt về, trạm theo thứ tự và đường đi |
 | POST | `/api/assistance` | Hành khách | `{ "stopId", "routeNumber" }` → trả `id` và `token` |
 | GET / DELETE | `/api/assistance/:id` | Hành khách (`x-assistance-token`) | Xem trạng thái / huỷ yêu cầu |
 

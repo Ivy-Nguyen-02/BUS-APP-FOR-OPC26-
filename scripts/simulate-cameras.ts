@@ -9,7 +9,7 @@
  *
  * Needs `pnpm dev` running. Stop with Ctrl+C.
  */
-import { DEMO_CAMERAS, demoCameraKey } from '@/lib/db/seed'
+import { demoCameraKey, demoCameras } from '@/lib/db/seed'
 
 const BASE_URL = (process.env.SMARTBUS_URL ?? 'http://localhost:3000').replace(/\/$/, '')
 const INTERVAL_MS = 2000
@@ -17,7 +17,7 @@ const INTERVAL_MS = 2000
 // DEMO_BUS is meant for the /camera page with a real webcam, so it is never simulated.
 const skipIndex = process.argv.indexOf('--skip')
 const skipped = new Set(['DEMO_BUS', ...(skipIndex > -1 ? (process.argv[skipIndex + 1] ?? '').split(',') : [])])
-const CAMERAS = DEMO_CAMERAS.filter((c) => !skipped.has(c.id))
+const CAMERAS = demoCameras().filter((c) => !skipped.has(c.id))
 
 // Each camera's count drifts up and down around a starting value.
 const counts = new Map(CAMERAS.map((c) => [c.id, c.kind === 'bus' ? 20 + Math.floor(Math.random() * 20) : Math.floor(Math.random() * 18)]))
