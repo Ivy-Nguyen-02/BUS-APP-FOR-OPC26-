@@ -25,6 +25,9 @@ export type BusMapProps = {
   user?: LatLng
   radiusMeters?: number
   follow?: LatLng
+  /** Zoom the map to show all these points; re-applied whenever `fitKey` changes. */
+  fitBounds?: LatLng[]
+  fitKey?: string
 }
 
 const BUS_SVG =
@@ -73,6 +76,18 @@ function FollowPosition({ position }: { position?: LatLng }) {
   return null
 }
 
+function FitBounds({ points, fitKey }: { points?: LatLng[]; fitKey?: string }) {
+  const map = useMap()
+  useEffect(() => {
+    if (!points || points.length === 0) return
+    if (points.length === 1) map.setView(points[0], 16, { animate: true })
+    else map.fitBounds(L.latLngBounds(points), { padding: [32, 32], maxZoom: 16, animate: true })
+    // Only refit when the caller says the selection changed, not on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, fitKey])
+  return null
+}
+
 export default function BusMap({
   center,
   zoom = 15,
@@ -82,6 +97,8 @@ export default function BusMap({
   user,
   radiusMeters,
   follow,
+  fitBounds,
+  fitKey,
 }: BusMapProps) {
   const icons = useMemo(() => new Map(stops.map((s) => [s.id, stopIcon(s)])), [stops])
   const currentBusIcon = useMemo(() => (bus ? busIcon(bus.label) : null), [bus])
@@ -130,6 +147,7 @@ export default function BusMap({
         <Marker position={bus.position} icon={currentBusIcon} zIndexOffset={1000} />
       ) : null}
       <FollowPosition position={follow} />
+      <FitBounds points={fitBounds} fitKey={fitKey} />
     </MapContainer>
   )
 }

@@ -60,7 +60,7 @@ export const useEmergencyContact = createPersistentStore<EmergencyContact | null
   'smartbus:emergency-contact',
   null,
 )
-const DEFAULT_FAVORITE_ROUTES: string[] = ['08', '19']
+const DEFAULT_FAVORITE_ROUTES: string[] = ['08']
 export const useFavoriteRoutes = createPersistentStore<string[]>(
   'smartbus:favorite-routes',
   DEFAULT_FAVORITE_ROUTES,
