@@ -12,6 +12,7 @@ import {
 } from '@/lib/hcmc-routes'
 import { CROWD_LABEL, crowdLevel, simulatedWaiting, useCrowdClock } from '@/lib/crowd-sim'
 import { cn } from '@/lib/utils'
+import { BusLoadPanel } from './bus-load-panel'
 import { PlaceInput, type PlaceValue } from './place-input'
 import { RouteBadge } from './route-badge'
 
@@ -239,6 +240,15 @@ function TripCard({ trip, recommended, selected, onSelect }: { trip: TripOption;
                   Đi {leg.toIndex - leg.fromIndex} trạm (khoảng {leg.rideMin} phút), xuống tại{' '}
                   <b className="text-foreground">{leg.direction.stops[leg.toIndex].name}</b>
                 </span>
+                {crowdNow !== null && (
+                  <BusLoadPanel
+                    routeRef={leg.route.ref}
+                    routeDisplay={leg.route.display}
+                    directionKey={leg.direction.key}
+                    stopId={leg.direction.stops[leg.fromIndex].osmId}
+                    now={crowdNow}
+                  />
+                )}
               </Step>
             </li>
           ))}
@@ -263,7 +273,7 @@ function Step({ icon, route, children }: { icon: 'walk' | 'bus'; route?: string;
       ) : (
         <RouteBadge number={route ?? ''} className="h-7 min-w-9 shrink-0" />
       )}
-      <span className="leading-snug">{children}</span>
+      <div className="min-w-0 flex-1 leading-snug">{children}</div>
     </>
   )
   return <div className="flex items-start gap-3">{content}</div>
