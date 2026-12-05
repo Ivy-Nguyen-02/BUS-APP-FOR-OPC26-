@@ -1,18 +1,15 @@
 import type { Metadata } from 'next'
-import { redirect } from 'next/navigation'
 import { and, desc, eq, inArray } from 'drizzle-orm'
-import { Camera, GraduationCap, LogOut, ScanLine } from 'lucide-react'
-import { logoutAdmin } from '@/app/quan-tri/actions'
+import { Camera, GraduationCap, ScanLine } from 'lucide-react'
 import { ReviewButtons } from '@/components/admin/review-buttons'
-import { getAdminSession } from '@/lib/admin-auth'
+import { requireAdmin } from '@/lib/admin-auth'
 import { getDb } from '@/lib/db'
 import { passengers, studentVerifications } from '@/lib/db/schema'
 
 export const metadata: Metadata = { title: 'Quản trị – SmartBus' }
 
 export default async function AdminPage() {
-  const admin = await getAdminSession()
-  if (!admin) redirect('/quan-tri/dang-nhap')
+  await requireAdmin()
 
   const requests = await getDb()
     .select({
@@ -32,21 +29,7 @@ export default async function AdminPage() {
     .orderBy(desc(studentVerifications.createdAt))
 
   return (
-    <main className="min-h-dvh bg-muted/40">
-      <header className="flex items-center justify-between border-b bg-white px-4 py-3">
-        <div>
-          <p className="font-extrabold">Quản trị SmartBus</p>
-          <p className="text-xs text-muted-foreground">{admin.displayName}</p>
-        </div>
-        <form action={logoutAdmin}>
-          <button type="submit" className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-muted">
-            <LogOut className="size-4" aria-hidden="true" />
-            Đăng xuất
-          </button>
-        </form>
-      </header>
-
-      <div className="mx-auto max-w-4xl p-4">
+    <>
         <h1 className="mb-4 flex items-center gap-2 text-xl font-bold">
           <GraduationCap className="size-6" aria-hidden="true" />
           Yêu cầu xác thực sinh viên chờ duyệt ({requests.length})
@@ -87,7 +70,6 @@ export default async function AdminPage() {
             </li>
           ))}
         </ul>
-      </div>
-    </main>
+    </>
   )
 }

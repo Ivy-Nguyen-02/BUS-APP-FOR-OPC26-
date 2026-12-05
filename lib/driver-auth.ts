@@ -25,13 +25,14 @@ export function loginLockedMinutes(username: string) {
   return limiter.lockedMinutes(username)
 }
 
-async function loadProfile(where: SQL): Promise<(DriverProfile & { passwordHash: string }) | null> {
+async function loadProfile(where: SQL): Promise<(DriverProfile & { passwordHash: string; sessionVersion: number }) | null> {
   const [row] = await getDb()
     .select({
       id: drivers.id,
       username: drivers.username,
       displayName: drivers.displayName,
       passwordHash: drivers.passwordHash,
+      sessionVersion: drivers.sessionVersion,
       route: vehicles.routeNumber,
       vehicle: vehicles.plate,
       vehicleId: vehicles.id,
@@ -44,7 +45,7 @@ async function loadProfile(where: SQL): Promise<(DriverProfile & { passwordHash:
 }
 
 /** Returns the driver on success, null on a wrong username or password. */
-export async function verifyCredentials(username: string, password: string): Promise<DriverProfile | null> {
+export async function verifyCredentials(username: string, password: string): Promise<(DriverProfile & { sessionVersion: number }) | null> {
   const row = await loadProfile(eq(drivers.username, username.trim().toLowerCase()))
   if (!row || !(await verifyPassword(password, row.passwordHash))) {
     limiter.fail(username)
@@ -55,8 +56,8 @@ export async function verifyCredentials(username: string, password: string): Pro
   return profile
 }
 
-export async function createDriverSession(driverId: number) {
-  await session.create(driverId)
+export async function createDriverSession(driverId: number, sessionVersion: number) {
+  await session.create(driverId, sessionVersion)
 }
 
 export async function clearDriverSession() {
@@ -64,10 +65,10 @@ export async function clearDriverSession() {
 }
 
 export async function getDriverSession(): Promise<DriverProfile | null> {
-  const id = await session.read()
-  if (id === null) return null
-  const row = await loadProfile(eq(drivers.id, id))
-  if (!row) return null
-  const { passwordHash: _hash, ...profile } = row
+  const cookie = await session.read()
+  if (!cookie) return null
+  const row = await loadProfile(eq(drivers.id, cookie.id))
+  if (!row || row.sessionVersion !== cookie.version) return null
+  const { passwordHash: _hash, sessionVersion: _version, ...profile } = row
   return profile
 }

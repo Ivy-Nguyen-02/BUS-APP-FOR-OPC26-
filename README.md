@@ -19,6 +19,12 @@ Mở http://localhost:3000. Lần chạy đầu, server tự tạo database (PGl
 
 Tài khoản tài xế mẫu (chỉ để chạy thử): `busapp` / `oisp2026` (xe 51B-12345), `taixe2` / `oisp2026` (xe 51B-67890) và `demo` / `oisp2026` (xe demo 4 chỗ).
 
+Tài khoản mẫu khác: hành khách `0900000001` / `oisp2026`, quản trị `admin` / `oisp2026`.
+
+- **Hành khách** tự đăng ký ở `/hanh-khach/dang-ky`; trong `/hanh-khach/tai-khoan` có liên kết CCCD, xác thực sinh viên, sửa họ tên, đổi mật khẩu, xoá tài khoản. Quên mật khẩu: `/hanh-khach/quen-mat-khau` (mã 6 số qua SMS; khi chạy local mã hiện ngay trên màn hình vì chưa nối dịch vụ SMS).
+- **Quản trị** (`/quan-tri`): duyệt xác thực sinh viên; tạo/khoá tài xế, đặt lại mật khẩu, đổi xe; thêm xe buýt và tạo khoá API cho camera AI trên xe; tạo/khoá quản trị viên. Mật khẩu tạm và khoá camera chỉ hiện một lần.
+- Đổi/đặt lại mật khẩu hoặc khoá tài khoản sẽ đăng xuất tài khoản đó trên mọi thiết bị.
+
 ### Giả lập camera (không cần camera thật)
 
 Mở terminal thứ hai trong lúc `pnpm dev` đang chạy:

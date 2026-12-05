@@ -62,6 +62,11 @@ export function PassengerAuthForm({ mode, next }: { mode: 'login' | 'register'; 
       )}
 
       <PasswordField id="password" label="Mật khẩu" autoComplete={register ? 'new-password' : 'current-password'} />
+      {!register && (
+        <Link href="/hanh-khach/quen-mat-khau" className="-mt-2 self-end text-sm font-semibold text-passenger hover:underline">
+          Quên mật khẩu?
+        </Link>
+      )}
       {register && <PasswordField id="confirm" label="Nhập lại mật khẩu" autoComplete="new-password" />}
 
       {state.error && (

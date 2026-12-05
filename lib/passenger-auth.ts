@@ -40,22 +40,22 @@ function toProfile(row: typeof passengers.$inferSelect): PassengerProfile {
   }
 }
 
-export async function verifyPassengerCredentials(phone: string, password: string) {
+export async function verifyPassengerCredentials(phone: string, password: string): Promise<(PassengerProfile & { sessionVersion: number }) | null> {
   const [row] = await getDb().select().from(passengers).where(eq(passengers.phone, phone)).limit(1)
   if (!row || !row.active || !(await verifyPassword(password, row.passwordHash))) {
     passengerLoginLimiter.fail(phone)
     return null
   }
   passengerLoginLimiter.succeed(phone)
-  return toProfile(row)
+  return { ...toProfile(row), sessionVersion: row.sessionVersion }
 }
 
-export const createPassengerSession = (id: number) => session.create(id)
+export const createPassengerSession = (id: number, sessionVersion: number) => session.create(id, sessionVersion)
 export const clearPassengerSession = () => session.clear()
 
 export async function getPassengerSession(): Promise<PassengerProfile | null> {
-  const id = await session.read()
-  if (id === null) return null
-  const [row] = await getDb().select().from(passengers).where(eq(passengers.id, id)).limit(1)
-  return row && row.active ? toProfile(row) : null
+  const cookie = await session.read()
+  if (!cookie) return null
+  const [row] = await getDb().select().from(passengers).where(eq(passengers.id, cookie.id)).limit(1)
+  return row && row.active && row.sessionVersion === cookie.version ? toProfile(row) : null
 }

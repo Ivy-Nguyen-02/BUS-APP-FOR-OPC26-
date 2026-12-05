@@ -31,7 +31,7 @@ export async function loginDriver(_prev: LoginState, formData: FormData): Promis
     return { error: 'Tên đăng nhập hoặc mật khẩu không đúng.', username }
   }
 
-  await createDriverSession(driver.id)
+  await createDriverSession(driver.id, driver.sessionVersion)
   redirect('/tai-xe')
 }
 

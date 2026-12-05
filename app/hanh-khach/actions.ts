@@ -46,7 +46,7 @@ export async function registerPassenger(_prev: FormState, formData: FormData): P
     .returning({ id: passengers.id })
   if (!created) return { error: 'Số điện thoại này đã có tài khoản. Hãy đăng nhập.', phone: rawPhone, fullName }
 
-  await createPassengerSession(created.id)
+  await createPassengerSession(created.id, 0)
   redirect('/hanh-khach/tai-khoan')
 }
 
@@ -62,7 +62,7 @@ export async function loginPassenger(_prev: FormState, formData: FormData): Prom
   const passenger = await verifyPassengerCredentials(phone, password)
   if (!passenger) return { error: 'Số điện thoại hoặc mật khẩu không đúng.', phone: rawPhone }
 
-  await createPassengerSession(passenger.id)
+  await createPassengerSession(passenger.id, passenger.sessionVersion)
   redirect(safeNext(formData.get('next')))
 }
 

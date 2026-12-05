@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { ArrowLeft, LogOut, QrCode } from 'lucide-react'
 import { logoutPassenger } from '@/app/hanh-khach/actions'
+import { AccountSettings } from '@/components/passenger/account/account-settings'
 import { CccdSection } from '@/components/passenger/account/cccd-section'
 import { RiderBadges } from '@/components/passenger/account/rider-badges'
 import { StudentSection } from '@/components/passenger/account/student-section'
@@ -49,6 +50,7 @@ export default async function PassengerAccountPage() {
 
         <CccdSection linked={passenger.cccdLinked} last4={passenger.cccdLast4} fullName={passenger.fullName} dateOfBirth={passenger.dateOfBirth} />
         <StudentSection status={passenger.studentStatus} school={passenger.studentSchool} />
+        <AccountSettings fullName={passenger.fullName} phone={passenger.phone} nameLocked={passenger.cccdLinked} />
 
         <p className="px-1 text-xs text-muted-foreground">
           Người cao tuổi (từ 60 tuổi) được nhận diện tự động theo ngày sinh trên CCCD đã liên kết.

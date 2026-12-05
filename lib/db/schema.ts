@@ -107,6 +107,8 @@ export const drivers = pgTable('drivers', {
     .notNull()
     .references(() => vehicles.id),
   active: boolean('active').notNull().default(true),
+  /** Bumped on password change, lock or reset: signs out every existing session. */
+  sessionVersion: integer('session_version').notNull().default(0),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
@@ -224,6 +226,8 @@ export const passengers = pgTable('passengers', {
   studentSchool: text('student_school'),
   studentVerifiedAt: timestamp('student_verified_at', { withTimezone: true }),
   active: boolean('active').notNull().default(true),
+  /** Bumped on password change, lock or reset: signs out every existing session. */
+  sessionVersion: integer('session_version').notNull().default(0),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
@@ -265,5 +269,25 @@ export const admins = pgTable('admins', {
   username: text('username').notNull().unique(),
   passwordHash: text('password_hash').notNull(),
   displayName: text('display_name').notNull(),
+  active: boolean('active').notNull().default(true),
+  /** Bumped on password change, lock or reset: signs out every existing session. */
+  sessionVersion: integer('session_version').notNull().default(0),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })
+
+/** A 6-digit code sent by SMS to reset a forgotten passenger password. */
+export const passwordResets = pgTable(
+  'password_resets',
+  {
+    id: serial('id').primaryKey(),
+    passengerId: integer('passenger_id')
+      .notNull()
+      .references(() => passengers.id, { onDelete: 'cascade' }),
+    codeHash: text('code_hash').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    attempts: integer('attempts').notNull().default(0),
+    usedAt: timestamp('used_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('password_resets_passenger_idx').on(t.passengerId, t.createdAt)],
+)

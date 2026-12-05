@@ -17,7 +17,7 @@ export async function loginAdmin(_prev: AdminLoginState, formData: FormData): Pr
   if (locked > 0) return { error: `Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau ${locked} phút.`, username }
   const admin = await verifyAdminCredentials(username, password)
   if (!admin) return { error: 'Tên đăng nhập hoặc mật khẩu không đúng.', username }
-  await createAdminSession(admin.id)
+  await createAdminSession(admin.id, admin.sessionVersion)
   redirect('/quan-tri')
 }
 
