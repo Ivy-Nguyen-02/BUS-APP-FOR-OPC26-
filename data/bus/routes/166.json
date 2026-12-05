@@ -1,0 +1,30 @@
+{
+  "number": "166",
+  "name": "Ga Đại học Quốc gia - Ga Đại học Quốc gia",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
+  "color": "#2563eb",
+  "firstDeparture": "05:00",
+  "lastDeparture": "22:00",
+  "headwayMinutes": [8, 15],
+  "fareVnd": 5000,
+  "source": "OpenStreetMap relation 18445418 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Ga Đại học Quốc gia",
+      "stops": [
+        "ga-metro-dai-hoc-quoc-gia",
+        "thu-vien-trung-tam-dai-hoc-quoc-gia-thanh-pho-ho",
+        "thu-vien-trung-tam-dai-hoc-quoc-gia-thanh-pho-ho-2",
+        "ho-cau-ca",
+        "ky-tuc-xa-khu-a-dai-hoc-quoc-gia-thanh-pho",
+        "ktx-khu-a-dhqg",
+        "dai-hoc-bach-khoa-dhqg",
+        "dai-hoc-an-ninh-nhan-dan",
+        "truong-giao-duc-quoc-phong",
+        "ben-xe-buyt-khu-a",
+        "toa-ah4-ktx-khu-a",
+        "dai-hoc-khoa-hoc-xa-hoi-va-nhan-van"
+      ]
+    }
+  ]
+}

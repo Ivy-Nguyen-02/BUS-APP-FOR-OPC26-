@@ -19,6 +19,8 @@ export type BusMapProps = {
   user?: LatLng
   radiusMeters?: number
   follow?: LatLng
+  /** Zoom to fit these points when they change, e.g. a route the user picked. */
+  fitTo?: LatLng[]
 }
 
 export const BUS_SVG =

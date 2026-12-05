@@ -291,3 +291,10 @@ export const passwordResets = pgTable(
   },
   (t) => [index('password_resets_passenger_idx').on(t.passengerId, t.createdAt)],
 )
+
+/** Small key/value facts about this database, e.g. which version of data/bus/ is loaded. */
+export const appMeta = pgTable('app_meta', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+})

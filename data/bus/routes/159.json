@@ -1,0 +1,36 @@
+{
+  "number": "159",
+  "name": "Ga Văn Thánh - Điện Biên Phủ - Ga Tân Cảng",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
+  "color": "#ca8a04",
+  "firstDeparture": "05:00",
+  "lastDeparture": "22:00",
+  "headwayMinutes": [10, 30],
+  "fareVnd": 5000,
+  "source": "OpenStreetMap relation 18444375 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Ga Tân Cảng",
+      "stops": [
+        "ga-van-thanh",
+        "ga-van-thanh-2",
+        "cau-sai-gon-2",
+        "cong-vien-cau-sai-gon",
+        "cau-sai-gon",
+        "khu-du-lich-van-thanh",
+        "dai-hoc-hutech",
+        "tram-xang-dau-dien-bien-phu",
+        "vong-xoay-hang-xanh",
+        "dai-hoc-hong-bang",
+        "tram-dien-nguyen-cuu-van",
+        "cau-dien-bien-phu",
+        "cau-dien-bien-phu-2",
+        "tram-dien-nguyen-cuu-van-2",
+        "dai-hoc-hong-bang-2",
+        "vong-xoay-hang-xanh-2",
+        "dai-hoc-hutech-2",
+        "khu-du-lich-van-thanh-2"
+      ]
+    }
+  ]
+}

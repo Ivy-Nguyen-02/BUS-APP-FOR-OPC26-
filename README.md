@@ -60,7 +60,7 @@ pnpm db:reset      # xoá sạch dữ liệu rồi tạo lại
 pnpm db:generate   # sau khi sửa lib/db/schema.ts: sinh file migration mới trong drizzle/
 pnpm db:studio     # xem/sửa dữ liệu trên trình duyệt (https://local.drizzle.studio)
 pnpm bus:check     # kiểm tra dữ liệu tuyến/trạm trong data/bus/
-pnpm bus:osm --around 10.7929,106.6535,600   # lấy thêm tuyến từ OpenStreetMap
+pnpm bus:osm --network --cache .osm-cache    # cập nhật toàn bộ tuyến từ OpenStreetMap
 pnpm camera:add <mã camera> <bus|station> <mã xe | mã trạm>   # đăng ký camera, in ra API key
 ```
 
@@ -68,7 +68,7 @@ pnpm camera:add <mã camera> <bus|station> <mã xe | mã trạm>   # đăng ký 
 
 Bảng chính (`lib/db/schema.ts`): `routes`, `stops`, `route_directions`, `route_stops`, `vehicles`, `drivers`, `driver_reports`, `cameras`, `telemetry`, `assistance_requests`.
 
-**Tuyến và trạm** không nằm trong code mà ở `data/bus/` (CSV + JSON), được đồng bộ vào database mỗi lần server khởi động. Hiện có tuyến 08 và 11 tuyến khác chạy qua Ngã tư Bảy Hiền, cả lượt đi và lượt về, lấy từ OpenStreetMap (© OpenStreetMap contributors, ODbL). Cách thêm/sửa tuyến: xem [`data/bus/README.md`](data/bus/README.md).
+**Tuyến và trạm** không nằm trong code mà ở `data/bus/` (CSV + JSON), được đồng bộ vào database mỗi lần server khởi động. Hiện có toàn bộ 163 tuyến xe buýt TP.HCM (~5.900 trạm, cả lượt đi và lượt về) lấy từ OpenStreetMap (© OpenStreetMap contributors, ODbL); demo tập trung vào tuyến 08 quanh Ngã tư Bảy Hiền. Server chỉ ghi lại dữ liệu vào database khi file trong `data/bus/` thay đổi. Cách thêm/sửa tuyến: xem [`data/bus/README.md`](data/bus/README.md).
 
 ## API
 

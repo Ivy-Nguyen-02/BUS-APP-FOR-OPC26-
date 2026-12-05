@@ -1,0 +1,71 @@
+{
+  "number": "127",
+  "name": "An Thới Đông - Ngã ba Bà Xán",
+  "operator": "Công ty TNHH Dịch vụ Vận tải sinh thái Vinbus",
+  "color": "#4f46e5",
+  "firstDeparture": "05:00",
+  "lastDeparture": "20:00",
+  "headwayMinutes": [8, 30],
+  "fareVnd": 6000,
+  "source": "OpenStreetMap relation 17538269, 17538270 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Ngã ba Bà Xán",
+      "stops": [
+        "an-thoi-dong",
+        "truong-tieu-hoc-an-thoi-dong",
+        "tru-dien-atd-52-duong-an-thoi-dong",
+        "doi-dien-tru-dien-atd-43-1-duong-an-thoi-dong",
+        "truong-trung-hoc-co-so-an-thoi-dong",
+        "doi-dien-atd-18-duong-an-thoi-dong",
+        "rung-sac-12",
+        "tam-thon-hiep",
+        "truong-trung-hoc-pho-thong-an-nghia",
+        "tth-19-duong-tam-thon-hiep",
+        "de-an-hoa",
+        "de-n1",
+        "truong-trung-hoc-co-so-tam-thon-hiep",
+        "nguyen-cong-bao",
+        "nguyen-cong-bao-2",
+        "tru-dien-th2-2-duong-nguyen-cong-bao",
+        "dinh-xa-tam-thon-hiep",
+        "nha-van-hoa-ap-tran-hung-dao",
+        "cong-hung-dao",
+        "cau-tac-tay-den",
+        "ba-xan",
+        "doi-5",
+        "nghia-trang-binh-khanh-2",
+        "nga-ba-ba-xan-2"
+      ]
+    },
+    {
+      "headsign": "An Thới Đông",
+      "stops": [
+        "nga-ba-ba-xan-2",
+        "nghia-trang-binh-khanh-3",
+        "doi-5-2",
+        "ba-xan-2",
+        "cau-tac-tay-den-2",
+        "nha-van-hoa-ap-tran-hung-dao-2",
+        "dinh-xa-tam-thon-hiep-2",
+        "nguyen-cong-bao-3",
+        "nguyen-cong-bao-2-2",
+        "truong-trung-hoc-co-so-tam-thon-hiep-2",
+        "duong-de-n1",
+        "de-an-hoa-2",
+        "thuan-yen",
+        "tam-thon-hiep-2",
+        "truong-trung-hoc-pho-thong-an-nghia-2",
+        "rung-sac-13",
+        "cot-dien-3-21-duong-an-thoi-dong",
+        "tru-dien-atd-18-duong-an-thoi-dong",
+        "truong-trung-hoc-co-so-an-thoi-dong-2",
+        "tru-den-atd-43-1-duong-an-thoi-dong",
+        "doi-dien-tru-dien-atd-52-duong-an-thoi-dong",
+        "truong-tieu-hoc-an-thoi-dong-2",
+        "an-thoi-dong",
+        "cong-hung-dao-2"
+      ]
+    }
+  ]
+}

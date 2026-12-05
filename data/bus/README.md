@@ -13,10 +13,20 @@ data/bus/
 ## Cách nhanh nhất: lấy từ OpenStreetMap
 
 ```bash
+pnpm bus:osm --network --cache .osm-cache    # toàn bộ mạng "Xe buýt Thành phố Hồ Chí Minh"
 pnpm bus:osm --around 10.7929,106.6535,600   # mọi tuyến có trạm trong 600 m quanh một điểm
 pnpm bus:osm 17376396 17376397               # tuyến cụ thể (mỗi chiều là một relation)
 pnpm bus:check                               # kiểm tra
 ```
+
+Lệnh tải theo lô 15 relation. Server Overpass công cộng chậm và hay báo lỗi 502 (lệnh tự thử lại);
+toàn mạng mất khoảng 20–40 phút. Với `--cache <thư mục>` mỗi lô đã tải được lưu lại, chạy lại lệnh
+sẽ tiếp tục từ chỗ dừng (thư mục cache đừng commit). Chỉ lấy mạng xe buýt TP.HCM: tuyến Bình Dương,
+Đồng Nai trùng số tuyến nên bị bỏ qua, trừ khi thêm `--any-network`.
+
+Khi nhập, đường đi được lược bớt điểm (bỏ điểm lệch dưới ~4 m), các đoạn đường lạc trong relation
+(nhánh vào bãi xe, đoạn thêm sai thứ tự) bị bỏ, và đường được quay cho cùng chiều với thứ tự trạm.
+Tuyến `156D` + `156V` (đi/về) được gộp thành tuyến `156`.
 
 Tìm relation id: mở https://www.openstreetmap.org, tìm tuyến (ví dụ "Bus 08"), số trong địa chỉ
 `/relation/<id>` là id. Chạy lại lệnh sẽ cập nhật tuyến mà **không đổi id trạm** (khớp qua cột
@@ -51,7 +61,9 @@ Xoá một tuyến hay trạm khỏi file thì trong database nó chỉ bị đ�
 
 ## Nguồn
 
-Tuyến 08 và các tuyến qua Ngã tư Bảy Hiền được lấy từ OpenStreetMap
+Toàn bộ tuyến (163 tuyến, 315 chiều, ~5.900 trạm, tháng 12/2026) được lấy từ OpenStreetMap
 (© OpenStreetMap contributors, giấy phép [ODbL](https://www.openstreetmap.org/copyright)).
 Khi công bố app cần ghi nguồn này; dữ liệu OSM có thể thiếu hoặc khác thực tế, nên đối chiếu với
-thông tin của Trung tâm Quản lý Giao thông công cộng TP.HCM trước khi dùng thật.
+thông tin của Trung tâm Quản lý Giao thông công cộng TP.HCM trước khi dùng thật. Một số tuyến trên
+OSM còn thiếu đoạn đường (`pnpm bus:check` báo "đoạn hở") hoặc thứ tự trạm sai; chỗ đó bản đồ nối
+thẳng giữa các trạm.

@@ -1,0 +1,32 @@
+{
+  "number": "61-68",
+  "name": "Nhà ở xã hội Hòa Lợi - SORA Gardens",
+  "operator": "Công ty TNHH Xe Buýt Becamex Tokyu",
+  "color": "#0d9488",
+  "fareVnd": 6000,
+  "source": "OpenStreetMap relation 18292574 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "SORA Gardens",
+      "stops": [
+        "nha-o-xa-hoi-hoa-loi-tram-so-1",
+        "nha-o-xa-hoi-hoa-loi-tram-so-2",
+        "vsip2-dan-chu-vanh-dai-1-2",
+        "vsip2-dan-chu-thong-nhat-2",
+        "visip2-thong-nhat-dan-chu-2",
+        "vsip2-thong-nhat-duong-so-4-2",
+        "vsip2-thong-nhat-duong-so-2-2",
+        "truong-tieu-hoc-hoa-phu",
+        "cho-phu-chanh",
+        "pho-thuong-mai-uni-town-2",
+        "chung-cu-the-view-2",
+        "midori-park-2",
+        "truong-quoc-te-viet-hoa-2",
+        "tram-trung-chuyen-hikari",
+        "khach-san-becamex-thanh-pho-moi",
+        "nga-tu-hung-vuong-le-loi",
+        "sora-gardens"
+      ]
+    }
+  ]
+}

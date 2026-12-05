@@ -21,7 +21,7 @@ async function main() {
   console.info('  ✓ dữ liệu hợp lệ')
   if (command === 'sync') {
     await migrateDb()
-    await syncBusData(getDbHandle().db, data)
+    await syncBusData(getDbHandle().db, data, { force: true })
     console.info(`  ✓ đã ghi vào database (${getDbHandle().kind})`)
     await closeDb()
   } else if (command !== 'check') {

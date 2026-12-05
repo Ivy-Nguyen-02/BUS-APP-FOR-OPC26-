@@ -1,0 +1,50 @@
+{
+  "number": "60-5",
+  "name": "Bến xe buýt Đại học Quốc Gia – Bến xe Biên Hòa",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
+  "color": "#ca8a04",
+  "firstDeparture": "05:00",
+  "lastDeparture": "18:05",
+  "headwayMinutes": [20, 30],
+  "fareVnd": 20000,
+  "source": "OpenStreetMap relation 18708628, 18708629 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Bến xe Biên Hoà",
+      "stops": [
+        "ben-xe-bien-hoa",
+        "ben-xe-buyt-dai-hoc-quoc-gia",
+        "ki-tuc-xa-khu-b-dai-hoc-quoc-gia-4",
+        "ki-tuc-xa-khu-b-dai-hoc-quoc-gia-3",
+        "vien-tai-nguyen-va-moi-truong-2",
+        "nha-khach-dai-hoc-quoc-gia-2",
+        "ho-da-2",
+        "dai-hoc-quoc-te-4",
+        "dai-hoc-quoc-te",
+        "nha-van-hoa-sinh-vien-2",
+        "dai-hoc-khoa-hoc-xa-hoi-va-nhan-van",
+        "vanh-dai-dai-hoc-quoc-gia-thanh-pho-2",
+        "ben-xe-buyt-khu-a-2",
+        "toa-ah4-ktx-khu-a-2"
+      ]
+    },
+    {
+      "headsign": "Bến xe An Sương",
+      "stops": [
+        "ben-xe-bien-hoa",
+        "ben-xe-buyt-khu-a-dai-hoc-quoc-gia",
+        "nha-van-hoa-sinh-vien",
+        "dai-hoc-quoc-te-2",
+        "dai-hoc-quoc-te-3",
+        "ho-da",
+        "nha-khach-dai-hoc-quoc-gia",
+        "vien-tai-nguyen-va-moi-truong",
+        "ki-tuc-xa-khu-b-dai-hoc-quoc-gia",
+        "ki-tuc-xa-khu-b-dai-hoc-quoc-gia-2",
+        "ben-xe-buyt-dai-hoc-quoc-gia",
+        "toa-ah4-ktx-khu-a",
+        "ben-xe-buyt-khu-a"
+      ]
+    }
+  ]
+}

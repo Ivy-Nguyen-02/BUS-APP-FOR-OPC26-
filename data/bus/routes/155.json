@@ -1,0 +1,35 @@
+{
+  "number": "155",
+  "name": "Ga Bến Thành (Cổng 1) - Bến Vân Đồn - Ga Nhà hát Thành phố",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
+  "color": "#ea580c",
+  "firstDeparture": "05:00",
+  "lastDeparture": "22:00",
+  "headwayMinutes": [15, 30],
+  "fareVnd": 5000,
+  "source": "OpenStreetMap relation 18443989 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Ga Nhà hát Thành phố",
+      "stops": [
+        "ga-ben-thanh",
+        "tran-hung-dao-2",
+        "cau-ong-lanh-2",
+        "hoang-dieu-2",
+        "chua-long-buu-2",
+        "tram-13423562481",
+        "tram-13423562482",
+        "tram-13423562483",
+        "dai-hoc-luat",
+        "tram-13423562484",
+        "tram-13423562485",
+        "doan-van-bo",
+        "tram-trung-chuyen-ham-nghi-6",
+        "nam-ky-khoi-nghia",
+        "cho-cu",
+        "den-tho-an-giao",
+        "cho-ben-thanh"
+      ]
+    }
+  ]
+}

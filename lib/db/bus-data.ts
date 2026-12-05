@@ -8,12 +8,13 @@
  * Files whose name starts with "_" are ignored (templates). See data/bus/README.md.
  * `loadBusData` reads and checks everything; `syncBusData` writes it to the database.
  */
+import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
-import { inArray, notInArray, sql } from 'drizzle-orm'
+import { eq, inArray, notInArray, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import type { Db } from './index'
-import { routeDirections, routeStops, routes, stops, type LatLngTuple } from './schema'
+import { appMeta, routeDirections, routeStops, routes, stops, type LatLngTuple } from './schema'
 
 export const BUS_DATA_DIR = path.join(process.cwd(), 'data', 'bus')
 
@@ -51,6 +52,8 @@ const routeFile = z
 export type RouteFile = z.infer<typeof routeFile>
 export type StopRow = { id: string; code: string | null; name: string; street: string | null; lat: number; lng: number; osmNode: string | null }
 export type BusData = {
+  /** SHA-256 of every file read, to skip the database sync when nothing changed. */
+  hash: string
   stops: StopRow[]
   routes: RouteFile[]
   /** key "<number>-<direction>" */
@@ -118,6 +121,20 @@ function readStops(dir: string, errors: string[]): StopRow[] {
     result.push({ id, code: get('code') || null, name: get('name'), street: get('street') || null, lat, lng, osmNode: get('osm_node') || null })
   })
   return result
+}
+
+function hashDirectory(dir: string) {
+  const hash = createHash('sha256')
+  const walk = (folder: string) => {
+    if (!existsSync(folder)) return
+    for (const entry of readdirSync(folder, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const full = path.join(folder, entry.name)
+      if (entry.isDirectory()) walk(full)
+      else if (!entry.name.startsWith('_') && /\.(csv|json)$/.test(entry.name)) hash.update(path.relative(dir, full)).update('\0').update(readFileSync(full)).update('\0')
+    }
+  }
+  walk(dir)
+  return hash.digest('hex')
 }
 
 /** Read and check data/bus/. Never throws for bad data: problems are returned as errors and warnings. */
@@ -197,7 +214,7 @@ export function loadBusData(dir = BUS_DATA_DIR): BusDataReport {
   const noShape = routeList.flatMap((r) => r.directions.map((_, d) => `${r.number}-${d}`)).filter((k) => !shapes.has(k))
   if (noShape.length) warnings.push(`Chưa có đường đi (shapes) cho: ${noShape.join(', ')} — bản đồ sẽ nối thẳng giữa các trạm`)
 
-  return { data: { stops: stopList, routes: routeList, shapes }, errors, warnings }
+  return { data: { hash: hashDirectory(dir), stops: stopList, routes: routeList, shapes }, errors, warnings }
 }
 
 function chunks<T>(items: T[], size = 500) {
@@ -206,11 +223,19 @@ function chunks<T>(items: T[], size = 500) {
   return out
 }
 
+const HASH_KEY = 'bus_data_hash'
+
 /**
  * Make the database match the files. Routes and stops that disappeared from the
  * files are marked inactive instead of deleted, because buses, cameras and history refer to them.
+ * Skipped when the files are exactly the ones loaded last time, unless `force`.
+ * Returns whether anything was written.
  */
-export async function syncBusData(db: Db, data: BusData) {
+export async function syncBusData(db: Db, data: BusData, { force = false } = {}) {
+  if (!force) {
+    const [loaded] = await db.select({ value: appMeta.value }).from(appMeta).where(eq(appMeta.key, HASH_KEY)).limit(1)
+    if (loaded?.value === data.hash) return false
+  }
   await db.transaction(async (tx) => {
     for (const batch of chunks(data.stops)) {
       await tx
@@ -268,7 +293,13 @@ export async function syncBusData(db: Db, data: BusData) {
       r.directions.flatMap((d, direction) => d.stops.map((stopId, sequence) => ({ routeNumber: r.number, direction, sequence, stopId }))),
     )
     for (const batch of chunks(stopRows)) await tx.insert(routeStops).values(batch)
+
+    await tx
+      .insert(appMeta)
+      .values({ key: HASH_KEY, value: data.hash })
+      .onConflictDoUpdate({ target: appMeta.key, set: { value: data.hash, updatedAt: new Date() } })
   })
+  return true
 }
 
 /** `excluded.<column>` in an upsert: the value that was about to be inserted. */

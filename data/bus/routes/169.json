@@ -1,0 +1,60 @@
+{
+  "number": "169",
+  "name": "Ga Metro Bình Thái - Vincom Thủ Đức - Cảng Phúc Long",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
+  "color": "#db2777",
+  "firstDeparture": "05:05",
+  "lastDeparture": "22:05",
+  "headwayMinutes": [10, 15],
+  "fareVnd": 5000,
+  "source": "OpenStreetMap relation 18445651, 18445650 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Cảng Phúc Long",
+      "stops": [
+        "ga-binh-thai",
+        "tram-bien-ap-binh-thai",
+        "tu-vien-quang-duc",
+        "cong-ty-sanofi-aventis",
+        "truong-doan-ly-tu-trong",
+        "duong-luong-khai-sieu",
+        "nga-ba-duong-dan-chu-vo-van-ngan",
+        "nha-thieu-nhi-thu-duc",
+        "truong-cao-dang-xay-dung-2",
+        "nga-ba-chuong-duong-2",
+        "lang-thieu-nien-thu-duc-2",
+        "trung-tam-sat-hach-loai-iii",
+        "cau-nha-tra",
+        "hem-116",
+        "duong-so-11",
+        "cang-phuc-long",
+        "cong-ty-co-phan-tu-van-xay-dung-dien-2",
+        "chua-sung-duc",
+        "chung-cu-lavita-garden"
+      ]
+    },
+    {
+      "headsign": "Vincom Thủ Đức",
+      "stops": [
+        "ga-binh-thai",
+        "chung-cu-lavita-garden-2",
+        "chua-sung-duc-2",
+        "cong-ty-co-phan-tu-van-xay-dung-dien-2-2",
+        "cang-phuc-long-2",
+        "duong-so-11-2",
+        "hem-116-2",
+        "cau-nha-tra-2",
+        "trung-tam-sat-hach-loai-iii-2",
+        "lang-thieu-nien-thu-duc",
+        "nga-ba-chuong-duong",
+        "truong-cao-dang-xay-dung",
+        "nga-ba-duong-dan-chu-vo-van-ngan-2",
+        "duong-luong-khai-sieu-2",
+        "truong-doan-ly-tu-trong-2",
+        "cong-ty-sanofi-aventis-2",
+        "tu-vien-quang-duc-2",
+        "tram-bien-ap-binh-thai-2"
+      ]
+    }
+  ]
+}

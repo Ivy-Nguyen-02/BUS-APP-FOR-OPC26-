@@ -58,7 +58,6 @@ function resample(line: LatLng[]): LatLng[] {
   return out
 }
 
-/** Everything that depends only on the route, computed once per route. */
 /** A stop further than this from the road geometry is treated as not covered by it. */
 const OFF_ROUTE_METERS = 150
 
@@ -69,46 +68,74 @@ function cumulativeOf(points: LatLng[]) {
 }
 
 /**
- * Where each stop is on the line: the closest point after the previous stop, looking only a
- * limited distance ahead, so a road that passes near the same place again later (loops,
+ * Where each stop is on the road geometry: the closest point after the last stop found, looking
+ * only a limited distance ahead, so a road that passes near the same place again later (loops,
  * U-turns, the other side of the street) is not matched too early or too late.
+ * A stop the geometry does not pass (missing data, terminus inside a depot) gets -1.
  */
 function matchStops(route: SimRoute, points: LatLng[], cumulative: number[]) {
   const index: number[] = []
-  const offset: number[] = []
-  route.stops.forEach((stop, i) => {
-    const from = i === 0 ? 0 : Math.min(points.length - 1, index[i - 1] + 1)
-    const gap = i === 0 ? Infinity : distanceMeters(route.stops[i - 1].position, stop.position)
-    const window = Math.max(3000, gap * 3 + 1000)
-    let best = from
+  let cursor = 0
+  let lastFound: LatLng | null = null
+  for (const stop of route.stops) {
+    let from = cursor
+    let window: number
+    if (lastFound) {
+      window = Math.max(3000, distanceMeters(lastFound, stop.position) * 3 + 1000)
+    } else {
+      // Nothing matched yet: the first time the road passes the stop, not the closest pass
+      // anywhere (on a loop route the end comes back to the first stop).
+      from = points.findIndex((p) => distanceMeters(p, stop.position) <= OFF_ROUTE_METERS)
+      if (from === -1) {
+        index.push(-1)
+        continue
+      }
+      window = 300
+    }
+    let best = -1
     let bestDistance = Infinity
     for (let k = from; k < points.length && cumulative[k] - cumulative[from] <= window; k++) {
       const d = distanceMeters(points[k], stop.position)
       if (d < bestDistance) (best = k), (bestDistance = d)
     }
-    index.push(best)
-    offset.push(bestDistance)
-  })
-  return { index, offset }
+    if (best !== -1 && bestDistance <= OFF_ROUTE_METERS && (lastFound === null || best > cursor)) {
+      index.push(best)
+      cursor = best
+      lastFound = stop.position
+    } else {
+      index.push(-1)
+    }
+  }
+  return index
 }
 
-/** Everything that depends only on the route, computed once per route. */
+/**
+ * Everything that depends only on the route, computed once per route. The bus follows the road
+ * geometry between two stops that are both on it, and drives straight between the others.
+ */
 export function prepareRoute(route: SimRoute) {
-  const line = route.shape && route.shape.length >= 2 ? route.shape : route.stops.map((s) => s.position)
-  let points = resample(line)
-  let cumulative = cumulativeOf(points)
-  let { index: stopIndex, offset } = matchStops(route, points, cumulative)
+  const shape = route.shape && route.shape.length >= 2 ? resample(route.shape) : null
+  const onShape = shape ? matchStops(route, shape, cumulativeOf(shape)) : route.stops.map(() => -1)
 
-  // Road geometry often stops short of the last stops (e.g. a loop inside a campus that is not
-  // mapped). From the first stop the geometry does not reach, drive straight from stop to stop.
-  const firstUncovered = offset.findIndex((d, i) => i > 0 && d > OFF_ROUTE_METERS)
-  if (firstUncovered > 0) {
-    const kept = points.slice(0, stopIndex[firstUncovered - 1] + 1)
-    const rest = resample([kept[kept.length - 1], ...route.stops.slice(firstUncovered).map((s) => s.position)])
-    points = [...kept, ...rest.slice(1)]
-    cumulative = cumulativeOf(points)
-    stopIndex = matchStops(route, points, cumulative).index
-  }
+  const points: LatLng[] = []
+  const stopIndex: number[] = []
+  route.stops.forEach((stop, i) => {
+    if (i === 0) {
+      points.push(onShape[0] !== -1 ? shape![onShape[0]] : stop.position)
+      stopIndex.push(0)
+      return
+    }
+    const from = onShape[i - 1]
+    const to = onShape[i]
+    const leg =
+      shape && from !== -1 && to > from
+        ? shape.slice(from, to + 1)
+        : resample([points[points.length - 1], stop.position])
+    points.push(...leg.slice(1))
+    if (leg.length < 2) points.push(stop.position)
+    stopIndex.push(points.length - 1)
+  })
+  const cumulative = cumulativeOf(points)
 
   const chunks: Chunk[] = []
   for (let leg = 0; leg < stopIndex.length - 1; leg++) {
@@ -122,7 +149,9 @@ export function prepareRoute(route: SimRoute) {
   const startStop = focus > 0 ? Math.max(0, focus - STOPS_BEFORE_FOCUS) : 0
   const startIndex = stopIndex[startStop] ?? 0
 
-  return { points, cumulative, stopIndex, stopAtPoint: new Map(stopIndex.map((p, s) => [p, s])), chunks, startIndex }
+  /** For checks: which stops the road geometry passes. */
+  const stopsOnRoad = onShape.map((k) => k !== -1)
+  return { points, cumulative, stopIndex, stopAtPoint: new Map(stopIndex.map((p, s) => [p, s])), chunks, startIndex, stopsOnRoad }
 }
 
 function trafficFor(chunkIndex: number, phase: number): TrafficLevel {

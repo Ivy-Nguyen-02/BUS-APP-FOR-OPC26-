@@ -1,0 +1,27 @@
+{
+  "number": "TIA",
+  "name": "Tân Sơn Nhất Shuttle Bus",
+  "operator": "Công ty TNHH Vận tải Sinh thái Vinbus",
+  "color": "#65a30d",
+  "firstDeparture": "04:30",
+  "lastDeparture": "00:35",
+  "headwayMinutes": [15, 20],
+  "source": "OpenStreetMap relation 19012196, 19012197 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Nhà ga T3",
+      "stops": [
+        "san-bay-quoc-te-tan-son-nhat",
+        "ga-quoc-noi-san-bay-tan-son-nhat",
+        "nha-ga-t3-san-bay-tan-son-nhat"
+      ]
+    },
+    {
+      "headsign": "Nhà ga T2",
+      "stops": [
+        "nha-ga-t3-san-bay-tan-son-nhat",
+        "san-bay-quoc-te-tan-son-nhat"
+      ]
+    }
+  ]
+}

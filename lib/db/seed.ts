@@ -57,7 +57,10 @@ export function demoCameraKey(cameraId: string) {
 export async function seedReferenceData(db: Db) {
   const { data, errors } = loadBusData()
   if (errors.length) throw new Error(`data/bus/ có lỗi (chạy pnpm bus:check để xem):\n  ${errors.join('\n  ')}`)
-  await syncBusData(db, data)
+  const t = Date.now()
+  if (await syncBusData(db, data)) {
+    console.info(`[db] data/bus → database: ${data.routes.length} tuyến, ${data.stops.length} trạm (${Date.now() - t} ms)`)
+  }
   return data
 }
 

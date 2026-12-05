@@ -59,8 +59,8 @@ export function NormalPassenger({ routes }: { routes: BusRoute[] }) {
   }, [selectedRoute])
   const shownRoute = routeDetail && routeDetail.number === selectedRoute ? routeDetail : null
 
-  const { segments, stops } = useMemo(() => {
-    if (!shownRoute || shownRoute.directions.length === 0) return { segments: [] as MapSegment[], stops: nearbyMarkers }
+  const { segments, stops, fitTo } = useMemo(() => {
+    if (!shownRoute || shownRoute.directions.length === 0) return { segments: [] as MapSegment[], stops: nearbyMarkers, fitTo: undefined }
     const color = shownRoute.color ?? MAP_COLORS.passenger
     const line = (d: RouteDetail['directions'][number]): LatLng[] => d.shape ?? d.stops.map((st) => [st.lat, st.lng])
     // Lượt đi bold, lượt về faint underneath.
@@ -71,6 +71,7 @@ export function NormalPassenger({ routes }: { routes: BusRoute[] }) {
         { positions: line(outbound), color, weight: 6 },
       ],
       stops: outbound.stops.map((st) => ({ id: st.id, name: st.name, position: [st.lat, st.lng] as LatLng })),
+      fitTo: [...line(outbound), ...(inbound ? line(inbound) : [])],
     }
   }, [shownRoute, nearbyMarkers])
 
@@ -131,9 +132,9 @@ export function NormalPassenger({ routes }: { routes: BusRoute[] }) {
 
       <div className="flex flex-1 flex-col lg:min-h-0 lg:flex-row-reverse">
         <div className="relative h-[38vh] shrink-0 lg:h-auto lg:flex-1">
-          <BusMap center={USER_LOCATION} zoom={shownRoute?.directions.length ? 12 : 16} segments={segments} stops={stops} user={USER_LOCATION} />
+          <BusMap center={USER_LOCATION} zoom={16} segments={segments} stops={stops} user={USER_LOCATION} fitTo={fitTo} />
           {selectedRoute && (
-            <div className="pointer-events-none absolute left-3 top-3 z-[1000] rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow-md">
+            <div className="pointer-events-none absolute left-14 top-3 z-[1000] rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow-md">
               Đang xem tuyến <span className="text-passenger">{selectedRoute}</span>
               {shownRoute && shownRoute.directions.length === 0 && ' · chưa có dữ liệu lộ trình'}
               {shownRoute?.directions[0] && ` · ${shownRoute.directions[0].stops.length} trạm lượt đi`}

@@ -84,7 +84,7 @@ export function StopAssistant({ nextStop, stops, atStop = false }: { nextStop: D
         <h3 className="border-b px-4 py-2.5 text-sm font-bold">Các trạm tiếp theo</h3>
         <ul className="divide-y">
           {upcoming.map((stop) => (
-            <li key={stop.id} className="flex items-center gap-3 px-4 py-2.5">
+            <li key={stop.order} className="flex items-center gap-3 px-4 py-2.5">
               <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-driver/10 text-xs font-bold text-driver">
                 {stop.order + 1}
               </span>

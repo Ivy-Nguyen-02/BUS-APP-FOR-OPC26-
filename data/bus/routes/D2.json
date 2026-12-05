@@ -1,0 +1,41 @@
+{
+  "number": "D2",
+  "name": "Sky Garden - Crescent Mall",
+  "operator": "Công ty TNHH Thương mại Dịch vụ Công cộng Đô thị mới Phố Cảnh",
+  "color": "#ea580c",
+  "firstDeparture": "08:00",
+  "lastDeparture": "21:15",
+  "headwayMinutes": [60, 60],
+  "fareVnd": 10000,
+  "source": "OpenStreetMap relation 13757955, 13757956 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Crescent Mall",
+      "stops": [
+        "cua-hang-paris-baguette",
+        "nguyen-van-linh",
+        "pham-thai-buong",
+        "cong-vien-my-kim",
+        "cua-hang-chuon-chuon-do",
+        "sen-vang",
+        "duong-n",
+        "tran-van-tra",
+        "crescent-mall"
+      ]
+    },
+    {
+      "headsign": "Sky Garden",
+      "stops": [
+        "crescent-mall",
+        "tran-van-tra-2",
+        "duong-n-2",
+        "family-mart",
+        "highlands-coffee",
+        "truong-quoc-te-nam-sai-gon",
+        "ha-huy-tap",
+        "duong-so-6",
+        "cua-hang-paris-baguette"
+      ]
+    }
+  ]
+}

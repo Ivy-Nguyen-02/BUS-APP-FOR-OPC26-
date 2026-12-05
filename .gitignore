@@ -41,3 +41,6 @@ bus_ai_core/*
 !bus_ai_core/run_bus_ai.bat
 !bus_ai_core/smartbus_client.py
 !bus_ai_core/requirements.txt
+
+# OpenStreetMap downloads (pnpm bus:osm --cache)
+.osm-cache/
