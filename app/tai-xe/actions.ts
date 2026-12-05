@@ -25,18 +25,22 @@ export async function logoutDriver() {
   redirect('/tai-xe/dang-nhap')
 }
 
-export type ReportKind = 'traffic' | 'sos'
-
-export async function sendDriverReport(kind: ReportKind, position: [number, number]) {
+// position is null when the device has no GPS fix: an SOS must still go out.
+export async function sendSosAlert(position: [number, number] | null) {
   const driver = await getDriverSession()
   if (!driver) return { ok: false as const, error: 'Phiên đăng nhập đã hết hạn.' }
 
-  const [lat, lng] = position
-  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+  const lat = position?.[0] ?? null
+  const lng = position?.[1] ?? null
+  if (
+    lat !== null &&
+    lng !== null &&
+    (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180)
+  ) {
     return { ok: false as const, error: 'Tọa độ không hợp lệ.' }
   }
 
-  const ticket = `${kind === 'sos' ? 'SOS' : 'SC'}-${Date.now().toString(36).toUpperCase()}`
-  console.info('[dispatch] driver report', { ticket, kind, vehicle: driver.vehicle, lat, lng })
+  const ticket = `SOS-${Date.now().toString(36).toUpperCase()}`
+  console.info('[dispatch] driver SOS', { ticket, vehicle: driver.vehicle, lat, lng })
   return { ok: true as const, ticket, sentAt: new Date().toISOString() }
 }

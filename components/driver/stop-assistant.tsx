@@ -1,6 +1,6 @@
 'use client'
 
-import { Camera, Eye, MapPin, UsersRound } from 'lucide-react'
+import { ArrowDownToLine, Eye, MapPin, UsersRound, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export type DriverStop = {
@@ -8,13 +8,19 @@ export type DriverStop = {
   name: string
   order: number
   passed: boolean
-  meters: number
-  etaMin: number
+  /** Distance along the route; null until the first GPS fix. */
+  meters: number | null
+  etaMin: number | null
   waiting: number
+  /** Set by the boarding-request button at the station, never by the driver. */
+  pickupRequested: boolean
+  /** Set by the stop-request button inside the bus, never by the driver. */
+  alightRequested: boolean
   assisted: boolean
 }
 
-function formatDistance(m: number) {
+function formatDistance(m: number | null) {
+  if (m === null) return '--'
   return m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m / 10) * 10} m`
 }
 
@@ -24,51 +30,108 @@ function crowdTone(n: number) {
   return 'bg-emerald-600 text-white'
 }
 
+// Read-only indicator fed by an external button system; it is deliberately not a control.
+function StopSignal({
+  active,
+  icon: Icon,
+  on,
+  off,
+  source,
+}: {
+  active: boolean
+  icon: LucideIcon
+  on: string
+  off: string
+  source: string
+}) {
+  return (
+    <div
+      className={cn(
+        'flex select-none items-center gap-2 rounded-xl bg-white px-3 py-3 leading-tight',
+        active ? 'text-foreground' : 'text-muted-foreground',
+      )}
+    >
+      <Icon className={cn('size-6 shrink-0', active ? 'text-driver' : 'text-muted-foreground')} aria-hidden="true" />
+      <div className="min-w-0">
+        <p className="text-base font-semibold">{active ? on : off}</p>
+        <p className="text-xs font-normal text-muted-foreground">{source}</p>
+      </div>
+    </div>
+  )
+}
+
 export function StopAssistant({ nextStop, stops }: { nextStop: DriverStop; stops: DriverStop[] }) {
   const upcoming = stops.filter((s) => !s.passed && s.id !== nextStop.id).slice(0, 4)
+  // Only the two button systems decide whether to stop; visually impaired passengers press them too.
+  const mustStop = nextStop.pickupRequested || nextStop.alightRequested
 
   return (
     <section aria-labelledby="stop-assistant-title" className="flex flex-col gap-3">
-      <div className="overflow-hidden rounded-2xl border-2 border-driver bg-white shadow-sm">
-        <div className="flex items-center justify-between bg-driver px-4 py-2 text-driver-foreground">
-          <h2 id="stop-assistant-title" className="text-sm font-bold uppercase tracking-wide">
-            Trạm kế tiếp
-          </h2>
-          <span className="flex items-center gap-1.5 text-xs font-semibold">
-            <Camera className="size-3.5" aria-hidden="true" />
-            AI Stop Assistant
+      <div
+        className={cn(
+          'rounded-2xl border-2 p-4 shadow-sm',
+          mustStop ? 'border-emerald-600 bg-emerald-50' : 'border-slate-300 bg-slate-50',
+        )}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 id="stop-assistant-title" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              Trạm kế tiếp
+            </h2>
+            <p className="mt-1 flex items-start gap-2 text-2xl font-extrabold leading-tight text-balance">
+              <MapPin className="mt-1 size-6 shrink-0 text-driver" aria-hidden="true" />
+              {nextStop.name}
+            </p>
+          </div>
+          <span
+            className="shrink-0 rounded-full bg-white px-3 py-1 text-base font-bold tabular-nums shadow-sm"
+            aria-label={nextStop.meters === null ? 'Chưa có vị trí GPS' : `Còn ${formatDistance(nextStop.meters)}, khoảng ${nextStop.etaMin} phút`}
+          >
+            {formatDistance(nextStop.meters)}
           </span>
         </div>
-        <div className="p-4">
-          <p className="flex items-start gap-2 text-2xl font-extrabold leading-tight text-balance">
-            <MapPin className="mt-1 size-6 shrink-0 text-driver" aria-hidden="true" />
-            {nextStop.name}
-          </p>
-          <p className="mt-1 pl-8 text-sm text-muted-foreground">
-            Còn {formatDistance(nextStop.meters)} · khoảng {nextStop.etaMin} phút
-          </p>
 
-          <div className={cn('mt-4 flex items-center gap-4 rounded-xl p-4', crowdTone(nextStop.waiting))} aria-live="polite">
-            <UsersRound className="size-12 shrink-0" strokeWidth={2.2} aria-hidden="true" />
-            <div className="leading-tight">
-              <p className="text-5xl font-extrabold tabular-nums">{nextStop.waiting}</p>
-              <p className="text-sm font-semibold">người đang chờ tại trạm</p>
-            </div>
-          </div>
-          {nextStop.assisted && (
-            <p
-              role="status"
-              className="mt-3 flex items-center gap-2 rounded-xl bg-orange-100 px-4 py-3 text-sm font-bold text-orange-900"
-            >
-              <Eye className="size-5 shrink-0" aria-hidden="true" />
-              Có hành khách khiếm thị cần hỗ trợ lên xe
-            </p>
+        <div
+          aria-live="polite"
+          className={cn(
+            'mt-4 rounded-2xl px-4 py-4 text-center text-white',
+            mustStop ? 'bg-emerald-600' : 'bg-slate-500',
           )}
-          <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-            <span className="size-2 rounded-full bg-emerald-500" aria-hidden="true" />
-            Camera AI đếm người · cập nhật trực tiếp
+        >
+          <p className="text-2xl font-extrabold uppercase leading-tight tracking-wide sm:text-3xl">
+            {mustStop ? 'Dừng đón / trả khách' : 'Đi tiếp'}
+          </p>
+          <p className="mt-1 text-sm font-semibold opacity-95">
+            {mustStop ? 'Chuẩn bị giảm tốc và tấp vào trạm' : 'Không có khách đón hoặc xuống tại trạm này'}
           </p>
         </div>
+
+        <div className="mt-3 grid grid-cols-2 gap-3" aria-live="polite">
+          <StopSignal
+            active={nextStop.pickupRequested}
+            icon={UsersRound}
+            on="Có khách đón"
+            off="Không có khách đón"
+            source="Nút bấm tại trạm"
+          />
+          <StopSignal
+            active={nextStop.alightRequested}
+            icon={ArrowDownToLine}
+            on="Có khách xuống"
+            off="Không có khách xuống"
+            source="Nút báo xuống trên xe"
+          />
+        </div>
+
+        {nextStop.assisted && (
+          <p
+            role="status"
+            className="mt-3 flex items-center gap-2 rounded-xl bg-orange-100 px-4 py-3 text-sm font-bold text-orange-900"
+          >
+            <Eye className="size-5 shrink-0" aria-hidden="true" />
+            Có hành khách khiếm thị cần hỗ trợ lên xe
+          </p>
+        )}
       </div>
 
       <div className="rounded-2xl border bg-white">
@@ -82,7 +145,7 @@ export function StopAssistant({ nextStop, stops }: { nextStop: DriverStop; stops
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{stop.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {formatDistance(stop.meters)} · {stop.etaMin} phút
+                  {stop.meters === null ? 'Chờ GPS' : `${formatDistance(stop.meters)} · ${stop.etaMin} phút`}
                 </p>
               </div>
               {stop.assisted && (
