@@ -154,3 +154,76 @@ export const assistanceRequests = pgTable(
   },
   (t) => [index('assistance_route_idx').on(t.routeNumber, t.status, t.createdAt)],
 )
+
+/** A rider account. Boarding QR codes are only issued once a CCCD (citizen ID card) is linked. */
+export const passengers = pgTable('passengers', {
+  id: serial('id').primaryKey(),
+  /** Vietnamese mobile number, digits only (e.g. 0901234567); used to sign in. */
+  phone: text('phone').notNull().unique(),
+  passwordHash: text('password_hash').notNull(),
+  /** Name typed at sign-up, replaced by the name on the CCCD once linked. */
+  fullName: text('full_name').notNull(),
+  /**
+   * Keyed hash (HMAC) of the 12-digit CCCD number: lets the server refuse a card
+   * already linked to another account without storing the number itself.
+   */
+  cccdHash: text('cccd_hash').unique(),
+  cccdLast4: text('cccd_last4'),
+  /** Date of birth from the CCCD, "YYYY-MM-DD". */
+  dateOfBirth: text('date_of_birth'),
+  /**
+   * The text of the QR code printed on the CCCD, encrypted (AES-256-GCM). The app
+   * shows it again as the boarding QR, because that is what bus scanners read.
+   */
+  cccdQrEncrypted: text('cccd_qr_encrypted'),
+  cccdLinkedAt: timestamp('cccd_linked_at', { withTimezone: true }),
+  /** Student status: verified by school email, or approved by an admin from a card photo or card code. */
+  studentStatus: text('student_status', { enum: ['none', 'pending', 'verified'] })
+    .notNull()
+    .default('none'),
+  studentSchool: text('student_school'),
+  studentVerifiedAt: timestamp('student_verified_at', { withTimezone: true }),
+  active: boolean('active').notNull().default(true),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
+/**
+ * One attempt to prove student status:
+ * - email: a 6-digit code sent to a school address (.edu.vn); verified as soon as the code matches.
+ * - photo: a picture of the student card, approved or rejected by an admin.
+ * - card_code: the QR/barcode printed on the student card, approved or rejected by an admin.
+ */
+export const studentVerifications = pgTable(
+  'student_verifications',
+  {
+    id: serial('id').primaryKey(),
+    passengerId: integer('passenger_id')
+      .notNull()
+      .references(() => passengers.id, { onDelete: 'cascade' }),
+    method: text('method', { enum: ['email', 'photo', 'card_code'] }).notNull(),
+    school: text('school').notNull(),
+    studentCode: text('student_code'),
+    email: text('email'),
+    codeHash: text('code_hash'),
+    codeExpiresAt: timestamp('code_expires_at', { withTimezone: true }),
+    attempts: integer('attempts').notNull().default(0),
+    /** JPEG data URL, resized on the phone before upload. */
+    photo: text('photo'),
+    status: text('status', { enum: ['pending', 'approved', 'rejected'] })
+      .notNull()
+      .default('pending'),
+    reviewedBy: integer('reviewed_by').references(() => admins.id),
+    reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('student_verifications_status_idx').on(t.status, t.createdAt)],
+)
+
+/** Back-office accounts that review student verification requests. */
+export const admins = pgTable('admins', {
+  id: serial('id').primaryKey(),
+  username: text('username').notNull().unique(),
+  passwordHash: text('password_hash').notNull(),
+  displayName: text('display_name').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})

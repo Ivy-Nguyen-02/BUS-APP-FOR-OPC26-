@@ -1,7 +1,7 @@
 import { ROUTE_08_STOPS } from '@/lib/bus-data'
 import { hashPassword, sha256 } from '@/lib/auth/password'
 import type { Db } from './index'
-import { cameras, drivers, routeStops, routes, stops, vehicles } from './schema'
+import { admins, cameras, drivers, passengers, routeStops, routes, stops, vehicles } from './schema'
 
 /** Reference data: routes, stops and the published schedule. Safe to load anywhere. */
 const ROUTES: (typeof routes.$inferInsert)[] = [
@@ -63,6 +63,10 @@ export const DEMO_CAMERAS: { id: string; kind: 'bus' | 'station'; vehicleId?: st
   })),
 ]
 
+/** Demo rider (no CCCD linked yet, so the linking flow can be shown) and back-office account. */
+export const DEMO_PASSENGER = { phone: '0900000001', password: 'oisp2026', fullName: 'Nguyễn Văn An' }
+export const DEMO_ADMIN = { username: 'admin', password: 'oisp2026', displayName: 'Quản trị SmartBus' }
+
 export function demoCameraKey(cameraId: string) {
   return `dev-key-${cameraId}`
 }
@@ -84,6 +88,14 @@ export async function seedDemoData(db: Db) {
   await db
     .insert(cameras)
     .values(DEMO_CAMERAS.map((c) => ({ ...c, keyHash: sha256(demoCameraKey(c.id)) })))
+    .onConflictDoNothing()
+  await db
+    .insert(passengers)
+    .values({ phone: DEMO_PASSENGER.phone, fullName: DEMO_PASSENGER.fullName, passwordHash: await hashPassword(DEMO_PASSENGER.password) })
+    .onConflictDoNothing()
+  await db
+    .insert(admins)
+    .values({ username: DEMO_ADMIN.username, displayName: DEMO_ADMIN.displayName, passwordHash: await hashPassword(DEMO_ADMIN.password) })
     .onConflictDoNothing()
 }
 

@@ -1,7 +1,8 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { BusFront, Compass, Route, Star, type LucideIcon } from 'lucide-react'
+import Link from 'next/link'
+import { BusFront, Compass, QrCode, Route, Star, UserRound, type LucideIcon } from 'lucide-react'
 import { AccessibilityToggle } from '@/components/accessibility-toggle'
 import { BusMap, type MapSegment, type MapStop } from '@/components/map'
 import { SwitchRoleButton } from '@/components/switch-role-button'
@@ -73,6 +74,21 @@ export function NormalPassenger({ routes }: { routes: BusRoute[] }) {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <Link
+              href="/hanh-khach/ma-qr"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-passenger px-3 text-sm font-semibold text-passenger-foreground hover:bg-passenger/90"
+            >
+              <QrCode className="size-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Mã QR đi xe</span>
+              <span className="sr-only sm:hidden">Mã QR đi xe</span>
+            </Link>
+            <Link
+              href="/hanh-khach/tai-khoan"
+              aria-label="Tài khoản"
+              className="inline-flex size-9 items-center justify-center rounded-xl border text-muted-foreground hover:text-foreground"
+            >
+              <UserRound className="size-4" aria-hidden="true" />
+            </Link>
             <AccessibilityToggle onEnabledMessage={`Đã bật chế độ hỗ trợ khiếm thị. ${DEFAULT_HELP_MESSAGE}`} />
             <SwitchRoleButton tone="passenger" className="hidden sm:inline-flex" />
             <SwitchRoleButton tone="passenger" className="px-3 sm:hidden [&>span]:sr-only" />
