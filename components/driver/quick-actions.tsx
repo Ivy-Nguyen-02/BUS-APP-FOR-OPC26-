@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, useTransition } from 'react'
 import { CheckCircle2, Loader2, Siren, X } from 'lucide-react'
 import { sendSosAlert } from '@/app/tai-xe/actions'
 import type { LatLng } from '@/lib/bus-data'
+import { useDriverShifts } from '@/lib/driver-shift'
+import { pushSosToInbox } from '@/lib/sos-inbox'
 import { cn } from '@/lib/utils'
 
 const HOLD_MS = 2000
@@ -17,6 +19,7 @@ export function QuickActions({ position }: { position: LatLng | null }) {
   const holdStart = useRef<number | null>(null)
   const frame = useRef<number | null>(null)
   const positionRef = useRef(position)
+  const { current: shift } = useDriverShifts()
 
   useEffect(() => {
     positionRef.current = position
@@ -34,6 +37,16 @@ export function QuickActions({ position }: { position: LatLng | null }) {
         setFeedback({ ok: false, message: res.error })
         return
       }
+      pushSosToInbox({
+        id: res.ticket,
+        busId: null,
+        plate: shift?.vehicle ?? res.vehicle,
+        routeDisplay: (shift?.route ?? res.route).padStart(2, '0'),
+        driver: res.driver,
+        position: coords,
+        at: Date.parse(res.sentAt),
+        source: 'driver',
+      })
       setFeedback({
         ok: true,
         message: 'Đã phát tín hiệu SOS về trung tâm',

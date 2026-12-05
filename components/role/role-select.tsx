@@ -142,6 +142,14 @@ export function RoleSelect() {
 
       <footer className="pb-6 text-center text-xs text-muted-foreground">
         Dự án cải tiến công nghệ xe buýt · OISP 2026
+        {!a11y && (
+          <>
+            {' · '}
+            <Link href="/dieu-phoi" className="font-semibold text-slate-700 underline-offset-2 hover:underline">
+              Trung tâm điều phối
+            </Link>
+          </>
+        )}
       </footer>
     </div>
   )

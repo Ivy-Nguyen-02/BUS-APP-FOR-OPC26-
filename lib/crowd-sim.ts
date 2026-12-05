@@ -22,7 +22,8 @@ function hash(n: number) {
 }
 
 export function simulatedWaiting(stopId: number, now: number) {
-  const base = hash(stopId) % 14 // 0–13 people typical for this stop
+  const u = (hash(stopId) % 1000) / 1000
+  const base = Math.floor(u ** 2.5 * 14) // 0–13 people typical for this stop; most stops are quiet
   const tick = Math.floor(now / REFRESH_MS)
   const drift = (hash(stopId + tick * 7919) % 5) - 2 // ±2 every refresh
   return Math.max(0, base + drift)

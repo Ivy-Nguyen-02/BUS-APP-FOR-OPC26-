@@ -42,5 +42,5 @@ export async function sendSosAlert(position: [number, number] | null) {
 
   const ticket = `SOS-${Date.now().toString(36).toUpperCase()}`
   console.info('[dispatch] driver SOS', { ticket, vehicle: driver.vehicle, lat, lng })
-  return { ok: true as const, ticket, sentAt: new Date().toISOString() }
+  return { ok: true as const, ticket, sentAt: new Date().toISOString(), driver: driver.displayName, route: driver.route, vehicle: driver.vehicle }
 }
