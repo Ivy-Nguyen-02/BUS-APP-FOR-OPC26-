@@ -36,24 +36,28 @@ const ROUTE_STOPS: (typeof routeStops.$inferInsert)[] = ROUTE_08_STOPS.map((s, i
 const VEHICLES: (typeof vehicles.$inferInsert)[] = [
   { id: 'BUS_01', plate: '51B-12345', routeNumber: '08', seats: 30, standing: 20 },
   { id: 'BUS_02', plate: '51B-67890', routeNumber: '08', seats: 25, standing: 15 },
+  // Tiny bus for live demos with a webcam: 3 people make it crowded, 5 overload it.
+  { id: 'DEMO_BUS', plate: '51B-DEMO', routeNumber: '08', seats: 2, standing: 2 },
 ]
 
 export const DEMO_DRIVERS = [
   { username: 'busapp', password: 'oisp2026', displayName: 'Tài xế OPCD', vehicleId: 'BUS_01' },
   { username: 'taixe2', password: 'oisp2026', displayName: 'Tài xế Tuyến 08 – Xe 2', vehicleId: 'BUS_02' },
+  { username: 'demo', password: 'oisp2026', displayName: 'Tài xế xe demo', vehicleId: 'DEMO_BUS' },
 ]
 
 /**
  * Demo camera keys follow `dev-key-<camera id>`, which is what the bus_ai_core
  * scripts and scripts/simulate-cameras.ts use when no key is configured.
- * STATION_BKHCMC_01 is the real station camera; SIM_* exist for the simulator.
+ * Every stop gets one station camera (STATION_<STOP_ID>); ĐH Bách Khoa keeps
+ * STATION_BKHCMC_01, the id hard-coded in bus_ai_core/main_station_ai.py.
  */
 export const DEMO_CAMERAS: { id: string; kind: 'bus' | 'station'; vehicleId?: string; stopId?: string }[] = [
   { id: 'BUS_01', kind: 'bus', vehicleId: 'BUS_01' },
   { id: 'BUS_02', kind: 'bus', vehicleId: 'BUS_02' },
-  { id: 'STATION_BKHCMC_01', kind: 'station', stopId: 'bach-khoa' },
-  ...ROUTE_08_STOPS.filter((s) => s.id !== 'bach-khoa').map((s) => ({
-    id: `SIM_${s.id.toUpperCase().replaceAll('-', '_')}`,
+  { id: 'DEMO_BUS', kind: 'bus', vehicleId: 'DEMO_BUS' },
+  ...STOPS.map((s) => ({
+    id: s.id === 'bach-khoa' ? 'STATION_BKHCMC_01' : `STATION_${s.id.toUpperCase().replaceAll('-', '_')}`,
     kind: 'station' as const,
     stopId: s.id,
   })),

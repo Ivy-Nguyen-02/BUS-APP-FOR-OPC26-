@@ -17,7 +17,7 @@ pnpm dev
 
 Mở http://localhost:3000. Lần chạy đầu, server tự tạo database (PGlite, lưu ở `.data/pglite`) và dữ liệu mẫu.
 
-Tài khoản tài xế mẫu (chỉ để chạy thử): `busapp` / `oisp2026` (xe 51B-12345) và `taixe2` / `oisp2026` (xe 51B-67890).
+Tài khoản tài xế mẫu (chỉ để chạy thử): `busapp` / `oisp2026` (xe 51B-12345), `taixe2` / `oisp2026` (xe 51B-67890) và `demo` / `oisp2026` (xe demo 4 chỗ).
 
 ### Giả lập camera (không cần camera thật)
 
@@ -27,6 +27,17 @@ Mở terminal thứ hai trong lúc `pnpm dev` đang chạy:
 pnpm camera:simulate            # gửi số liệu giả cho mọi camera mẫu mỗi 2 giây
 pnpm camera:simulate --assist   # thêm một yêu cầu hỗ trợ người khiếm thị tại ĐH Bách Khoa
 ```
+
+### Camera AI trên trình duyệt (mỗi trạm một thiết bị)
+
+Mở http://localhost:3000/camera trên laptop hoặc điện thoại, chọn trạm (hoặc xe) mà thiết bị này canh, bấm **Bật camera**. AI (MediaPipe, chạy ngay trên thiết bị) nhận diện người, đếm, và gửi số lên máy chủ mỗi 2 giây, giống script Python. Video không rời khỏi thiết bị.
+
+- Khi chạy local, API key mẫu được điền sẵn. Khi deploy, tạo key bằng `pnpm camera:add`.
+- Nếu đang chạy `pnpm camera:simulate`, bỏ camera đó ra khỏi giả lập: `pnpm camera:simulate --skip STATION_BKHCMC_01`.
+- **Điện thoại chỉ cho mở camera trên HTTPS.** Chạy `pnpm dev:https`, rồi trên điện thoại mở `https://<IP máy tính>:3000/camera` và chấp nhận cảnh báo chứng chỉ.
+- Xe `51B-DEMO` chỉ có 4 chỗ (tài khoản tài xế `demo` / `oisp2026`): 3 người trước camera là "Đông", 5 người là "Quá tải".
+
+**Kịch bản demo:** laptop A mở `/camera` (Trạm ĐH Bách Khoa); laptop B mở `/hanh-khach` (mục "Trạm gần bạn") và `/tai-xe`. Người đứng vào/ra khỏi khung hình làm số người chờ thay đổi trên app; che camera thì tài xế thấy cảnh báo.
 
 ## Database
 
