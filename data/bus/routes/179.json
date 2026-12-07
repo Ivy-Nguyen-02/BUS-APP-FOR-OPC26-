@@ -1,0 +1,42 @@
+{
+  "number": "179",
+  "name": "Nội khu Grand Park",
+  "operator": "Công ty TNHH Vận tải Sinh thái Vinbus",
+  "color": "#65a30d",
+  "firstDeparture": "05:00",
+  "lastDeparture": "23:10",
+  "headwayMinutes": [15, 20],
+  "source": "OpenStreetMap relation 17541145 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Công viên Vinhome Grand Park",
+      "stops": [
+        "cong-vien-anh-sang",
+        "vong-xoay-cong-vien-anh-sang",
+        "tttm-vincom-2",
+        "vinhomes-grand-park",
+        "doi-dien-toa-nha-bs11",
+        "doi-dien-toa-nha-bs16",
+        "doi-dien-toa-nha-s10-07",
+        "doi-dien-toa-nha-s10-05",
+        "toa-nha-s10-03",
+        "toa-nha-s9-01",
+        "doi-dien-toa-nha-s8-01",
+        "cong-vien-cau-vong",
+        "toa-nha-s5-03",
+        "toa-nha-s5-01-2",
+        "toa-nha-s1-07",
+        "toa-nha-s2-05-2",
+        "toa-nha-s3-03-2",
+        "toa-nha-van-phong",
+        "dai-lo-anh-sang",
+        "cong-vien-the-chat-sang-tao",
+        "cong-vien-anh-sang-2",
+        "doi-dien-toa-nha-bs9",
+        "doi-dien-toa-nha-bs8-va-gh3",
+        "phan-khu-masteri",
+        "cong-vien-36-hecta-vinhome-grand-park"
+      ]
+    }
+  ]
+}

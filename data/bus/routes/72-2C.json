@@ -1,0 +1,27 @@
+{
+  "number": "72-2C",
+  "name": "Vũng Tàu - Công viên Lê Văn Tám - Sân bay Tân Sơn Nhất",
+  "operator": "Chi nhánh Công ty liên doanh vận chuyển Quốc tế Hải Vân tại Bà Rịa - Vũng Tàu",
+  "color": "#0891b2",
+  "firstDeparture": "00:00",
+  "lastDeparture": "23:30",
+  "headwayMinutes": [20, 20],
+  "fareVnd": 150000,
+  "source": "OpenStreetMap relation 20340577, 20340578 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Sân bay Tân Sơn Nhất",
+      "stops": [
+        "cang-tau-khach-vung-tau",
+        "san-bay-quoc-te-tan-son-nhat"
+      ]
+    },
+    {
+      "headsign": "Vũng Tàu",
+      "stops": [
+        "san-bay-quoc-te-tan-son-nhat",
+        "cang-tau-khach-vung-tau"
+      ]
+    }
+  ]
+}

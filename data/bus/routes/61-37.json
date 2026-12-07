@@ -1,0 +1,49 @@
+{
+  "number": "61-37",
+  "name": "Văn phòng Xe Buýt Becamex Tokyu - Tòa nhà Becamex",
+  "operator": "Công ty TNHH Xe Buýt Becamex Tokyu",
+  "color": "#16a34a",
+  "fareVnd": 15000,
+  "source": "OpenStreetMap relation 18282597 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Tòa nhà Becamex",
+      "stops": [
+        "van-phong-xe-buyt-becamex-tokyu",
+        "chua-hoi-an-chua-ba-thien-hau",
+        "tram-trung-chuyen-hikari",
+        "khach-san-becamex-thanh-pho-moi",
+        "wtc-expo-b",
+        "pho-thuong-mai-ly-thai-to",
+        "pho-thuong-mai-dong-khoi",
+        "pho-thuong-mai-le-loi",
+        "nga-tu-hung-vuong-le-loi",
+        "sora-gardens",
+        "nga-tu-hung-vuong-vo-van-kiet",
+        "hung-vuong-tram-so-1",
+        "nga-tu-hung-vuong-tran-ngoc-len",
+        "nga-ba-phu-my",
+        "ubnd-phuong-phu-my-3",
+        "nga-tu-huynh-van-luy-my-phuoc-tan-van",
+        "tt-van-hoa-the-thao-p-phu-loi",
+        "uy-ban-nhan-dan-phuong-phu-loi",
+        "truong-dai-hoc-mo",
+        "nga-tu-le-thi-trung-doan-thi-lien",
+        "bai-do-xe-trung-chuyen-le-thi-trung",
+        "dai-hoc-thu-dau-mot",
+        "so-125-tran-van-on",
+        "nga-ba-tran-van-on-d1",
+        "khu-dan-cu-phu-hoa",
+        "truong-cao-dang-y-te-binh-duong",
+        "nga-tu-le-hong-phong-dai-lo-binh-duong",
+        "nga-tu-dia-chat",
+        "so-805-le-hong-phong",
+        "ubnd-phuong-phu-tho",
+        "nga-ba-cay-me-2",
+        "ben-xe-khach-tinh-binh-duong",
+        "san-van-dong-go-dau-binh-duong-2",
+        "toa-nha-becamex"
+      ]
+    }
+  ]
+}

@@ -17,7 +17,13 @@ pnpm dev
 
 Mở http://localhost:3000. Lần chạy đầu, server tự tạo database (PGlite, lưu ở `.data/pglite`) và dữ liệu mẫu.
 
-Tài khoản tài xế mẫu (chỉ để chạy thử): `busapp` / `oisp2026` (xe 51B-12345) và `taixe2` / `oisp2026` (xe 51B-67890).
+Tài khoản tài xế mẫu (chỉ để chạy thử): `busapp` / `oisp2026` (xe 51B-12345), `taixe2` / `oisp2026` (xe 51B-67890) và `demo` / `oisp2026` (xe demo 4 chỗ).
+
+Tài khoản mẫu khác: hành khách `0900000001` / `oisp2026`, quản trị `admin` / `oisp2026`.
+
+- **Hành khách** tự đăng ký ở `/hanh-khach/dang-ky`; trong `/hanh-khach/tai-khoan` có liên kết CCCD, xác thực sinh viên, sửa họ tên, đổi mật khẩu, xoá tài khoản. Quên mật khẩu: `/hanh-khach/quen-mat-khau` (mã 6 số qua SMS; khi chạy local mã hiện ngay trên màn hình vì chưa nối dịch vụ SMS).
+- **Quản trị** (`/quan-tri`): duyệt xác thực sinh viên; tạo/khoá tài xế, đặt lại mật khẩu, đổi xe; thêm xe buýt và tạo khoá API cho camera AI trên xe; tạo/khoá quản trị viên. Mật khẩu tạm và khoá camera chỉ hiện một lần.
+- Đổi/đặt lại mật khẩu hoặc khoá tài khoản sẽ đăng xuất tài khoản đó trên mọi thiết bị.
 
 ### Giả lập camera (không cần camera thật)
 
@@ -27,6 +33,17 @@ Mở terminal thứ hai trong lúc `pnpm dev` đang chạy:
 pnpm camera:simulate            # gửi số liệu giả cho mọi camera mẫu mỗi 2 giây
 pnpm camera:simulate --assist   # thêm một yêu cầu hỗ trợ người khiếm thị tại ĐH Bách Khoa
 ```
+
+### Camera AI trên trình duyệt (mỗi trạm một thiết bị)
+
+Mở http://localhost:3000/camera trên laptop hoặc điện thoại, chọn trạm (hoặc xe) mà thiết bị này canh, bấm **Bật camera**. AI (MediaPipe, chạy ngay trên thiết bị) nhận diện người, đếm, và gửi số lên máy chủ mỗi 2 giây, giống script Python. Video không rời khỏi thiết bị.
+
+- Khi chạy local, API key mẫu được điền sẵn. Khi deploy, tạo key bằng `pnpm camera:add`.
+- Nếu đang chạy `pnpm camera:simulate`, bỏ camera đó ra khỏi giả lập: `pnpm camera:simulate --skip STATION_BKHCMC_01`.
+- **Điện thoại chỉ cho mở camera trên HTTPS.** Chạy `pnpm dev:https`, rồi trên điện thoại mở `https://<IP máy tính>:3000/camera` và chấp nhận cảnh báo chứng chỉ.
+- Xe `51B-DEMO` chỉ có 4 chỗ (tài khoản tài xế `demo` / `oisp2026`): 3 người trước camera là "Đông", 5 người là "Quá tải".
+
+**Kịch bản demo:** laptop A mở `/camera` (Trạm ĐH Bách Khoa); laptop B mở `/hanh-khach` (mục "Trạm gần bạn") và `/tai-xe`. Người đứng vào/ra khỏi khung hình làm số người chờ thay đổi trên app; che camera thì tài xế thấy cảnh báo.
 
 ## Database
 
@@ -41,12 +58,17 @@ Lệnh:
 pnpm db:setup      # tạo/cập nhật bảng và nạp dữ liệu mẫu (pnpm dev đã tự làm)
 pnpm db:reset      # xoá sạch dữ liệu rồi tạo lại
 pnpm db:generate   # sau khi sửa lib/db/schema.ts: sinh file migration mới trong drizzle/
+pnpm db:studio     # xem/sửa dữ liệu trên trình duyệt (https://local.drizzle.studio)
+pnpm bus:check     # kiểm tra dữ liệu tuyến/trạm trong data/bus/
+pnpm bus:osm --network --cache .osm-cache    # cập nhật toàn bộ tuyến từ OpenStreetMap
 pnpm camera:add <mã camera> <bus|station> <mã xe | mã trạm>   # đăng ký camera, in ra API key
 ```
 
-> Với PGlite, chỉ một tiến trình được mở `.data/pglite` cùng lúc: **tắt `pnpm dev` trước khi chạy `db:*` hay `camera:add`**.
+> Với PGlite, chỉ một tiến trình được mở `.data/pglite` cùng lúc: **tắt `pnpm dev` trước khi chạy `db:*` (kể cả `db:studio`) hay `camera:add`**.
 
-Bảng chính (`lib/db/schema.ts`): `routes`, `stops`, `route_stops`, `vehicles`, `drivers`, `driver_reports`, `cameras`, `telemetry`, `assistance_requests`.
+Bảng chính (`lib/db/schema.ts`): `routes`, `stops`, `route_directions`, `route_stops`, `vehicles`, `drivers`, `driver_reports`, `cameras`, `telemetry`, `assistance_requests`.
+
+**Tuyến và trạm** không nằm trong code mà ở `data/bus/` (CSV + JSON), được đồng bộ vào database mỗi lần server khởi động. Hiện có toàn bộ 163 tuyến xe buýt TP.HCM (~5.900 trạm, cả lượt đi và lượt về) lấy từ OpenStreetMap (© OpenStreetMap contributors, ODbL); demo tập trung vào tuyến 08 quanh Ngã tư Bảy Hiền. Server chỉ ghi lại dữ liệu vào database khi file trong `data/bus/` thay đổi. Cách thêm/sửa tuyến: xem [`data/bus/README.md`](data/bus/README.md).
 
 ## API
 
@@ -55,7 +77,7 @@ Bảng chính (`lib/db/schema.ts`): `routes`, `stops`, `route_stops`, `vehicles`
 | POST | `/api/telemetry` | Camera AI (`Authorization: Bearer <key>`) | Gửi một bản ghi: JSON giống hệt script trong `bus_ai_core` in ra |
 | GET | `/api/live` | Mọi người | Số người chờ ở từng trạm và số khách trên từng xe (camera trong 60 giây gần nhất) |
 | GET | `/api/driver/live` | Tài xế đã đăng nhập | Như trên, kèm yêu cầu hỗ trợ trên tuyến của tài xế |
-| GET | `/api/routes`, `/api/routes/:number` | Mọi người | Tuyến, lịch chạy, danh sách trạm |
+| GET | `/api/routes`, `/api/routes/:number` | Mọi người | Tuyến, lịch chạy; với `:number` thêm lượt đi/lượt về, trạm theo thứ tự và đường đi |
 | POST | `/api/assistance` | Hành khách | `{ "stopId", "routeNumber" }` → trả `id` và `token` |
 | GET / DELETE | `/api/assistance/:id` | Hành khách (`x-assistance-token`) | Xem trạng thái / huỷ yêu cầu |
 

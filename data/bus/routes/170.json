@@ -1,0 +1,65 @@
+{
+  "number": "170",
+  "name": "Bến xe buýt khu A - Bến xe buýt khu B",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
+  "color": "#ca8a04",
+  "firstDeparture": "05:00",
+  "lastDeparture": "22:00",
+  "headwayMinutes": [5, 20],
+  "fareVnd": 6000,
+  "source": "OpenStreetMap relation 20341213, 20341214 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Bến xe buýt khu B",
+      "stops": [
+        "ben-xe-buyt-khu-a-dai-hoc-quoc-gia-thanh-pho-ho",
+        "dai-hoc-an-ninh-nhan-dan",
+        "truong-giao-duc-quoc-phong",
+        "ga-metro-dai-hoc-quoc-gia",
+        "thu-vien-trung-tam-dai-hoc-quoc-gia-thanh-pho-ho",
+        "thu-vien-trung-tam-dai-hoc-quoc-gia-thanh-pho-ho-2",
+        "ho-cau-ca",
+        "dai-hoc-khoa-hoc-xa-hoi-va-nhan-van",
+        "truong-dai-hoc-cong-nghe-thong-tin-dhqg-tphcm",
+        "ky-tuc-xa-khu-a-dai-hoc-quoc-gia-thanh-pho",
+        "dai-hoc-quoc-te-3",
+        "trung-tam-giao-duc-quoc-phong-va-an-ninh-cong-ng",
+        "trung-tam-dao-tao-lai-xe-dong-an",
+        "khu-dan-cu-binh-nguyen",
+        "truong-dai-hoc-khoa-hoc-suc-khoe",
+        "ho-da",
+        "nha-khach-dai-hoc-quoc-gia",
+        "vien-tai-nguyen-va-moi-truong",
+        "truong-dai-hoc-kinh-te-luat",
+        "dai-hoc-kinh-te-luat-cong-2",
+        "ki-tuc-xa-khu-b-dai-hoc-quoc-gia-2",
+        "ben-xe-buyt-dai-hoc-quoc-gia"
+      ]
+    },
+    {
+      "headsign": "Bến xe buýt khu A",
+      "stops": [
+        "ki-tuc-xa-khu-b-dai-hoc-quoc-gia-4",
+        "dai-hoc-kinh-te-luat-cong-2-2",
+        "truong-dai-hoc-kinh-te-luat-2",
+        "ttgd-quoc-phong-va-an-ninh",
+        "khu-dan-cu-binh-nguyen-2",
+        "trung-tam-dao-tao-lai-xe-dong-an-2",
+        "trung-tam-giao-duc-quoc-phong-va-an-ninh-cong-ng-2",
+        "dai-hoc-quoc-te-4",
+        "ky-tuc-xa-khu-a-dai-hoc-quoc-gia-thanh-pho-2",
+        "ben-xe-buyt-khu-a-dai-hoc-quoc-gia",
+        "truong-dai-hoc-cong-nghe-thong-tin-dhqg-tphcm",
+        "dai-hoc-the-duc-the-thao",
+        "khu-cong-nghe-phan-mem-dai-hoc-quoc-gia",
+        "dai-hoc-nong-lam-3",
+        "dai-hoc-nong-lam-2",
+        "cau-vuot-tram-2",
+        "suoi-tien",
+        "nghia-trang-liet-si-thanh-pho",
+        "ben-xe-buyt-khu-a-dai-hoc-quoc-gia-thanh-pho-ho",
+        "ben-xe-buyt-dai-hoc-quoc-gia"
+      ]
+    }
+  ]
+}

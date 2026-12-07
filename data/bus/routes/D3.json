@@ -1,0 +1,55 @@
+{
+  "number": "D3",
+  "name": "Riverside Resident - Crescent Mall",
+  "operator": "Công ty TNHH Thương mại Dịch vụ Công cộng Đô thị mới Phố Cảnh",
+  "color": "#0d9488",
+  "firstDeparture": "08:15",
+  "lastDeparture": "21:35",
+  "headwayMinutes": [60, 60],
+  "fareVnd": 10000,
+  "source": "OpenStreetMap relation 17540736, 17540737 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Crescent Mall",
+      "stops": [
+        "ubnd-tan-phu",
+        "ban-quan-li-khu-nam",
+        "nha-mau-phu-my-hung",
+        "truong-nam-sai-gon",
+        "my-thai-2",
+        "duong-so-19-2",
+        "duong-g",
+        "truong-quoc-te-canada",
+        "my-khang-2",
+        "duong-so-20-3",
+        "pho-tieu-nam",
+        "duong-so-17",
+        "truong-nam-sai-gon-2",
+        "petroland",
+        "duong-b",
+        "crescent-mall"
+      ]
+    },
+    {
+      "headsign": "Riverside Resident",
+      "stops": [
+        "crescent-mall",
+        "dai-minh",
+        "duong-b-2",
+        "petroland-2",
+        "truong-nam-sai-gon",
+        "my-thai-2",
+        "duong-so-19-2",
+        "duong-g",
+        "truong-quoc-te-canada",
+        "my-khang-2",
+        "nam-vien-2",
+        "my-thai-2-2",
+        "truong-nam-sai-gon-2",
+        "nha-mau-phu-my-hung-2",
+        "ban-quan-li-khu-nam-2",
+        "ubnd-tan-phu"
+      ]
+    }
+  ]
+}

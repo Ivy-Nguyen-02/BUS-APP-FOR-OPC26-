@@ -1,11 +1,12 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { BusFront, Compass, Route, Star, type LucideIcon } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
+import { BusFront, Compass, QrCode, Route, Star, UserRound, type LucideIcon } from 'lucide-react'
 import { AccessibilityToggle } from '@/components/accessibility-toggle'
 import { BusMap, type MapSegment, type MapStop } from '@/components/map'
 import { SwitchRoleButton } from '@/components/switch-role-button'
-import { MAP_COLORS, NEARBY_STOPS, ROUTE_08_SEGMENTS, ROUTE_08_STOPS, USER_LOCATION, type BusRoute } from '@/lib/bus-data'
+import { MAP_COLORS, NEARBY_STOPS, USER_LOCATION, type BusRoute, type LatLng } from '@/lib/bus-data'
 import { useLiveStatus } from '@/lib/use-live-status'
 import { DEFAULT_HELP_MESSAGE } from '@/lib/speech'
 import { cn } from '@/lib/utils'
@@ -21,6 +22,10 @@ const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: 'routes', label: 'Tuyến xe', icon: BusFront },
   { id: 'favorites', label: 'Yêu thích', icon: Star },
 ]
+
+type RouteDetail = BusRoute & {
+  directions: { direction: number; headsign: string; shape: LatLng[] | null; stops: { id: string; name: string; lat: number; lng: number }[] }[]
+}
 
 export function NormalPassenger({ routes }: { routes: BusRoute[] }) {
   const live = useLiveStatus()
@@ -41,13 +46,34 @@ export function NormalPassenger({ routes }: { routes: BusRoute[] }) {
   const [destination, setDestination] = useState('')
   const [selectedRoute, setSelectedRoute] = useState<string | null>(null)
 
-  const { segments, stops } = useMemo(() => {
-    if (selectedRoute !== '08') return { segments: [] as MapSegment[], stops: nearbyMarkers }
+  // Shape and stops of the selected route, from /api/routes/<number> (both directions).
+  const [routeDetail, setRouteDetail] = useState<RouteDetail | null>(null)
+  useEffect(() => {
+    if (!selectedRoute) return
+    const controller = new AbortController()
+    fetch(`/api/routes/${encodeURIComponent(selectedRoute)}`, { signal: controller.signal })
+      .then((res) => (res.ok ? (res.json() as Promise<RouteDetail>) : null))
+      .then((detail) => setRouteDetail(detail))
+      .catch(() => {})
+    return () => controller.abort()
+  }, [selectedRoute])
+  const shownRoute = routeDetail && routeDetail.number === selectedRoute ? routeDetail : null
+
+  const { segments, stops, fitTo } = useMemo(() => {
+    if (!shownRoute || shownRoute.directions.length === 0) return { segments: [] as MapSegment[], stops: nearbyMarkers, fitTo: undefined }
+    const color = shownRoute.color ?? MAP_COLORS.passenger
+    const line = (d: RouteDetail['directions'][number]): LatLng[] => d.shape ?? d.stops.map((st) => [st.lat, st.lng])
+    // Lượt đi bold, lượt về faint underneath.
+    const [outbound, inbound] = shownRoute.directions
     return {
-      segments: [{ positions: ROUTE_08_SEGMENTS.flat(), color: MAP_COLORS.passenger, weight: 6 }],
-      stops: ROUTE_08_STOPS.map((s) => ({ id: s.id, name: s.name, position: s.position })),
+      segments: [
+        ...(inbound ? [{ positions: line(inbound), color, weight: 4, opacity: 0.35 }] : []),
+        { positions: line(outbound), color, weight: 6 },
+      ],
+      stops: outbound.stops.map((st) => ({ id: st.id, name: st.name, position: [st.lat, st.lng] as LatLng })),
+      fitTo: [...line(outbound), ...(inbound ? line(inbound) : [])],
     }
-  }, [selectedRoute, nearbyMarkers])
+  }, [shownRoute, nearbyMarkers])
 
   function plan(value: string) {
     setDestination(value)
@@ -73,6 +99,21 @@ export function NormalPassenger({ routes }: { routes: BusRoute[] }) {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <Link
+              href="/hanh-khach/ma-qr"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-passenger px-3 text-sm font-semibold text-passenger-foreground hover:bg-passenger/90"
+            >
+              <QrCode className="size-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Mã QR đi xe</span>
+              <span className="sr-only sm:hidden">Mã QR đi xe</span>
+            </Link>
+            <Link
+              href="/hanh-khach/tai-khoan"
+              aria-label="Tài khoản"
+              className="inline-flex size-9 items-center justify-center rounded-xl border text-muted-foreground hover:text-foreground"
+            >
+              <UserRound className="size-4" aria-hidden="true" />
+            </Link>
             <AccessibilityToggle onEnabledMessage={`Đã bật chế độ hỗ trợ khiếm thị. ${DEFAULT_HELP_MESSAGE}`} />
             <SwitchRoleButton tone="passenger" className="hidden sm:inline-flex" />
             <SwitchRoleButton tone="passenger" className="px-3 sm:hidden [&>span]:sr-only" />
@@ -91,11 +132,12 @@ export function NormalPassenger({ routes }: { routes: BusRoute[] }) {
 
       <div className="flex flex-1 flex-col lg:min-h-0 lg:flex-row-reverse">
         <div className="relative h-[38vh] shrink-0 lg:h-auto lg:flex-1">
-          <BusMap center={USER_LOCATION} zoom={selectedRoute === '08' ? 12 : 16} segments={segments} stops={stops} user={USER_LOCATION} />
+          <BusMap center={USER_LOCATION} zoom={16} segments={segments} stops={stops} user={USER_LOCATION} fitTo={fitTo} />
           {selectedRoute && (
-            <div className="pointer-events-none absolute left-3 top-3 z-[1000] rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow-md">
+            <div className="pointer-events-none absolute left-14 top-3 z-[1000] rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow-md">
               Đang xem tuyến <span className="text-passenger">{selectedRoute}</span>
-              {selectedRoute !== '08' && ' · bản đồ tuyến đang cập nhật'}
+              {shownRoute && shownRoute.directions.length === 0 && ' · chưa có dữ liệu lộ trình'}
+              {shownRoute?.directions[0] && ` · ${shownRoute.directions[0].stops.length} trạm lượt đi`}
             </div>
           )}
         </div>

@@ -6,6 +6,9 @@ __v0_jsx-dev-runtime.ts
 .v0-trash/
 .vercel/
 
+# Self-signed certificates from pnpm dev:https
+certificates/
+
 # Local database (PGlite)
 .data/
 
@@ -38,3 +41,6 @@ bus_ai_core/*
 !bus_ai_core/run_bus_ai.bat
 !bus_ai_core/smartbus_client.py
 !bus_ai_core/requirements.txt
+
+# OpenStreetMap downloads (pnpm bus:osm --cache)
+.osm-cache/

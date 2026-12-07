@@ -2,8 +2,10 @@ import {
   bigserial,
   boolean,
   doublePrecision,
+  foreignKey,
   index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   serial,
@@ -11,40 +13,78 @@ import {
   timestamp,
 } from 'drizzle-orm/pg-core'
 
+/**
+ * Reference data below (routes, stops, directions, route_stops) is loaded from
+ * data/bus/ on every server start; edit those files rather than these tables.
+ */
+
 /** Bus routes and their published schedule. */
 export const routes = pgTable('routes', {
   number: text('number').primaryKey(),
   name: text('name').notNull(),
-  operator: text('operator').notNull(),
-  /** First and last departure, local time "HH:MM". */
-  firstDeparture: text('first_departure').notNull(),
-  lastDeparture: text('last_departure').notNull(),
-  headwayMinMinutes: integer('headway_min_minutes').notNull(),
-  headwayMaxMinutes: integer('headway_max_minutes').notNull(),
-  fareVnd: integer('fare_vnd').notNull(),
+  operator: text('operator'),
+  /** Line color on the map, "#rrggbb". */
+  color: text('color'),
+  /** Schedule fields are null when the source data does not say. First and last departure are local "HH:MM". */
+  firstDeparture: text('first_departure'),
+  lastDeparture: text('last_departure'),
+  headwayMinMinutes: integer('headway_min_minutes'),
+  headwayMaxMinutes: integer('headway_max_minutes'),
+  fareVnd: integer('fare_vnd'),
+  /** False once the route is removed from data/bus/ (kept because buses and history refer to it). */
+  active: boolean('active').notNull().default(true),
 })
 
 export const stops = pgTable('stops', {
+  /** Short slug used everywhere in the app, e.g. "bach-khoa". */
   id: text('id').primaryKey(),
+  /** The city's own stop code, when known. */
+  code: text('code'),
   name: text('name').notNull(),
   street: text('street'),
   lat: doublePrecision('lat').notNull(),
   lng: doublePrecision('lng').notNull(),
+  active: boolean('active').notNull().default(true),
 })
 
-/** Ordered list of stops served by a route. */
-export const routeStops = pgTable(
-  'route_stops',
+export type LatLngTuple = [number, number]
+
+/** One way of a route: direction 0 is "lượt đi", 1 is "lượt về". */
+export const routeDirections = pgTable(
+  'route_directions',
   {
     routeNumber: text('route_number')
       .notNull()
       .references(() => routes.number, { onDelete: 'cascade' }),
+    direction: integer('direction').notNull(),
+    /** Where the bus is heading, shown as "Đi <headsign>". */
+    headsign: text('headsign').notNull(),
+    /** Road geometry for the map, [lat, lng] points; null draws straight lines between stops. */
+    shape: jsonb('shape').$type<LatLngTuple[]>(),
+  },
+  (t) => [primaryKey({ columns: [t.routeNumber, t.direction] })],
+)
+
+/** Ordered stops of one direction. A stop may appear more than once (loop routes). */
+export const routeStops = pgTable(
+  'route_stops',
+  {
+    routeNumber: text('route_number').notNull(),
+    direction: integer('direction').notNull().default(0),
+    sequence: integer('sequence').notNull(),
     stopId: text('stop_id')
       .notNull()
       .references(() => stops.id, { onDelete: 'cascade' }),
-    sequence: integer('sequence').notNull(),
   },
-  (t) => [primaryKey({ columns: [t.routeNumber, t.stopId] })],
+  (t) => [
+    primaryKey({ columns: [t.routeNumber, t.direction, t.sequence] }),
+    foreignKey({
+      name: 'route_stops_direction_fk',
+      columns: [t.routeNumber, t.direction], foreignColumns: [routeDirections.routeNumber, routeDirections.direction] }).onDelete(
+      'cascade',
+    ),
+    index('route_stops_stop_idx').on(t.stopId),
+  ],
 )
 
 /** A physical bus. `id` matches the bus_id the onboard AI camera reports (e.g. BUS_01). */
@@ -67,6 +107,8 @@ export const drivers = pgTable('drivers', {
     .notNull()
     .references(() => vehicles.id),
   active: boolean('active').notNull().default(true),
+  /** Bumped on password change, lock or reset: signs out every existing session. */
+  sessionVersion: integer('session_version').notNull().default(0),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
@@ -154,3 +196,105 @@ export const assistanceRequests = pgTable(
   },
   (t) => [index('assistance_route_idx').on(t.routeNumber, t.status, t.createdAt)],
 )
+
+/** A rider account. Boarding QR codes are only issued once a CCCD (citizen ID card) is linked. */
+export const passengers = pgTable('passengers', {
+  id: serial('id').primaryKey(),
+  /** Vietnamese mobile number, digits only (e.g. 0901234567); used to sign in. */
+  phone: text('phone').notNull().unique(),
+  passwordHash: text('password_hash').notNull(),
+  /** Name typed at sign-up, replaced by the name on the CCCD once linked. */
+  fullName: text('full_name').notNull(),
+  /**
+   * Keyed hash (HMAC) of the 12-digit CCCD number: lets the server refuse a card
+   * already linked to another account without storing the number itself.
+   */
+  cccdHash: text('cccd_hash').unique(),
+  cccdLast4: text('cccd_last4'),
+  /** Date of birth from the CCCD, "YYYY-MM-DD". */
+  dateOfBirth: text('date_of_birth'),
+  /**
+   * The text of the QR code printed on the CCCD, encrypted (AES-256-GCM). The app
+   * shows it again as the boarding QR, because that is what bus scanners read.
+   */
+  cccdQrEncrypted: text('cccd_qr_encrypted'),
+  cccdLinkedAt: timestamp('cccd_linked_at', { withTimezone: true }),
+  /** Student status: verified by school email, or approved by an admin from a card photo or card code. */
+  studentStatus: text('student_status', { enum: ['none', 'pending', 'verified'] })
+    .notNull()
+    .default('none'),
+  studentSchool: text('student_school'),
+  studentVerifiedAt: timestamp('student_verified_at', { withTimezone: true }),
+  active: boolean('active').notNull().default(true),
+  /** Bumped on password change, lock or reset: signs out every existing session. */
+  sessionVersion: integer('session_version').notNull().default(0),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
+/**
+ * One attempt to prove student status:
+ * - email: a 6-digit code sent to a school address (.edu.vn); verified as soon as the code matches.
+ * - photo: a picture of the student card, approved or rejected by an admin.
+ * - card_code: the QR/barcode printed on the student card, approved or rejected by an admin.
+ */
+export const studentVerifications = pgTable(
+  'student_verifications',
+  {
+    id: serial('id').primaryKey(),
+    passengerId: integer('passenger_id')
+      .notNull()
+      .references(() => passengers.id, { onDelete: 'cascade' }),
+    method: text('method', { enum: ['email', 'photo', 'card_code'] }).notNull(),
+    school: text('school').notNull(),
+    studentCode: text('student_code'),
+    email: text('email'),
+    codeHash: text('code_hash'),
+    codeExpiresAt: timestamp('code_expires_at', { withTimezone: true }),
+    attempts: integer('attempts').notNull().default(0),
+    /** JPEG data URL, resized on the phone before upload. */
+    photo: text('photo'),
+    status: text('status', { enum: ['pending', 'approved', 'rejected'] })
+      .notNull()
+      .default('pending'),
+    reviewedBy: integer('reviewed_by').references(() => admins.id),
+    reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('student_verifications_status_idx').on(t.status, t.createdAt)],
+)
+
+/** Back-office accounts that review student verification requests. */
+export const admins = pgTable('admins', {
+  id: serial('id').primaryKey(),
+  username: text('username').notNull().unique(),
+  passwordHash: text('password_hash').notNull(),
+  displayName: text('display_name').notNull(),
+  active: boolean('active').notNull().default(true),
+  /** Bumped on password change, lock or reset: signs out every existing session. */
+  sessionVersion: integer('session_version').notNull().default(0),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
+/** A 6-digit code sent by SMS to reset a forgotten passenger password. */
+export const passwordResets = pgTable(
+  'password_resets',
+  {
+    id: serial('id').primaryKey(),
+    passengerId: integer('passenger_id')
+      .notNull()
+      .references(() => passengers.id, { onDelete: 'cascade' }),
+    codeHash: text('code_hash').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    attempts: integer('attempts').notNull().default(0),
+    usedAt: timestamp('used_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('password_resets_passenger_idx').on(t.passengerId, t.createdAt)],
+)
+
+/** Small key/value facts about this database, e.g. which version of data/bus/ is loaded. */
+export const appMeta = pgTable('app_meta', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+})

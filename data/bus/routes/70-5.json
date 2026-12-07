@@ -1,0 +1,27 @@
+{
+  "number": "70-5",
+  "name": "Bố Heo - Lộc Hưng",
+  "operator": "Hợp tác xã vận tải 19/5",
+  "color": "#ea580c",
+  "firstDeparture": "04:45",
+  "lastDeparture": "19:30",
+  "headwayMinutes": [20, 30],
+  "fareVnd": 10000,
+  "source": "OpenStreetMap relation 17462757, 17462758 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Lộc Hưng",
+      "stops": [
+        "bo-heo",
+        "ben-xe-loc-hung"
+      ]
+    },
+    {
+      "headsign": "Bố Heo",
+      "stops": [
+        "ben-xe-loc-hung",
+        "bo-heo"
+      ]
+    }
+  ]
+}

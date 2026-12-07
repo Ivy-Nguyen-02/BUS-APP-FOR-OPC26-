@@ -1,0 +1,42 @@
+{
+  "number": "165",
+  "name": "Đại học Nông Lâm - Khu Công nghệ cao",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
+  "color": "#16a34a",
+  "firstDeparture": "05:00",
+  "lastDeparture": "22:00",
+  "headwayMinutes": [10, 15],
+  "fareVnd": 6000,
+  "source": "OpenStreetMap relation 18445417 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Khu Công nghệ cao",
+      "stops": [
+        "dai-hoc-nong-lam-5",
+        "dai-hoc-nong-lam-2",
+        "ga-metro-khu-cong-nghe-cao",
+        "toa-nha-onehub-saigon",
+        "nidec-vietnam-corporation",
+        "fpt-software-hcm",
+        "dai-hoc-cong-nghe-thanh-pho-ho-chi-minh-hutech",
+        "truong-dai-hoc-nguyen-tat-thanh-3",
+        "cong-ty-platel-vina",
+        "cong-ty-samsung",
+        "cong-ty-transimex",
+        "cong-ty-newhanam",
+        "cong-ty-mekophar",
+        "truong-dai-hoc-nguyen-tat-thanh-4",
+        "truong-dai-hoc-fpt-thanh-pho-ho-chi-minh",
+        "cong-ty-geneworld",
+        "fpt-software-hcm-2",
+        "nidec-vietnam-corporation-2",
+        "toa-nha-onehub-saigon-2",
+        "ga-metro-khu-cong-nghe-cao-2",
+        "san-tennis-lam-vien",
+        "duong-17-2",
+        "cong-ty-schneider-electric",
+        "fpt-software-ho-chi-minh-f-town-3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "number": "TGC01",
+  "name": "The Global City - Techcombank Lê Duẩn",
+  "operator": "Công ty TNHH Vận tải Sinh thái Vinbus",
+  "color": "#0891b2",
+  "firstDeparture": "06:30",
+  "lastDeparture": "20:30",
+  "headwayMinutes": [120, 120],
+  "source": "OpenStreetMap relation 18587489 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Techcombank Lê Duẩn",
+      "stops": [
+        "the-global-city-soho-art-avenue",
+        "the-global-city-do-xuan-hop",
+        "the-global-city-global-fountain",
+        "cat-lai-2",
+        "ga-an-phu",
+        "techcombank-le-duan",
+        "grand-marina-saigon",
+        "vinhomes-central-park-toa-nha-landmark-81",
+        "metro-quan-2",
+        "cat-lai",
+        "the-global-city-city-park-end"
+      ]
+    }
+  ]
+}

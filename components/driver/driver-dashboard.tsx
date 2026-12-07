@@ -5,7 +5,7 @@ import { Gauge } from 'lucide-react'
 import { BusMap, type MapStop } from '@/components/map'
 import type { DriverProfile } from '@/lib/driver-auth'
 import { useLiveStatus } from '@/lib/use-live-status'
-import { useTripSimulation, type TrafficLevel } from '@/lib/use-trip-simulation'
+import { useTripSimulation, type SimRoute, type TrafficLevel } from '@/lib/use-trip-simulation'
 import { cn } from '@/lib/utils'
 import { LivePanel } from './live-panel'
 import { QuickActions } from './quick-actions'
@@ -15,8 +15,8 @@ import { StopAssistant, type DriverStop } from './stop-assistant'
 const TRAFFIC_LABEL: Record<TrafficLevel, string> = { free: 'Thông thoáng', busy: 'Đông xe', jam: 'Ùn tắc' }
 const TRAFFIC_DOT: Record<TrafficLevel, string> = { free: 'bg-traffic-free', busy: 'bg-traffic-busy', jam: 'bg-traffic-jam' }
 
-export function DriverDashboard({ driver }: { driver: DriverProfile }) {
-  const sim = useTripSimulation()
+export function DriverDashboard({ driver, route }: { driver: DriverProfile; route: SimRoute }) {
+  const sim = useTripSimulation(route)
   const live = useLiveStatus('/api/driver/live')
   const assistance = useMemo(() => live?.assistance ?? [], [live])
 
@@ -109,7 +109,7 @@ export function DriverDashboard({ driver }: { driver: DriverProfile }) {
 
         <aside className="flex flex-col gap-3 lg:w-[380px] lg:overflow-y-auto">
           <LivePanel vehicle={live?.vehicles[driver.vehicleId]} assistance={assistance} />
-          <StopAssistant nextStop={nextStop} stops={stops} />
+          <StopAssistant nextStop={nextStop} stops={stops} atStop={sim.atStop} />
         </aside>
       </main>
     </div>
