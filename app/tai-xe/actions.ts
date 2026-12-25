@@ -40,24 +40,34 @@ export async function logoutDriver() {
   redirect('/tai-xe/dang-nhap')
 }
 
-export type ReportKind = 'traffic' | 'sos'
-
-export async function sendDriverReport(kind: ReportKind, position: [number, number]) {
+// position is null when the device has no GPS fix: an SOS must still go out.
+export async function sendSosAlert(position: [number, number] | null) {
   const driver = await getDriverSession()
   if (!driver) return { ok: false as const, error: 'Phiên đăng nhập đã hết hạn.' }
-  if (kind !== 'traffic' && kind !== 'sos') return { ok: false as const, error: 'Loại báo cáo không hợp lệ.' }
 
-  const [lat, lng] = position
-  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+  const lat = position?.[0] ?? null
+  const lng = position?.[1] ?? null
+  if (
+    lat !== null &&
+    lng !== null &&
+    (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180)
+  ) {
     return { ok: false as const, error: 'Tọa độ không hợp lệ.' }
   }
 
-  const ticket = `${kind === 'sos' ? 'SOS' : 'SC'}-${Date.now().toString(36).toUpperCase()}${randomBytes(2).toString('hex').toUpperCase()}`
+  const ticket = `SOS-${Date.now().toString(36).toUpperCase()}${randomBytes(2).toString('hex').toUpperCase()}`
   const [report] = await getDb()
     .insert(driverReports)
-    .values({ ticket, kind, driverId: driver.id, vehicleId: driver.vehicleId, lat, lng })
+    .values({ ticket, kind: 'sos', driverId: driver.id, vehicleId: driver.vehicleId, lat, lng })
     .returning({ createdAt: driverReports.createdAt })
-  return { ok: true as const, ticket, sentAt: report.createdAt.toISOString() }
+  return {
+    ok: true as const,
+    ticket,
+    sentAt: report.createdAt.toISOString(),
+    driver: driver.displayName,
+    route: driver.route,
+    vehicle: driver.vehicle,
+  }
 }
 
 /** The driver confirms they have seen a boarding-help request on their route. */

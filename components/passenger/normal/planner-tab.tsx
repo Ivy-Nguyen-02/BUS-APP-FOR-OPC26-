@@ -3,14 +3,23 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
 import { ArrowLeftRight, ArrowUpDown, BusFront, ChevronDown, ChevronRight, Clock, Footprints, LocateFixed, MapPin, MapPinCheck, MonitorPlay, Ticket, type LucideIcon } from 'lucide-react'
-import { USER_LOCATION, type GuideStep } from '@/lib/bus-data'
+import type { GuideStep, LatLng } from '@/lib/bus-data'
+import { useCrowdClock } from '@/lib/crowd-sim'
+import type { LiveSnapshot, LiveVehicle } from '@/lib/live-types'
 import { minutesLabel, planSteps } from '@/lib/plan-format'
 import type { Place, PlanOption, PlanResult } from '@/lib/plan-types'
 import { cn } from '@/lib/utils'
+import { BusLoadPanel } from './bus-load-panel'
 import { RouteBadge } from './route-badge'
 
 const HERE = 'Vị trí của bạn'
-const NEAR = USER_LOCATION.join(',')
+
+/** The emptiest bus of a route whose onboard camera is reporting. */
+function reportingBus(live: LiveSnapshot | null, route: string): LiveVehicle | undefined {
+  return Object.values(live?.vehicles ?? {})
+    .filter((v) => v.routeNumber === route)
+    .sort((a, b) => a.passengers / a.capacity - b.passengers / b.capacity)[0]
+}
 
 const STEP_ICON: Record<GuideStep['kind'], LucideIcon> = { walk: Footprints, bus: BusFront, transfer: ArrowLeftRight, arrive: MapPinCheck }
 
@@ -20,18 +29,24 @@ type End = { text: string; place: Place | null }
 export type ShownPlan = { result: PlanResult; option: PlanOption }
 
 type Props = {
+  /** The rider's position, or the default area when `fromGps` is false. */
+  here: LatLng
+  fromGps: boolean
+  live: LiveSnapshot | null
   initialDestination: string
   /** Draw this option on the map; null clears it. */
   onShow: (plan: ShownPlan | null) => void
 }
 
-function endParams(end: End, key: 'from' | 'to') {
+function endParams(end: End, key: 'from' | 'to', near: string) {
   if (end.place) return `${key}=${end.place.position.join(',')}&${key}Name=${encodeURIComponent(end.place.name)}`
-  if (key === 'from' && (end.text.trim() === '' || end.text.trim() === HERE)) return `from=${NEAR}`
+  if (key === 'from' && (end.text.trim() === '' || end.text.trim() === HERE)) return `from=${near}`
   return `${key}q=${encodeURIComponent(end.text.trim())}`
 }
 
-export function PlannerTab({ initialDestination, onShow }: Props) {
+export function PlannerTab({ here, fromGps, live, initialDestination, onShow }: Props) {
+  const near = here.join(',')
+  const crowdNow = useCrowdClock()
   const [from, setFrom] = useState<End>({ text: HERE, place: null })
   const [to, setTo] = useState<End>({ text: initialDestination, place: null })
   const [state, setState] = useState<{ status: 'idle' | 'loading' | 'done' | 'error'; result?: PlanResult; error?: string }>({ status: 'idle' })
@@ -45,7 +60,7 @@ export function PlannerTab({ initialDestination, onShow }: Props) {
     setOpen(null)
     onShow(null)
     try {
-      const res = await fetch(`/api/plan?${endParams(fromEnd, 'from')}&${endParams(toEnd, 'to')}`)
+      const res = await fetch(`/api/plan?${endParams(fromEnd, 'from', near)}&${endParams(toEnd, 'to', near)}`)
       const body = (await res.json()) as PlanResult & { error?: string }
       if (id !== request.current) return
       if (!res.ok) return setState({ status: 'error', error: body.error ?? 'Không tìm được đường. Hãy thử lại.' })
@@ -89,9 +104,10 @@ export function PlannerTab({ initialDestination, onShow }: Props) {
             <MapPin className="size-4 text-passenger" />
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <PlaceInput label="Điểm đi" placeholder={HERE} value={from} onChange={setFrom} />
+            <PlaceInput label="Điểm đi" near={near} placeholder={HERE} value={from} onChange={setFrom} />
             <PlaceInput
               label="Điểm đến"
+              near={near}
               placeholder="Tên trạm, bến xe, trường, bệnh viện, chợ…"
               value={to}
               onChange={setTo}
@@ -110,6 +126,9 @@ export function PlannerTab({ initialDestination, onShow }: Props) {
             <ArrowUpDown className="size-4" aria-hidden="true" />
           </button>
         </div>
+        {!fromGps && from.text === HERE && (
+          <p className="mt-2 text-xs text-amber-700">Chưa có GPS: “{HERE}” đang tạm lấy khu vực ĐH Bách khoa.</p>
+        )}
         <button
           type="submit"
           disabled={state.status === 'loading'}
@@ -218,6 +237,18 @@ export function PlannerTab({ initialDestination, onShow }: Props) {
                             <p className="mt-3 text-xs text-muted-foreground">
                               {option.legs.map((leg) => `Xe ${leg.route}: chờ khoảng ${leg.waitMinutes} phút, đi khoảng ${leg.rideMinutes} phút`).join(' · ')}
                             </p>
+                            {crowdNow !== null &&
+                              option.legs.map((leg) => (
+                                <BusLoadPanel
+                                  key={`${leg.route}.${leg.from.id}`}
+                                  routeRef={leg.route.replace(/^0+(?=\d)/, '')}
+                                  routeDisplay={leg.route}
+                                  directionKey={`${leg.route}.${leg.direction}`}
+                                  stopId={leg.from.id}
+                                  vehicle={reportingBus(live, leg.route)}
+                                  now={crowdNow}
+                                />
+                              ))}
                             <Link
                               href={`/tram?tram=${encodeURIComponent(first.from.id)}`}
                               className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-semibold hover:border-passenger hover:text-passenger"
@@ -244,6 +275,8 @@ export function PlannerTab({ initialDestination, onShow }: Props) {
 }
 
 type PlaceInputProps = {
+  /** Suggestions close to this point come first. */
+  near: string
   label: string
   placeholder: string
   value: End
@@ -253,7 +286,7 @@ type PlaceInputProps = {
 }
 
 /** A text field that suggests places (named groups of stops) while the rider types. */
-function PlaceInput({ label, placeholder, value, onChange, onPick }: PlaceInputProps) {
+function PlaceInput({ near, label, placeholder, value, onChange, onPick }: PlaceInputProps) {
   const id = useId()
   const [suggestions, setSuggestions] = useState<Place[]>([])
   const [focused, setFocused] = useState(false)
@@ -264,7 +297,7 @@ function PlaceInput({ label, placeholder, value, onChange, onPick }: PlaceInputP
     if (!wanted) return
     const controller = new AbortController()
     const timer = setTimeout(() => {
-      fetch(`/api/places?q=${encodeURIComponent(text)}&near=${NEAR}`, { signal: controller.signal })
+      fetch(`/api/places?q=${encodeURIComponent(text)}&near=${near}`, { signal: controller.signal })
         .then((res) => (res.ok ? (res.json() as Promise<Place[]>) : []))
         .then(setSuggestions)
         .catch(() => {})
@@ -273,7 +306,7 @@ function PlaceInput({ label, placeholder, value, onChange, onPick }: PlaceInputP
       clearTimeout(timer)
       controller.abort()
     }
-  }, [wanted, text])
+  }, [wanted, text, near])
 
   const shown = wanted ? suggestions : []
   return (

@@ -57,6 +57,13 @@
       "when": 1798191402078,
       "tag": "0007_assisted_boarding",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798208452081,
+      "tag": "0008_driver_report_position",
+      "breakpoints": true
     }
   ]
 }

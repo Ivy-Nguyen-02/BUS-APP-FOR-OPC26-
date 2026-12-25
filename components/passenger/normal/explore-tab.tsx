@@ -1,7 +1,7 @@
 'use client'
 
-import { Briefcase, ChevronRight, GraduationCap, House, MapPin, Search, Users } from 'lucide-react'
-import { NEARBY_STOPS } from '@/lib/bus-data'
+import { Briefcase, ChevronRight, GraduationCap, House, LocateOff, MapPin, Search, Users } from 'lucide-react'
+import type { NearbyStop } from '@/lib/bus-data'
 import { CROWD_LABEL } from '@/lib/crowd'
 import { etaLabel, stationArrivals } from '@/lib/live-arrivals'
 import type { LiveSnapshot } from '@/lib/live-types'
@@ -34,6 +34,10 @@ function liveRouteCrowd(live: LiveSnapshot | null, route: string) {
 
 type Props = {
   live: LiveSnapshot | null
+  /** Stops around the rider, nearest first. */
+  nearby: NearbyStop[]
+  /** Why the list is not around the rider's own position, if it is not. */
+  note: string | null
   /** Current time for the arrival countdown; null before the page has mounted. */
   now: number | null
   /** Nearby stops with the routes calling there, once loaded from the database. */
@@ -44,8 +48,8 @@ type Props = {
 
 const MAX_ARRIVALS = 4
 
-export function ExploreTab({ live, now, stations, onPlan, onTrack }: Props) {
-  const anyLive = NEARBY_STOPS.some((s) => live?.stops[s.id])
+export function ExploreTab({ live, nearby, note, now, stations, onPlan, onTrack }: Props) {
+  const anyLive = nearby.some((s) => live?.stops[s.id])
   return (
     <div className="flex flex-col gap-6">
       <form
@@ -101,9 +105,15 @@ export function ExploreTab({ live, now, stations, onPlan, onTrack }: Props) {
             {anyLive ? 'Camera AI · trực tiếp' : 'Số liệu mô phỏng'}
           </span>
         </div>
+        {note && (
+          <p className="mb-3 flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">
+            <LocateOff className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            {note}
+          </p>
+        )}
         <p className="mb-3 text-sm text-muted-foreground">Chạm vào một xe để theo dõi vị trí và nhận báo khi xe đến.</p>
         <ul className="flex flex-col gap-3">
-          {NEARBY_STOPS.map((stop) => {
+          {nearby.map((stop) => {
             const waiting = live?.stops[stop.id]?.waiting ?? stop.waiting
             const loaded = stations[stop.id]
             const arrivals = loaded && now !== null ? stationArrivals(loaded.lines, stop.id, now).slice(0, MAX_ARRIVALS) : null
@@ -117,7 +127,7 @@ export function ExploreTab({ live, now, stations, onPlan, onTrack }: Props) {
                   <div>
                     <h3 className="font-semibold">{stop.name}</h3>
                     <p className="text-sm text-muted-foreground">
-                      {stop.street} · {stop.distance}
+                      {[stop.street, stop.distance].filter(Boolean).join(' · ')}
                     </p>
                   </div>
                 </div>

@@ -126,8 +126,9 @@ export const driverReports = pgTable(
     vehicleId: text('vehicle_id')
       .notNull()
       .references(() => vehicles.id),
-    lat: doublePrecision('lat').notNull(),
-    lng: doublePrecision('lng').notNull(),
+    /** Null when the driver's device had no GPS fix. */
+    lat: doublePrecision('lat'),
+    lng: doublePrecision('lng'),
     status: text('status', { enum: ['open', 'acknowledged', 'resolved'] })
       .notNull()
       .default('open'),

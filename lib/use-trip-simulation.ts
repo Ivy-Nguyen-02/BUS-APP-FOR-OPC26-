@@ -22,7 +22,7 @@ function trafficFor(chunkIndex: number, phase: number): TrafficLevel {
 }
 
 /** Simulated people waiting at stop i: stable per stop, a little jitter over time. */
-function baseWaiting(i: number) {
+export function baseWaiting(i: number) {
   return ((i * 7 + 3) % 13) + 2
 }
 
