@@ -255,12 +255,13 @@ function readStopsCsv(): StopRow[] {
     lat: Number(get(r, 'lat')),
     lng: Number(get(r, 'lng')),
     osmNode: get(r, 'osm_node') || null,
+    cityId: get(r, 'city_id') || null,
   }))
 }
 
 function writeStopsCsv(rows: StopRow[]) {
-  const lines = ['id,code,name,street,lat,lng,osm_node']
-  for (const s of rows) lines.push([s.id, s.code, s.name, s.street, s.lat, s.lng, s.osmNode].map(toCsvField).join(','))
+  const lines = ['id,code,name,street,lat,lng,osm_node,city_id']
+  for (const s of rows) lines.push([s.id, s.code, s.name, s.street, s.lat, s.lng, s.osmNode, s.cityId].map(toCsvField).join(','))
   writeFileSync(path.join(BUS_DATA_DIR, 'stops.csv'), lines.join('\n') + '\n')
 }
 
@@ -315,7 +316,7 @@ export function importOverpassResults(results: OverpassResult[], network?: strin
     for (let n = 2; usedIds.has(id); n++) id = `${base}-${n}`
     usedIds.add(id)
     const [lat, lng] = round([node.lat, node.lon])
-    const row: StopRow = { id, code: node.tags?.ref ?? node.tags?.local_ref ?? null, name, street, lat, lng, osmNode: String(node.id) }
+    const row: StopRow = { id, code: node.tags?.ref ?? node.tags?.local_ref ?? null, name, street, lat, lng, osmNode: String(node.id), cityId: null }
     stopRows.push(row)
     stopById.set(row.id, row)
     byOsm.set(row.osmNode!, row)

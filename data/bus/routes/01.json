@@ -1,12 +1,13 @@
 {
   "number": "01",
-  "name": "Ga Ba Son - Bến xe Chợ Lớn",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#2563eb",
+  "name": "Ga Ba Son - Bến xe buýt Chợ Lớn",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#FFB07C",
   "firstDeparture": "05:00",
   "lastDeparture": "22:00",
   "headwayMinutes": [8, 20],
-  "source": "OpenStreetMap relation 13753989, 13754241 (© OpenStreetMap contributors, ODbL)",
+  "fareVnd": 5000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 1",
   "directions": [
     {
       "headsign": "Bến xe buýt Chợ Lớn",
@@ -18,6 +19,7 @@
         "cuc-hai-quan-thanh-pho",
         "cho-cu-2",
         "truong-cao-dang-ky-thuat-cao-thang",
+        "tram-trung-chuyen-ham-nghi-2",
         "truong-ernst-thalmann-2",
         "ky-tuc-xa-tran-hung-dao",
         "rap-phim-tran-hung-dao",
@@ -28,7 +30,7 @@
         "nguyen-bieu",
         "truong-cao-dang-kinh-te-doi-ngoai",
         "tran-binh-trong",
-        "benh-vien-chan-thuong-chinh-hinh",
+        "benh-vien-chan-thuong-chinh-hinh-2",
         "rap-dong-thap",
         "rap-dong-da",
         "dong-khanh",
@@ -39,8 +41,13 @@
         "buu-dien-quan-5-2",
         "hai-thuong-lan-ong",
         "cho-kim-bien",
-        "ben-xe-buyt-cho-lon",
-        "tram-trung-chuyen-ham-nghi-2"
+        "ben-xe-buyt-cho-lon"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:30", "05:45", "05:55", "06:05", "06:15", "06:23", "06:31", "06:39", "06:47", "06:55", "07:03", "07:11", "07:19", "07:27", "07:35", "07:43", "07:51", "07:59", "08:07", "08:15", "08:23", "08:31", "08:39", "08:47", "08:55", "09:03", "09:11", "09:21", "09:31", "09:41", "09:51", "10:01", "10:09", "10:17", "10:25", "10:33", "10:41", "10:49", "10:57", "11:05", "11:13", "11:21", "11:29", "11:37", "11:45", "11:53", "12:01", "12:09", "12:19", "12:29", "12:39", "12:49", "12:59", "13:09", "13:19", "13:29", "13:39", "13:49", "13:59", "14:09", "14:19", "14:29", "14:39", "14:47", "14:55", "15:03", "15:11", "15:19", "15:27", "15:35", "15:43", "15:51", "15:59", "16:07", "16:15", "16:23", "16:31", "16:39", "16:47", "16:55", "17:03", "17:11", "17:19", "17:27", "17:35", "17:43", "17:51", "17:59", "18:07", "18:15", "18:25", "18:35", "18:45", "18:55", "19:05", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30", "20:45", "21:00", "21:20", "21:40", "22:00"]
+        }
       ]
     },
     {
@@ -48,9 +55,10 @@
       "stops": [
         "ben-xe-buyt-cho-lon",
         "chu-van-an",
+        "thap-muoi",
         "cho-kim-bien-2",
         "buu-dien-quan-5",
-        "rap-dai-quang",
+        "rap-dai-quang-2",
         "luong-nhu-hoc",
         "trieu-quang-phuc-2",
         "dai-hoc-su-pham-the-duc-the-thao",
@@ -60,8 +68,8 @@
         "benh-vien-nguyen-tri-phuong-3",
         "tran-phu",
         "benh-vien-nguyen-trai",
-        "benh-vien-chan-thuong-chinh-hinh-2",
-        "tran-binh-trong-2",
+        "benh-vien-chan-thuong-chinh-hinh",
+        "tran-binh-trong-4",
         "nguyen-bieu-2",
         "cho-nancy-2",
         "tong-cong-ty-samco-2",
@@ -71,6 +79,7 @@
         "rap-tran-hung-dao",
         "ky-tuc-xa-tran-hung-dao-2",
         "nguyen-kim",
+        "tram-trung-chuyen-ham-nghi-12",
         "nam-ky-khoi-nghia",
         "giao-lo-ham-nghi-ton-that-dam",
         "ho-tung-mau",
@@ -80,8 +89,13 @@
         "tttm-sai-gon",
         "tttm-sai-gon-2",
         "ba-son-2",
-        "diem-dau-cuoi-nguyen-sieu",
-        "tram-trung-chuyen-ham-nghi-5"
+        "diem-dau-cuoi-nguyen-sieu"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:30", "05:45", "05:55", "06:05", "06:15", "06:23", "06:31", "06:39", "06:47", "06:55", "07:03", "07:11", "07:19", "07:27", "07:35", "07:43", "07:51", "07:59", "08:07", "08:15", "08:23", "08:31", "08:39", "08:47", "08:55", "09:03", "09:11", "09:21", "09:31", "09:41", "09:51", "10:01", "10:09", "10:17", "10:25", "10:33", "10:41", "10:49", "10:57", "11:05", "11:13", "11:21", "11:29", "11:37", "11:45", "11:53", "12:01", "12:09", "12:19", "12:29", "12:39", "12:49", "12:59", "13:09", "13:19", "13:29", "13:39", "13:49", "13:59", "14:09", "14:19", "14:29", "14:39", "14:47", "14:55", "15:03", "15:11", "15:19", "15:27", "15:35", "15:43", "15:51", "15:59", "16:07", "16:15", "16:23", "16:31", "16:39", "16:47", "16:55", "17:03", "17:11", "17:19", "17:27", "17:35", "17:43", "17:51", "17:59", "18:07", "18:15", "18:25", "18:35", "18:45", "18:55", "19:05", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30", "20:45", "21:00", "21:20", "21:40", "22:00"]
+        }
       ]
     }
   ]

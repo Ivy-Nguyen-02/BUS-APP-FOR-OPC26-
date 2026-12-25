@@ -34,7 +34,14 @@ export type LiveSnapshot = {
   vehicles: Record<string, LiveVehicle>
   /** Only included for a signed-in driver, for their own route. */
   assistance?: AssistanceRequestView[]
+  /** Only included for a signed-in driver: latest boarding confirmation per stop on their route. */
+  boarding?: Record<string, BoardingEntry>
 }
+
+/** How many riders confirmed boarding one bus at one stop. */
+export type BoardingEntry = { riders: number; noRiders: boolean }
+/** Confirmations at one stop, by trip key. */
+export type BoardingMap = Record<string, BoardingEntry>
 
 /** A camera reading older than this is treated as offline. */
 export const LIVE_MAX_AGE_SECONDS = 60

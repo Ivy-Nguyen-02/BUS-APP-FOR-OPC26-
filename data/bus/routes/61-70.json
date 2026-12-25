@@ -1,30 +1,71 @@
 {
   "number": "61-70",
-  "name": "Bưu điện Thành Phố Bến Cát - SORA Gardens",
-  "operator": "Công ty TNHH Xe Buýt Becamex Tokyu",
-  "color": "#4f46e5",
+  "name": "Thành phố mới - Thành phố Bến Cát",
+  "operator": "Công ty TNHH Xe buýt Becamex Tokyu",
+  "color": "#C0C0C0",
   "firstDeparture": "06:00",
-  "lastDeparture": "18:05",
+  "lastDeparture": "18:30",
+  "headwayMinutes": [45, 200],
   "fareVnd": 15000,
-  "source": "OpenStreetMap relation 18292576, 18293567 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 418",
   "directions": [
     {
-      "headsign": "SORA Gardens",
+      "headsign": "Thành phố Bến Cát",
       "stops": [
+        "tram-trung-chuyen-hikari-2",
+        "khach-san-becamex-thanh-pho-moi-2",
+        "nga-tu-hung-vuong-le-loi",
+        "sora-gardens",
+        "sora-gardens-4",
+        "nga-tu-hung-vuong-le-loi-2",
+        "tram-trung-chuyen-hikari-4",
+        "bao-hiem-xa-hoi-tinh-binh-duong",
+        "truong-quoc-te-viet-hoa",
+        "midori-park",
+        "chung-cu-the-view",
+        "tram-xang-phung-tan-tien-2",
+        "nga-tu-ne8-nguyen-van-thanh-2",
+        "lop-xe-kumho-viet-nam-2",
+        "buu-dien-kcn-my-phuoc-3-2",
+        "clb-bong-da-becamex-bd-2",
+        "cong-ty-becamex-itc-2",
+        "cong-khu-cong-nghiep-my-phuoc-3-1",
+        "tram-xang-thoi-hoa-2",
+        "ecolakes-my-phuoc-2",
+        "dai-hoc-viet-duc-vgu",
+        "giao-xu-thoi-hoa-2",
+        "truong-tieu-hoc-duy-tan-2",
+        "cong-an-phuong-my-phuoc-2",
+        "ubnd-phuong-my-phuoc-2",
+        "nga-ba-benh-vien-my-phuoc-2",
+        "golden-center-city-2",
+        "ubnd-thanh-pho-ben-cat-2",
+        "buu-dien-thanh-pho-ben-cat-2"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["06:55", "07:55", "11:15", "14:30", "15:30", "16:15", "17:00", "18:30"]
+        }
+      ]
+    },
+    {
+      "headsign": "Thành phố mới",
+      "stops": [
+        "buu-dien-thanh-pho-ben-cat-2",
         "buu-dien-thanh-pho-ben-cat",
         "ubnd-thanh-pho-ben-cat",
         "golden-center-city",
-        "benh-vien-da-khoa-my-phuoc",
         "nga-ba-benh-vien-my-phuoc",
         "ubnd-phuong-my-phuoc",
         "cong-an-phuong-my-phuoc",
-        "ben-xe-ben-cat",
         "nga-ba-d17-h6",
         "truong-tieu-hoc-duy-tan",
         "giao-xu-thoi-hoa",
         "dai-hoc-viet-duc-vgu",
         "ecolakes-my-phuoc",
         "tram-xang-thoi-hoa",
+        "cong-khu-cong-nghiep-my-phuoc-3",
         "cong-kcn-my-phuoc-3",
         "cong-ty-becamex-itc",
         "clb-bong-da-becamex-bd",
@@ -37,44 +78,19 @@
         "midori-park-2",
         "truong-quoc-te-viet-hoa-2",
         "bao-hiem-xa-hoi-tinh-binh-duong-2",
-        "tram-trung-chuyen-hikari",
-        "khach-san-becamex-thanh-pho-moi",
+        "tram-trung-chuyen-hikari-4",
+        "khach-san-becamex-thanh-pho-moi-2",
         "nga-tu-hung-vuong-le-loi",
-        "sora-gardens"
-      ]
-    },
-    {
-      "headsign": "Bưu điện Thành Phố Bến Cát",
-      "stops": [
         "sora-gardens",
+        "sora-gardens-4",
         "nga-tu-hung-vuong-le-loi-2",
-        "tram-trung-chuyen-hikari",
-        "bao-hiem-xa-hoi-tinh-binh-duong",
-        "truong-quoc-te-viet-hoa",
-        "midori-park",
-        "chung-cu-the-view",
-        "nha-o-xa-hoi-hoa-loi-tram-so-1",
-        "tram-xang-phung-tan-tien-2",
-        "nga-tu-ne8-nguyen-van-thanh-2",
-        "lop-xe-kumho-viet-nam-2",
-        "buu-dien-kcn-my-phuoc-3-2",
-        "clb-bong-da-becamex-bd-2",
-        "cong-ty-becamex-itc-2",
-        "cong-kcn-my-phuoc-3-2",
-        "tram-xang-thoi-hoa-2",
-        "ecolakes-my-phuoc-2",
-        "dai-hoc-viet-duc-vgu",
-        "giao-xu-thoi-hoa-2",
-        "truong-tieu-hoc-duy-tan-2",
-        "nga-ba-d17-h6-2",
-        "ben-xe-ben-cat",
-        "cong-an-phuong-my-phuoc-2",
-        "ubnd-phuong-my-phuoc-2",
-        "nga-ba-benh-vien-my-phuoc-2",
-        "benh-vien-da-khoa-my-phuoc",
-        "golden-center-city-2",
-        "ubnd-thanh-pho-ben-cat-2",
-        "buu-dien-thanh-pho-ben-cat"
+        "tram-trung-chuyen-hikari-2"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["06:00", "06:40", "08:20", "09:25", "12:25", "15:45", "16:45", "18:05"]
+        }
       ]
     }
   ]

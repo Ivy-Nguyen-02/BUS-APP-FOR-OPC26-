@@ -1,21 +1,22 @@
 {
   "number": "34",
-  "name": "Bến xe Sài Gòn - Bến xe Quận 8",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#ca8a04",
+  "name": "Bến xe buýt Sài Gòn - Bến xe buýt Quận 8",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#008000",
   "firstDeparture": "04:45",
   "lastDeparture": "22:00",
   "headwayMinutes": [10, 20],
   "fareVnd": 6000,
-  "source": "OpenStreetMap relation 17406365, 17408200 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 55",
   "directions": [
     {
-      "headsign": "Bến xe Quận 8",
+      "headsign": "Bến xe buýt Quận 8",
       "stops": [
+        "ben-xe-buyt-sai-gon",
         "ton-that-tung",
         "nguyen-thi-nghia",
         "truong-ernst-thalmann",
-        "tram-trung-chuyen-ham-nghi-12",
+        "tram-trung-chuyen-ham-nghi-5",
         "bao-tang-my-thuat",
         "calmette",
         "cho-xom-chieu-2",
@@ -43,7 +44,7 @@
         "mai-van-vinh",
         "lam-van-ben",
         "cho-tan-my",
-        "benh-vien-viet-phap-tim-tam-duc",
+        "benh-vien-tim-tam-duc",
         "benh-vien-viet-phap",
         "nguyen-luong-bang",
         "hung-vuong",
@@ -59,12 +60,17 @@
         "hoa-binh",
         "duong-1011",
         "truong-trung-hoc-pho-thong-ta-quang-buu",
-        "bx-q8",
-        "lan-a-ben-xe-buyt-sai-gon"
+        "bx-q8"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:30", "05:45", "06:00", "06:10", "06:20", "06:30", "06:42", "06:54", "07:06", "07:18", "07:30", "07:45", "08:00", "08:15", "08:30", "08:45", "09:00", "09:15", "09:30", "09:45", "10:00", "10:15", "10:30", "10:45", "11:00", "11:12", "11:24", "11:36", "11:48", "12:00", "12:15", "12:30", "12:45", "13:00", "13:15", "13:30", "13:45", "14:00", "14:15", "14:30", "14:45", "15:00", "15:15", "15:30", "15:45", "16:00", "16:12", "16:24", "16:36", "16:48", "17:00", "17:10", "17:20", "17:30", "17:45", "18:00", "18:15", "18:30", "18:45", "19:00", "19:20", "19:40", "20:00", "20:20", "20:40", "21:00", "21:20", "21:40", "22:00"]
+        }
       ]
     },
     {
-      "headsign": "Bến xe Sài Gòn",
+      "headsign": "Bến xe buýt Sài Gòn",
       "stops": [
         "bx-q8",
         "truong-trung-hoc-pho-thong-ta-quang-buu-2",
@@ -82,7 +88,8 @@
         "nguyen-duc-canh",
         "coopmart-phu-my-hung",
         "cau-thay-tieu",
-        "benh-vien-tim-tam-duc",
+        "benh-vien-viet-phap-2",
+        "benh-vien-tim-tam-duc-2",
         "cho-tan-my-2",
         "lam-van-ben-2",
         "mai-van-vinh-4",
@@ -100,8 +107,10 @@
         "mieu-ba-co-2",
         "nha-tho-thuan-phat-2",
         "cu-xa-ngan-hang-2",
+        "truong-mam-non-tan-thuan-tay-2",
         "cau-tan-thuan-2-2",
         "khu-che-xuat-tan-thuan",
+        "khu-che-xuat-tan-thuan-4",
         "cang-sai-gon-2",
         "nha-tho-thanh-an-ton",
         "dai-hoc-nguyen-tat-thanh-2",
@@ -113,10 +122,13 @@
         "khach-san-new-world-2",
         "nguyen-thi-nghia-3",
         "ton-that-tung-2",
-        "benh-vien-viet-phap-2",
-        "truong-mam-non-tan-thuan-tay-2",
-        "khu-che-xuat-tan-thuan-4",
-        "lan-c-ben-xe-buyt-sai-gon"
+        "ben-xe-buyt-sai-gon"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:45", "05:00", "05:15", "05:30", "05:45", "06:00", "06:10", "06:20", "06:30", "06:42", "06:54", "07:06", "07:18", "07:33", "07:48", "08:03", "08:18", "08:33", "08:48", "09:03", "09:18", "09:33", "09:48", "10:03", "10:18", "10:33", "10:48", "11:00", "11:12", "11:24", "11:36", "11:48", "12:03", "12:18", "12:33", "12:48", "13:03", "13:18", "13:33", "13:48", "14:03", "14:18", "14:33", "14:48", "15:03", "15:18", "15:33", "15:48", "16:00", "16:12", "16:24", "16:36", "16:48", "16:58", "17:08", "17:18", "17:30", "17:45", "18:00", "18:15", "18:30", "18:45", "19:05", "19:25", "19:45", "20:05", "20:25", "20:45", "21:05", "21:25", "21:45"]
+        }
       ]
     }
   ]

@@ -1,13 +1,13 @@
 {
   "number": "61",
-  "name": "Bến xe Chợ Lớn - Bến xe buýt Lê Minh Xuân",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#db2777",
+  "name": "Bến xe buýt Chợ Lớn - Bến xe buýt Lê Minh Xuân",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#FFB07C",
   "firstDeparture": "04:45",
   "lastDeparture": "19:00",
   "headwayMinutes": [12, 15],
   "fareVnd": 6000,
-  "source": "OpenStreetMap relation 17438602, 17439363 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 84",
   "directions": [
     {
       "headsign": "Bến xe buýt Lê Minh Xuân",
@@ -56,11 +56,21 @@
         "le-minh-xuan-2",
         "le-minh-xuan-4",
         "ben-xe-buyt-le-minh-xuan"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:45", "05:00", "05:15", "05:27", "05:39", "05:51", "06:03", "06:15", "06:27", "06:39", "06:52", "07:05", "07:18", "07:31", "07:44", "07:57", "08:10", "08:23", "08:36", "08:51", "09:06", "09:21", "09:36", "09:51", "10:06", "10:21", "10:36", "10:51", "11:06", "11:21", "11:36", "11:51", "12:06", "12:21", "12:36", "12:51", "13:06", "13:21", "13:36", "13:51", "14:06", "14:21", "14:36", "14:51", "15:06", "15:21", "15:36", "15:48", "16:00", "16:12", "16:24", "16:36", "16:48", "17:00", "17:12", "17:24", "17:36", "17:49", "18:02", "18:15", "18:30", "18:45", "19:00"]
+        }
       ]
     },
     {
-      "headsign": "Bến xe Chợ Lớn",
+      "headsign": "Bến xe buýt Chợ Lớn",
       "stops": [
+        "ben-xe-buyt-le-minh-xuan",
+        "le-minh-xuan-5",
+        "le-minh-xuan-3",
+        "le-minh-xuan-1",
         "gia-hung-2",
         "duong-so-10-6",
         "cho-dao-2",
@@ -77,7 +87,8 @@
         "duong-so-4-2",
         "duong-cay-bang-2",
         "tu-hung-2",
-        "quoc-lo-1-3",
+        "bai-xe-an-khang",
+        "tran-dai-nghia-2",
         "cau-an-lac",
         "hoa-hong-771-kinh-duong-vuong",
         "hang-duong-703-kinh-duong-vuong",
@@ -98,16 +109,16 @@
         "truong-cao-dang-kinh-te-ky-thuat-thanh-pho-ho-ch-2",
         "benh-vien-quan-6-2",
         "nguyen-van-luong",
-        "tram-11845929845",
+        "cho-hoa",
         "co-opmart-hau-giang-2",
         "ngan-hang-thuong-tin-2",
-        "ben-xe-cho-lon-3",
-        "cho-hoa",
-        "ben-xe-buyt-le-minh-xuan",
-        "le-minh-xuan-5",
-        "le-minh-xuan-3",
-        "le-minh-xuan-1",
-        "tran-dai-nghia-3"
+        "ben-xe-cho-lon-3"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:45", "05:00", "05:15", "05:27", "05:39", "05:51", "06:03", "06:15", "06:27", "06:39", "06:52", "07:05", "07:18", "07:31", "07:44", "07:57", "08:10", "08:23", "08:36", "08:51", "09:06", "09:21", "09:36", "09:51", "10:06", "10:21", "10:36", "10:51", "11:06", "11:21", "11:36", "11:51", "12:06", "12:21", "12:36", "12:51", "13:06", "13:21", "13:36", "13:51", "14:06", "14:21", "14:36", "14:51", "15:06", "15:21", "15:36", "15:48", "16:00", "16:12", "16:24", "16:36", "16:48", "17:00", "17:12", "17:24", "17:36", "17:49", "18:02", "18:15", "18:30", "18:45", "19:00"]
+        }
       ]
     }
   ]

@@ -1,13 +1,13 @@
 {
   "number": "70-1",
   "name": "Bến xe Củ Chi - Bến xe Tây Ninh",
-  "operator": "Hợp tác xã Du lịch Vận tải Đồng Tiến;Hợp tác xã vận tải xe buýt và du lịch Quyết Tiến",
-  "color": "#16a34a",
+  "operator": "Hợp tác xã vận tải xe buýt và du lịch Quyết Tiến",
+  "color": "#E50000",
   "firstDeparture": "03:00",
   "lastDeparture": "19:00",
   "headwayMinutes": [20, 25],
-  "fareVnd": 25000,
-  "source": "OpenStreetMap relation 17462362, 17462363 (© OpenStreetMap contributors, ODbL)",
+  "fareVnd": 10000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 107",
   "directions": [
     {
       "headsign": "Bến xe Tây Ninh",
@@ -17,70 +17,52 @@
         "benh-vien-cu-chi",
         "tram-xang-86-quoc-lo-22",
         "cong-ty-phan-bon-sinh-hoa-cu-chi",
-        "tram-xang-phuoc-hiep-1",
-        "doi-dien-truong-tieu-hoc-phuoc-hiep",
-        "cay-xang-phuoc-thanh",
-        "ubnd-xa-phuoc-thanh",
-        "nga-tu-phuoc-thanh",
-        "ben-xe-tay-ninh",
         "quan-com-nam-hoang",
+        "tram-xang-phuoc-hiep-1",
         "duong-so-606",
         "doi-dien-ubnd-xa-phuoc-hiep",
+        "doi-dien-truong-tieu-hoc-phuoc-hiep",
+        "cay-xang-phuoc-thanh",
         "duong-622",
-        "tram-13092896382",
-        "tram-13092896388",
-        "tram-13092896389",
-        "tram-12625123702",
-        "tram-13092896390",
-        "quan-hai-dao",
-        "tram-13094229319",
-        "cong-vien-cay-xanh",
-        "tiem-vang-ngoc-phuong",
-        "benh-vien-le-ngoc-tung",
-        "tiem-cat-tuong-nhu-y",
-        "truong-tran-phu",
-        "ubnd-phuong-hiep-ninh",
-        "cua-chanh-mon",
-        "cong-ty-tnhh-minh-trung"
+        "ubnd-xa-phuoc-thanh",
+        "nga-tu-phuoc-thanh",
+        "ben-xe-tay-ninh"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:30", "05:50", "06:10", "06:30", "06:50", "07:10", "07:30", "07:50", "08:10", "08:30", "08:50", "09:10", "09:30", "09:50", "10:10", "10:30", "10:55", "11:20", "11:45", "12:10", "12:35", "13:00", "13:20", "13:40", "14:00", "14:20", "14:40", "15:00", "15:20", "15:40", "16:00", "16:20", "16:40", "17:00", "17:20", "17:40", "18:00", "18:20", "18:40", "19:00"]
+        }
       ]
     },
     {
       "headsign": "Bến xe Củ Chi",
       "stops": [
+        "ben-xe-tay-ninh",
         "nga-tu-phuoc-thanh-2",
         "ubnd-xa-phuoc-thanh-2",
+        "duong-622-2",
+        "cay-xang-phuoc-thanh-2",
         "ap-cay-trom",
         "truong-tieu-hoc-phuoc-hiep",
         "ubnd-xa-phuoc-hiep",
+        "cay-xang-phuoc-thanh-3",
+        "duong-so-606-2",
         "cay-xang-tai-loc-3-2",
+        "quan-com-nam-hoang-2",
         "cong-ty-phan-bon-sinh-hoa-co-khi",
         "nga-ba-nguyen-thi-ranh-3",
         "benh-vien-cu-chi-2",
+        "benh-vien-da-khoa-khu-vuc-cu-chi",
         "ben-xe-cu-chi-3",
-        "ben-xe-cu-chi",
-        "ben-xe-tay-ninh",
-        "duong-622-2",
-        "cay-xang-phuoc-thanh-2",
-        "cay-xang-phuoc-thanh-3",
-        "duong-so-606-2",
-        "quan-com-nam-hoang-2",
         "cho-cu-chi",
-        "tram-13092896383",
-        "tram-13092896384",
-        "tram-13092896385",
-        "tram-13092896386",
-        "tram-13092896387",
-        "doi-dien-trung-tam-dien-may-thanh-dat",
-        "doi-dien-cua-chanh-mon",
-        "doi-dien-ubnd-phuong-hiep-ninh",
-        "dien-thoai-lu-gia",
-        "doi-dien-truong-tran-phu",
-        "tiem-cat-tuong-nhu-y-2",
-        "benh-vien-le-ngoc-tung-2",
-        "tiem-vang-ngoc-phuong-2",
-        "cong-vien-cay-xanh-2",
-        "quan-hai-dao-2",
-        "benh-vien-da-khoa-khu-vuc-cu-chi"
+        "ben-xe-cu-chi"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["03:00", "03:25", "03:50", "04:15", "04:35", "04:55", "05:15", "05:35", "05:55", "06:15", "06:35", "06:55", "07:15", "07:35", "07:55", "08:15", "08:35", "08:55", "09:15", "09:35", "09:55", "10:15", "10:35", "10:55", "11:15", "11:35", "12:00", "12:25", "12:50", "13:10", "13:30", "13:50", "14:10", "14:30", "14:50", "15:10", "15:30", "15:50", "16:10", "16:30"]
+        }
       ]
     }
   ]

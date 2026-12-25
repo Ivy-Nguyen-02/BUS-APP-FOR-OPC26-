@@ -61,6 +61,8 @@ export const routeDirections = pgTable(
     headsign: text('headsign').notNull(),
     /** Road geometry for the map, [lat, lng] points; null draws straight lines between stops. */
     shape: jsonb('shape').$type<LatLngTuple[]>(),
+    /** Every departure from the first stop, per group of weekdays; null when the source has no timetable. */
+    timetables: jsonb('timetables').$type<{ days: string[]; departures: string[] }[]>(),
   },
   (t) => [primaryKey({ columns: [t.routeNumber, t.direction] })],
 )
@@ -195,6 +197,32 @@ export const assistanceRequests = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('assistance_route_idx').on(t.routeNumber, t.status, t.createdAt)],
+)
+
+/**
+ * Riders at a stop telling the driver whether they will board one particular bus.
+ * One row per stop and bus trip; rows are only meaningful for a few minutes.
+ */
+export const boardingConfirmations = pgTable(
+  'boarding_confirmations',
+  {
+    stopId: text('stop_id')
+      .notNull()
+      .references(() => stops.id, { onDelete: 'cascade' }),
+    routeNumber: text('route_number')
+      .notNull()
+      .references(() => routes.number, { onDelete: 'cascade' }),
+    /** One bus calling at the stop once, as named by lib/live-arrivals.ts. */
+    tripKey: text('trip_key').notNull(),
+    riders: integer('riders').notNull().default(0),
+    /** True when the stop reported that nobody boards this bus. */
+    noRiders: boolean('no_riders').notNull().default(false),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.stopId, t.tripKey] }),
+    index('boarding_route_idx').on(t.routeNumber, t.updatedAt),
+  ],
 )
 
 /** A rider account. Boarding QR codes are only issued once a CCCD (citizen ID card) is linked. */

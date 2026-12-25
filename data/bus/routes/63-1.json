@@ -1,13 +1,13 @@
 {
   "number": "63-1",
-  "name": "Bến xe Tân Phú - Bến xe Tiền Giang",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#0891b2",
+  "name": "Bến xe buýt Tân Phú - Bến xe Tiền Giang",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#FF9900",
   "firstDeparture": "04:45",
   "lastDeparture": "18:15",
   "headwayMinutes": [20, 35],
-  "fareVnd": 80000,
-  "source": "OpenStreetMap relation 17459422, 17459423 (© OpenStreetMap contributors, ODbL)",
+  "fareVnd": 20000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 380",
   "directions": [
     {
       "headsign": "Bến xe Tiền Giang",
@@ -22,6 +22,7 @@
         "pico-plaza",
         "nga-ba-ut-tich",
         "maximark-cong-hoa",
+        "cong-vien-hoang-van-thu",
         "bao-tang-mien-dong",
         "san-van-dong-quan-khu-7",
         "quan-vuon-dua",
@@ -43,7 +44,7 @@
         "benh-vien-trung-vuong",
         "dien-luc-phu-tho-2",
         "cho-nhat-tao",
-        "benh-vien-hung-vuong-2",
+        "benh-vien-hung-vuong-3",
         "hung-vuong-plaza",
         "benh-vien-cho-ray-2",
         "thuan-kieu-plaza",
@@ -81,14 +82,23 @@
         "truong-trung-cap-nghe-tran-dai-nghia",
         "cho-binh-chanh",
         "bo-nha-tho",
+        "binh-truong",
         "ba-lang",
         "ben-xe-tien-giang"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:45", "05:05", "05:25", "05:45", "06:15", "06:45", "07:15", "07:45", "08:15", "08:35", "09:05", "09:30", "10:00", "10:25", "10:55", "11:25", "11:55", "12:25", "12:55", "13:25", "13:50", "14:10", "14:30", "15:00", "15:30", "16:00", "16:30", "17:05", "17:40", "18:15"]
+        }
       ]
     },
     {
-      "headsign": "Bến xe Tân Phú",
+      "headsign": "Bến xe buýt Tân Phú",
       "stops": [
+        "ben-xe-tien-giang",
         "ba-lang-2",
+        "binh-truong-2",
         "bo-nha-tho-2",
         "cho-binh-chanh-2",
         "truong-trung-cap-nghe-tran-dai-nghia-2",
@@ -118,13 +128,13 @@
         "vong-xoay-phu-lam-2",
         "cau-ong-buong-2",
         "acb-hong-bang",
-        "truong-trung-hoc-co-so-nguyen-duc-canh",
+        "truong-nguyen-duc-canh",
         "chua-nam-pho-da",
         "lo-sieu-2",
         "ben-xe-cho-lon-2",
         "thuan-kieu-plaza-2",
         "benh-vien-cho-ray",
-        "benh-vien-hung-vuong",
+        "benh-vien-hung-vuong-2",
         "coopmart-ly-thuong-kiet",
         "dien-luc-phu-tho",
         "phu-tho",
@@ -139,7 +149,6 @@
         "bay-hien",
         "benh-vien-quan-tan-binh",
         "nha-hang-dong-phuong",
-        "bao-tang-mien-dong",
         "san-van-dong-quan-khu-7",
         "quan-vuon-dua",
         "song-day",
@@ -150,17 +159,21 @@
         "vong-xoay-lang-cha-ca",
         "maximark-cong-hoa-2",
         "nha-hat-quan-doi",
+        "duong-18e",
         "cong-ty-lo-hoi-2",
-        "nga-tu-hoang-hoa-tham",
+        "nga-tu-hoang-hoa-tham-2",
         "nga-ba-binh-gia-3",
         "etown-2",
         "bai-hau-can-2",
         "thuong-uyen-2",
         "mui-tau-cong-hoa",
-        "nga-ba-che-lan-vien",
-        "ben-xe-tan-phu",
-        "ben-xe-tien-giang",
-        "duong-18e"
+        "ben-xe-tan-phu"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:45", "05:05", "05:25", "05:45", "06:15", "06:45", "07:15", "07:45", "08:15", "08:35", "09:05", "09:30", "10:00", "10:25", "10:55", "11:25", "11:55", "12:25", "12:55", "13:25", "13:50", "14:10", "14:30", "15:00", "15:30", "16:00", "16:30", "17:05", "17:40", "18:15"]
+        }
       ]
     }
   ]

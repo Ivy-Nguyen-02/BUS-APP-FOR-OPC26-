@@ -1,6 +1,7 @@
 'use client'
 
-import { Camera, CameraOff, Eye, MapPin, UsersRound } from 'lucide-react'
+import { Camera, CameraOff, Eye, MapPin, TicketCheck, UsersRound } from 'lucide-react'
+import type { BoardingEntry } from '@/lib/live-types'
 import { cn } from '@/lib/utils'
 
 export type DriverStop = {
@@ -15,6 +16,8 @@ export type DriverStop = {
   fromCamera: boolean
   cameraBlocked: boolean
   assisted: boolean
+  /** What riders at the stop confirmed in the last few minutes, if anything. */
+  boarding?: BoardingEntry
 }
 
 function formatDistance(m: number) {
@@ -65,6 +68,14 @@ export function StopAssistant({ nextStop, stops, atStop = false }: { nextStop: D
             >
               <Eye className="size-5 shrink-0" aria-hidden="true" />
               Có hành khách khiếm thị cần hỗ trợ lên xe
+            </p>
+          )}
+          {nextStop.boarding && (nextStop.boarding.riders > 0 || nextStop.boarding.noRiders) && (
+            <p role="status" className="mt-3 flex items-center gap-2 rounded-xl bg-driver-soft px-4 py-3 text-sm font-bold text-driver">
+              <TicketCheck className="size-5 shrink-0" aria-hidden="true" />
+              {nextStop.boarding.riders > 0
+                ? `${nextStop.boarding.riders} khách đã xác nhận lên xe tại trạm`
+                : 'Trạm báo không có khách lên chuyến này'}
             </p>
           )}
           {nextStop.cameraBlocked && (

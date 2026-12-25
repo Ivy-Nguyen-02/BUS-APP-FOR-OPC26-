@@ -2,12 +2,12 @@
   "number": "122",
   "name": "Bến xe An Sương - Tân Quy",
   "operator": "Hợp tác xã vận tải 19/5",
-  "color": "#dc2626",
+  "color": "#FF796C",
   "firstDeparture": "04:45",
   "lastDeparture": "19:30",
-  "headwayMinutes": [6, 12],
+  "headwayMinutes": [6, 10],
   "fareVnd": 6000,
-  "source": "OpenStreetMap relation 17531757, 17531758 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 20",
   "directions": [
     {
       "headsign": "Tân Quy",
@@ -22,15 +22,21 @@
         "truong-dai-hoc-ngoai-ngu-tin-hoc-thanh-pho",
         "truong-trung-hoc-co-so-tan-xuan",
         "nga-ba-bui-mon",
+        "le-thi-ha-02",
+        "le-thi-ha-04",
+        "le-thi-ha-06",
+        "le-thi-ha-08",
+        "le-thi-ha-10",
         "cho-hoc-mon-2",
         "nha-tre-phuoc-an",
         "nha-van-hoa-thieu-nhi-huyen-hoc-mon",
         "le-thi-lo",
         "tan-hiep-35",
         "cong-ty-nam-ho",
-        "nga-ba-ong-trac",
+        "nga-3-ong-trac",
         "cay-xang-tai-loc-3-3",
         "nga-ba-binh-my-3",
+        "cong-ty-ngoc-chau",
         "cau-tan-thanh-dong",
         "truong-mau-giao-tan-thanh-dong",
         "truong-tieu-hoc-tan-thanh-dong-1",
@@ -44,27 +50,27 @@
         "cay-xang-quang-vinh",
         "cong-ty-hongwon",
         "nga-tu-tan-quy-2",
-        "ben-xe-tan-quy",
-        "le-thi-ha-02",
-        "le-thi-ha-04",
-        "le-thi-ha-06",
-        "le-thi-ha-08",
-        "le-thi-ha-10",
         "nga-tu-tan-quy",
         "chua-phap-buu-cay-xang-63",
         "tinh-lo-15",
         "giao-lo-pham-thi-long-nguyen-thi-minh",
-        "cong-ty-ngoc-chau"
+        "ben-xe-buyt-tan-quy"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:10", "05:20", "05:29", "05:38", "05:47", "05:55", "06:03", "06:11", "06:18", "06:25", "06:32", "06:39", "06:46", "06:53", "07:00", "07:07", "07:14", "07:21", "07:28", "07:35", "07:43", "07:51", "07:59", "08:07", "08:15", "08:23", "08:31", "08:39", "08:47", "08:55", "09:03", "09:11", "09:19", "09:27", "09:35", "09:43", "09:51", "09:58", "10:05", "10:12", "10:19", "10:26", "10:33", "10:40", "10:47", "10:53", "10:59", "11:05", "11:11", "11:17", "11:23", "11:29", "11:35", "11:41", "11:47", "11:53", "11:59", "12:05", "12:11", "12:19", "12:27", "12:35", "12:43", "12:51", "12:59", "13:07", "13:15", "13:23", "13:31", "13:39", "13:47", "13:55", "14:03", "14:09", "14:15", "14:21", "14:27", "14:33", "14:39", "14:45", "14:51", "14:58", "15:05", "15:12", "15:19", "15:26", "15:32", "15:38", "15:44", "15:50", "15:56", "16:02", "16:08", "16:14", "16:20", "16:26", "16:32", "16:38", "16:44", "16:50", "16:56", "17:03", "17:10", "17:17", "17:24", "17:30", "17:36", "17:42", "17:48", "17:54", "18:00", "18:06", "18:12", "18:18", "18:24", "18:30", "18:37", "18:44", "18:51", "18:58", "19:05", "19:12", "19:20", "19:30"]
+        }
       ]
     },
     {
       "headsign": "Bến xe An Sương",
       "stops": [
-        "ben-xe-tan-quy",
+        "ben-xe-buyt-tan-quy",
         "nga-tu-tan-quy-3",
         "cong-ty-hongwon-2",
         "cay-xang-quang-vinh-2",
-        "cua-hang-sua-viet-xuan-2",
+        "truong-tieu-hoc-tan-thanh-dong-3",
         "truong-trung-hoc-co-so-tan-thanh-dong-2",
         "mieu-ba-chua-xu",
         "cay-xang-57-2",
@@ -74,15 +80,22 @@
         "truong-tieu-hoc-tan-thanh-dong-1-2",
         "truong-mau-giao-tan-thanh-dong-2",
         "cau-tan-thanh-dong-2",
+        "cong-ty-ngoc-chau-2",
         "nga-ba-binh-my-4",
         "cay-xang-tai-loc-3-4",
         "nga-ba-ong-trac-2",
         "cong-ty-nam-ho-2",
+        "truong-trung-cap-bach-nghe",
         "tan-hiep-35-2",
         "le-thi-lo-2",
         "nha-van-hoa-thieu-nhi-huyen-hoc-mon-2",
         "nha-tre-phuoc-an-2",
         "cho-hoc-mon-3",
+        "le-thi-ha-09",
+        "le-thi-ha-07",
+        "le-thi-ha-05",
+        "le-thi-ha-03",
+        "le-thi-ha-01",
         "nga-ba-bui-mon-3",
         "truong-trung-hoc-co-so-tan-xuan-2",
         "agribank-5-1-quoc-lo-22",
@@ -91,13 +104,13 @@
         "nga-tu-trung-chanh",
         "cu-xa-ba-diem",
         "ben-xe-an-suong-2",
-        "ben-xe-an-suong-3",
-        "le-thi-ha-09",
-        "le-thi-ha-07",
-        "le-thi-ha-05",
-        "le-thi-ha-03",
-        "le-thi-ha-01",
-        "cong-ty-ngoc-chau-2"
+        "ben-xe-an-suong-3"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:45", "04:53", "05:01", "05:09", "05:16", "05:23", "05:30", "05:37", "05:44", "05:51", "05:58", "06:04", "06:10", "06:16", "06:22", "06:28", "06:34", "06:40", "06:46", "06:52", "06:58", "07:06", "07:14", "07:22", "07:30", "07:38", "07:46", "07:54", "08:02", "08:10", "08:18", "08:26", "08:34", "08:42", "08:50", "08:58", "09:06", "09:14", "09:22", "09:30", "09:38", "09:46", "09:54", "10:02", "10:10", "10:17", "10:24", "10:31", "10:38", "10:45", "10:51", "10:57", "11:03", "11:09", "11:15", "11:21", "11:28", "11:35", "11:42", "11:49", "11:57", "12:05", "12:13", "12:21", "12:29", "12:37", "12:45", "12:53", "13:01", "13:09", "13:17", "13:25", "13:31", "13:37", "13:43", "13:49", "13:55", "14:01", "14:07", "14:13", "14:19", "14:25", "14:32", "14:39", "14:46", "14:53", "15:00", "15:07", "15:13", "15:19", "15:25", "15:31", "15:37", "15:43", "15:49", "15:55", "16:01", "16:07", "16:14", "16:21", "16:28", "16:34", "16:40", "16:46", "16:52", "16:58", "17:04", "17:10", "17:16", "17:22", "17:28", "17:34", "17:40", "17:46", "17:52", "17:58", "18:06", "18:15", "18:24", "18:34", "18:44", "18:54", "19:06", "19:18", "19:30"]
+        }
       ]
     }
   ]

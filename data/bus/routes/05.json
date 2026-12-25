@@ -1,18 +1,19 @@
 {
   "number": "05",
-  "name": "Bến xe Chợ Lớn - Bến xe Biên Hòa",
-  "operator": "Hợp tác xã vận tải xe buýt Quyết Thắng;Công ty Cổ phần Vận tải Thủy bộ Vĩnh Phú",
-  "color": "#ca8a04",
+  "name": "Bến xe buýt Chợ Lớn - Bến xe Biên Hòa",
+  "operator": "Hợp tác xã vận tải xe buýt Quyết Thắng",
+  "color": "#650021",
   "firstDeparture": "04:50",
   "lastDeparture": "17:50",
-  "headwayMinutes": [20, 50],
-  "fareVnd": 30000,
-  "source": "OpenStreetMap relation 17374910, 17374911 (© OpenStreetMap contributors, ODbL)",
+  "headwayMinutes": [20, 40],
+  "fareVnd": 10000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 5",
   "directions": [
     {
       "headsign": "Bến xe Biên Hòa",
       "stops": [
         "ben-xe-buyt-cho-lon",
+        "chu-van-an",
         "thap-muoi",
         "ta-uyen",
         "khach-san-hoang-hau",
@@ -41,7 +42,7 @@
         "hang-xanh",
         "dai-liet-si",
         "cong-ra-ben-xe-mien-dong-1",
-        "truong-tieu-hoc-binh-trieu",
+        "truong-th-binh-trieu",
         "tram-xang-dau-206-quoc-lo-13",
         "cau-ong-dau",
         "duong-so-3-quoc-lo-13",
@@ -49,14 +50,14 @@
         "can-nhon-hoa",
         "nga-ba-hiep-binh",
         "nga-ba-duong-hiep-binh",
-        "tram-y-te-phuong-hiep-binh-phuoc",
+        "tram-y-te-hiep-binh-phuoc",
         "uy-ban-nhan-dan-phuong-hiep-binh-phuoc",
         "ho-boi-784-quoc-lo-13",
         "nga-tu-binh-phuoc",
         "nga-ba-mui-tau-duong-go-dua",
         "cho-dau-moi-nong-san-thu-duc",
         "cho-tam-binh",
-        "ho-boi-376-quoc-lo-1",
+        "ho-boi",
         "cho-tam-hai",
         "cau-vuot-song-than",
         "ben-xe-lam-hong",
@@ -66,32 +67,29 @@
         "cau-vuot-linh-xuan-4",
         "cho-linh-xuan",
         "thanh-that-cao-dai-linh-xuan",
-        "duong-so-8-202-204-quoc-lo-1k",
+        "duong-so-8",
         "chua-tu-quang",
         "big-c-green-square",
-        "chung-cu-hoa-an",
-        "cong-ty-poucheng",
-        "nga-tu-hoang-minh-chanh",
-        "vong-xoay-cau-hoa-an",
         "ben-xe-bien-hoa"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6"],
+          "departures": ["04:50", "05:15", "05:40", "06:05", "06:30", "06:55", "07:20", "07:45", "08:10", "08:30", "08:55", "09:20", "09:45", "10:10", "10:30", "11:00", "11:30", "12:00", "12:30", "13:10", "13:50", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30"]
+        },
+        {
+          "days": ["T7", "CN"],
+          "departures": ["04:50", "05:15", "05:40", "06:05", "06:30", "07:00", "07:30", "08:00", "08:30", "08:55", "09:20", "09:45", "10:10", "10:30", "11:00", "11:30", "12:00", "12:30", "13:10", "13:50", "14:30", "15:00", "15:35", "16:10", "16:50", "17:30"]
+        }
       ]
     },
     {
-      "headsign": "Bến xe Chợ Lớn",
+      "headsign": "Bến xe buýt Chợ Lớn",
       "stops": [
         "ben-xe-bien-hoa",
-        "vong-xoay-cau-hoa-an-2",
-        "ngan-hang-agribank",
-        "nga-tu-hoang-minh-chanh-2",
-        "uy-ban-nhan-dan-phuong-hoa-an",
-        "cong-ty-poucheng-2",
-        "chung-cu-hoa-an-2",
-        "vong-xoay-hoa-an",
-        "vong-xoay-hoa-an-2",
-        "cau-hang",
         "big-c-green-square-2",
         "chua-tu-quang-2",
-        "duong-so-8",
+        "duong-so-8-6",
         "thanh-that-cao-dai-linh-xuan-2",
         "cho-linh-xuan-2",
         "cau-vuot-linh-xuan-5",
@@ -101,13 +99,13 @@
         "ben-xe-lam-hong-2",
         "cau-vuot-song-than-2",
         "cho-tam-hai-2",
-        "ho-boi",
+        "ho-boi-2",
         "cho-tam-binh-2",
         "cho-dau-moi-nong-san-thu-duc-2",
         "nga-tu-binh-phuoc-2",
         "ho-boi-meo-mun",
         "uy-ban-nhan-dan-phuong-hiep-binh-phuoc-2",
-        "tram-y-te-hiep-binh-phuoc",
+        "tram-y-te-p-hiep-binh-phuoc",
         "nga-ba-duong-hiep-binh-2",
         "nga-ba-hiep-binh-2",
         "can-nhon-hoa-2",
@@ -134,6 +132,8 @@
         "san-phan-dinh-phung",
         "bao-tang-chung-tich-chien-tranh",
         "tran-quoc-thao-2",
+        "dai-hoc-mo-thanh-pho-hcm",
+        "ba-huyen-thanh-quan",
         "trung-uong-hoi-chu-thap-do-thanh-pho",
         "nha-sach-minh-khai",
         "cong-vien-au-lac",
@@ -146,9 +146,19 @@
         "nha-may-bia-sai-gon",
         "benh-vien-rang-ham-mat",
         "cho-thiec-2",
-        "ta-uyen-2",
+        "ta-uyen-6",
         "ta-uyen-3",
         "ben-xe-buyt-cho-lon"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6"],
+          "departures": ["04:50", "05:15", "05:40", "06:05", "06:30", "06:55", "07:20", "07:45", "08:10", "08:30", "09:00", "09:30", "10:00", "10:30", "10:55", "11:20", "11:45", "12:10", "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:40", "16:20", "17:00", "17:50"]
+        },
+        {
+          "days": ["T7", "CN"],
+          "departures": ["04:50", "05:23", "05:56", "06:30", "06:55", "07:20", "07:45", "08:10", "08:30", "09:00", "09:30", "10:00", "10:30", "10:55", "11:20", "11:45", "12:10", "12:30", "13:05", "13:40", "14:20", "15:00", "15:40", "16:20", "17:00", "17:50"]
+        }
       ]
     }
   ]

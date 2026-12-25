@@ -1,35 +1,18 @@
 {
   "number": "61-8",
-  "name": "Bến xe Thủ Dầu Một - Bến xe Miền Đông",
+  "name": "Thủ Dầu Một - Bến xe Miền Đông",
   "operator": "Công ty Cổ phần Phương Trinh",
-  "color": "#ca8a04",
+  "color": "#653700",
   "firstDeparture": "04:30",
   "lastDeparture": "20:00",
-  "headwayMinutes": [15, 25],
-  "fareVnd": 35000,
-  "source": "OpenStreetMap relation 17439371, 17439372 (© OpenStreetMap contributors, ODbL)",
+  "headwayMinutes": [15, 30],
+  "fareVnd": 10000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 90",
   "directions": [
     {
       "headsign": "Bến xe Miền Đông",
       "stops": [
-        "ben-xe-thu-dau-mot",
-        "cau-vinh-binh-2",
-        "xay-dung-ngoc-dao",
-        "nga-tu-binh-phuoc-2",
-        "ho-boi-meo-mun",
-        "uy-ban-nhan-dan-phuong-hiep-binh-phuoc-2",
-        "tram-y-te-hiep-binh-phuoc",
-        "nga-ba-duong-hiep-binh-2",
-        "nga-ba-hiep-binh-2",
-        "can-nhon-hoa-2",
-        "duong-so-4-quoc-lo-13-2",
-        "duong-so-3-quoc-lo-13-2",
-        "cau-ong-dau-2",
-        "tram-xang-dau-173-175-quoc-lo-13",
-        "uy-ban-nhan-dan-phuong-hiep-binh-chanh",
-        "ben-xe-mien-dong",
-        "kamza-go-dau-cong-chao-binh-duong",
-        "doi-dien-khu-pho-vinh-phu-cong-chao-binh-duong-2",
+        "ben-xe-khach-binh-duong",
         "nga-ba-cay-me",
         "so-nha-1224",
         "bo-to-5-sanh",
@@ -56,17 +39,40 @@
         "doi-dien-go-van-tien-phuc",
         "ke-tap-hoa-hai-duong",
         "ke-sat-thep-phu-cuong",
-        "doi-dien-van-loc-phat-palace-2"
+        "kamza-go-dau-cong-chao-binh-duong",
+        "doi-dien-van-loc-phat-palace-2",
+        "doi-dien-khu-pho-vinh-phu-cong-chao-binh-duong-2",
+        "cau-vinh-binh-2",
+        "xay-dung-ngoc-dao",
+        "nga-tu-binh-phuoc-2",
+        "ho-boi-meo-mun",
+        "uy-ban-nhan-dan-phuong-hiep-binh-phuoc-2",
+        "tram-y-te-p-hiep-binh-phuoc",
+        "nga-ba-duong-hiep-binh-2",
+        "nga-ba-hiep-binh-2",
+        "can-nhon-hoa-2",
+        "duong-so-4-quoc-lo-13-2",
+        "duong-so-3-quoc-lo-13-2",
+        "cau-ong-dau-2",
+        "tram-xang-dau-173-175-quoc-lo-13",
+        "uy-ban-nhan-dan-phuong-hiep-binh-chanh",
+        "ben-xe-mien-dong"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:30", "04:50", "05:10", "05:30", "05:50", "06:05", "06:20", "06:35", "06:50", "07:05", "07:25", "07:55", "08:15", "08:35", "08:55", "09:15", "09:35", "09:55", "10:15", "10:35", "10:55", "11:15", "11:35", "11:55", "12:15", "12:40", "13:05", "13:25", "13:45", "14:05", "14:20", "14:40", "15:00", "15:15", "15:30", "15:50", "16:10", "16:25", "16:40", "17:00", "17:20", "17:40", "18:00", "18:20", "18:40"]
+        }
       ]
     },
     {
-      "headsign": "Bến xe Thủ Dầu Một",
+      "headsign": "Thủ Dầu Một",
       "stops": [
         "ben-xe-mien-dong",
         "nga-nam-liet-si",
         "co-opmart",
         "cong-ra-ben-xe-mien-dong-1",
-        "truong-tieu-hoc-binh-trieu",
+        "truong-th-binh-trieu",
         "tram-xang-dau-206-quoc-lo-13",
         "cau-ong-dau",
         "duong-so-3-quoc-lo-13",
@@ -74,13 +80,12 @@
         "can-nhon-hoa",
         "nga-ba-hiep-binh",
         "nga-ba-duong-hiep-binh",
-        "tram-y-te-phuong-hiep-binh-phuoc",
+        "tram-y-te-hiep-binh-phuoc",
         "uy-ban-nhan-dan-phuong-hiep-binh-phuoc",
         "ho-boi-784-quoc-lo-13",
         "nga-tu-binh-phuoc",
         "xay-dung-ngoc-bao",
         "cau-vinh-binh",
-        "ben-xe-thu-dau-mot",
         "doi-dien-van-loc-phat-palace",
         "inox-sao-phuong-nam",
         "gom-su-minh-sang",
@@ -105,10 +110,18 @@
         "vi-tri-van-phong-luat-su-my-phuong-chieu-lai-thi",
         "hieu-sach-minh-quan",
         "dh-thuy-loi",
+        "trai-cua-vo-tan",
         "nha-69a-cmt8-huong-ben-xe-bd-di-lai-thieu",
         "tiem-sua-xe-6-nghia",
         "tram-1224-cmt8-huong-ben-xe-bd-di-lai-thieu",
-        "nga-ba-cay-me-2"
+        "nga-ba-cay-me-2",
+        "ben-xe-khach-binh-duong"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:35", "05:55", "06:15", "06:40", "07:00", "07:20", "07:40", "08:00", "08:20", "08:35", "08:50", "09:05", "09:25", "09:45", "10:05", "10:25", "10:45", "11:05", "11:25", "11:45", "12:05", "12:25", "12:45", "13:05", "13:30", "13:55", "14:20", "14:40", "15:00", "15:15", "15:30", "15:50", "16:10", "16:25", "16:40", "17:00", "17:20", "17:40", "17:55", "18:10", "18:30", "18:50", "19:10", "19:30", "20:00"]
+        }
       ]
     }
   ]

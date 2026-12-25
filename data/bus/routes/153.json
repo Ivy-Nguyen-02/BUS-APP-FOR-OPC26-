@@ -1,13 +1,13 @@
 {
   "number": "153",
-  "name": "Bến tàu thuỷ Bình An - Đường Liên Phường",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#16a34a",
+  "name": "Bến tàu thủy Bình An - Đường Liên Phường",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#99CCFF",
   "firstDeparture": "05:00",
   "lastDeparture": "22:30",
   "headwayMinutes": [8, 30],
   "fareVnd": 6000,
-  "source": "OpenStreetMap relation 18443985, 18443986 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 375",
   "directions": [
     {
       "headsign": "Đường Liên Phường",
@@ -21,14 +21,17 @@
         "bis-hcmc-junior-campus",
         "ban-dieu-hanh-khu-pho-4",
         "lang-bao-chi",
-        "ga-an-phu-2",
+        "duong-xuan-thuy",
+        "ga-metro-an-phu",
         "cat-lai-2",
         "the-estella",
         "chung-cu-imperia-an-phu",
         "lexington-residence",
+        "than-van-nhiep",
         "truong-trung-hoc-co-so-giong-ong-to",
         "nha-thieu-nhi-quan-2",
         "cong-ty-binh-an",
+        "chung-cu-la-astoria",
         "le-van-thinh",
         "nha-sach-nguyen-van-cu-3",
         "duong-so-6-2",
@@ -37,19 +40,26 @@
         "duong-655",
         "truong-cao-dang-su-pham-trung-uong-2",
         "chung-cu-thu-thiem-garden-2",
-        "lien-phuong",
-        "than-van-nhiep",
+        "vong-xoay-lien-phuong-2",
         "verosa-park-khang-dien",
         "chung-cu-the-eastern",
-        "chung-cu-la-astoria",
-        "duong-xuan-thuy"
+        "lien-phuong"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:30", "06:00", "06:30", "06:50", "07:05", "07:15", "07:25", "07:35", "07:45", "07:55", "08:05", "08:15", "08:25", "08:40", "08:55", "09:10", "09:25", "09:40", "09:55", "10:10", "10:25", "10:40", "10:55", "11:10", "11:25", "11:40", "11:50", "12:00", "12:10", "12:20", "12:30", "12:45", "13:00", "13:15", "13:30", "13:45", "14:00", "14:15", "14:30", "14:45", "15:00", "15:15", "15:30", "15:45", "16:00", "16:15", "16:30", "16:40", "16:50", "16:58", "17:06", "17:14", "17:22", "17:30", "17:40", "17:50", "18:00", "18:10", "18:25", "18:40", "18:55", "19:05", "19:15", "19:25", "19:35", "19:45", "19:55", "20:05", "20:15", "20:30", "20:45", "21:00", "21:10", "21:20", "21:30", "21:40", "21:55", "22:10", "22:30"]
+        }
       ]
     },
     {
-      "headsign": "Bến tàu thuỷ Bình An",
+      "headsign": "Bến tàu thủy Bình An",
       "stops": [
         "lien-phuong",
+        "chung-cu-the-eastern-2",
+        "verosa-park-khang-dien-2",
         "vong-xoay-lien-phuong",
+        "chung-cu-thu-thiem-garden",
         "truong-cao-dang-su-pham-trung-uong-2-2",
         "duong-655-2",
         "khu-dan-cu-lakeview-2",
@@ -58,12 +68,18 @@
         "duong-so-6-3",
         "nha-sach-nguyen-van-cu-4",
         "le-van-thinh-2",
+        "chung-cu-la-astoria-3",
         "cong-ty-binh-an-2",
         "nha-thieu-nhi-quan-2-2",
         "truong-trung-hoc-co-so-giong-ong-to-2",
+        "than-van-nhiep-2",
         "ban-dieu-hanh-kp3",
+        "chung-cu-imperia-an-phu-block-b",
         "the-estella-2",
         "sieu-thi-mega-market",
+        "ga-an-phu",
+        "thao-dien-2",
+        "duong-xuan-thuy-2",
         "lang-bao-chi-2",
         "nha-van-hoa-thao-dien",
         "bis-hcmc-junior-campus-2",
@@ -72,16 +88,13 @@
         "khu-biet-thu-cao-cap-thao-dien-2",
         "khu-nha-biet-thu-38-nguyen-van-huong",
         "cong-vien-bo-song-sai-gon-thao-dien-2",
-        "ben-tau-thuy-binh-an",
-        "chung-cu-the-eastern-2",
-        "verosa-park-khang-dien-2",
-        "than-van-nhiep-2",
-        "chung-cu-imperia-an-phu-block-b",
-        "ga-an-phu",
-        "chung-cu-la-astoria-2",
-        "thao-dien-2",
-        "duong-xuan-thuy-2",
-        "chung-cu-thu-thiem-garden"
+        "ben-tau-thuy-binh-an"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:20", "05:40", "05:55", "06:10", "06:20", "06:28", "06:36", "06:44", "06:52", "07:00", "07:10", "07:20", "07:35", "07:50", "08:05", "08:20", "08:35", "08:50", "09:05", "09:20", "09:35", "09:50", "10:05", "10:20", "10:35", "10:50", "11:05", "11:20", "11:30", "11:40", "11:50", "12:00", "12:10", "12:20", "12:35", "12:50", "13:05", "13:20", "13:35", "13:50", "14:05", "14:20", "14:35", "14:50", "15:05", "15:20", "15:35", "15:50", "16:05", "16:15", "16:25", "16:35", "16:45", "16:55", "17:05", "17:20", "17:35", "17:45", "17:55", "18:05", "18:15", "18:25", "18:35", "18:45", "18:55", "19:05", "19:15", "19:25", "19:35", "19:45", "20:00", "20:15", "20:30", "20:45", "21:00", "21:15", "21:30", "21:45"]
+        }
       ]
     }
   ]

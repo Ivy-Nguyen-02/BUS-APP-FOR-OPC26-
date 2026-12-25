@@ -1,26 +1,37 @@
 {
   "number": "61-67",
-  "name": "SORA Gardens - Nhà ở xã hội Định Hòa",
-  "operator": "Công ty TNHH Xe Buýt Becamex Tokyu",
-  "color": "#dc2626",
-  "fareVnd": 6000,
-  "source": "OpenStreetMap relation 18292570, 18292571 (© OpenStreetMap contributors, ODbL)",
+  "name": "Hikari - Sora Gardens - Nhà ở an sinh xã hội Định Hòa",
+  "operator": "Công ty TNHH Xe buýt Becamex Tokyu",
+  "color": "#C0C0C0",
+  "firstDeparture": "07:10",
+  "lastDeparture": "16:35",
+  "headwayMinutes": [167, 560],
+  "fareVnd": 15000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 416",
   "directions": [
     {
-      "headsign": "Nhà ở xã hội Định Hòa",
+      "headsign": "Nhà ở an sinh xã hội Định Hòa",
       "stops": [
-        "tram-trung-chuyen-hikari-3",
+        "tram-trung-chuyen-hikari-2",
+        "khach-san-becamex-thanh-pho-moi-2",
+        "nga-tu-hung-vuong-le-loi",
         "sora-gardens",
+        "sora-gardens-4",
         "nga-tu-hung-vuong-le-loi-2",
         "tram-trung-chuyen-hikari-3",
         "bao-hiem-xa-hoi-tinh-binh-duong",
         "aroma-le-duan",
-        "dai-hoc-quoc-te-mien-dong-tram-so-1",
         "nha-o-xa-hoi-dinh-hoa"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6"],
+          "departures": ["07:10", "16:30"]
+        }
       ]
     },
     {
-      "headsign": "SORA Gardens",
+      "headsign": "Hikari",
       "stops": [
         "nha-o-xa-hoi-dinh-hoa",
         "nha-o-xa-hoi-dinh-hoa-2",
@@ -28,11 +39,18 @@
         "dai-hoc-quoc-te-mien-dong-tram-so-2-2",
         "aroma-le-duan-2",
         "bao-hiem-xa-hoi-tinh-binh-duong-2",
-        "tram-trung-chuyen-hikari-4",
-        "khach-san-becamex-thanh-pho-moi",
+        "tram-trung-chuyen-hikari-3",
+        "khach-san-becamex-thanh-pho-moi-2",
         "nga-tu-hung-vuong-le-loi",
-        "sora-gardens",
-        "tram-trung-chuyen-hikari-4"
+        "sora-gardens-2",
+        "nga-tu-hung-vuong-le-loi-2",
+        "tram-trung-chuyen-hikari-2"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6"],
+          "departures": ["07:35", "16:35"]
+        }
       ]
     }
   ]

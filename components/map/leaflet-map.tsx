@@ -61,6 +61,7 @@ export default function LeafletMap({
   segments = [],
   stops = [],
   bus,
+  buses,
   user,
   radiusMeters,
   follow,
@@ -69,7 +70,13 @@ export default function LeafletMap({
   // A loop route passes the same stop twice; one marker per stop is enough.
   const shownStops = useMemo(() => stops.filter((s, i) => stops.findIndex((o) => o.id === s.id) === i), [stops])
   const icons = useMemo(() => new Map(shownStops.map((s) => [s.id, stopIcon(s)])), [shownStops])
-  const currentBusIcon = useMemo(() => (bus ? busIcon(bus.label) : null), [bus])
+  const busLabel = bus?.label
+  const currentBusIcon = useMemo(() => (busLabel ? busIcon(busLabel) : null), [busLabel])
+  const fleetLabels = buses?.map((b) => b.label).join('|') ?? ''
+  const fleetIcons = useMemo(
+    () => new Map([...new Set(fleetLabels.split('|'))].map((label) => [label, busIcon(label)])),
+    [fleetLabels],
+  )
 
   return (
     <MapContainer
@@ -95,6 +102,7 @@ export default function LeafletMap({
             color: segment.color,
             weight: segment.weight ?? 7,
             opacity: segment.opacity ?? 0.95,
+            dashArray: segment.dashed ? '2 10' : undefined,
             lineCap: 'round',
             lineJoin: 'round',
           }}
@@ -118,6 +126,9 @@ export default function LeafletMap({
       {bus && currentBusIcon ? (
         <Marker position={bus.position} icon={currentBusIcon} zIndexOffset={1000} />
       ) : null}
+      {buses?.map((b) => (
+        <Marker key={b.id} position={b.position} icon={fleetIcons.get(b.label)} zIndexOffset={1000} />
+      ))}
       <FollowPosition position={follow} />
       <FitTo points={fitTo} />
     </MapContainer>

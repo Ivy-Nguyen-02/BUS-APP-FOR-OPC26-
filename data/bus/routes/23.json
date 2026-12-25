@@ -1,13 +1,13 @@
 {
   "number": "23",
-  "name": "Bến xe Chợ Lớn - Ngã ba Giồng - Cầu Lớn",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#0d9488",
+  "name": "Bến xe buýt Chợ Lớn - Ngã ba Giồng - Cầu Lớn",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#6E750E",
   "firstDeparture": "04:00",
   "lastDeparture": "20:30",
   "headwayMinutes": [10, 15],
   "fareVnd": 6000,
-  "source": "OpenStreetMap relation 17386624, 17386625 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 44",
   "directions": [
     {
       "headsign": "Cầu Lớn",
@@ -17,10 +17,12 @@
         "ben-xe-cho-lon-2",
         "ta-uyen",
         "tran-quy-ta-uyen",
+        "chung-cu-tue-tinh",
         "cho-phu-tho",
         "cong-vien-lanh-binh-thang",
         "nha-van-hoa-quan-11",
         "cho-lanh-binh-thang",
+        "42-ong-ich-khiem",
         "toa-an-nhan-dan-quan-11",
         "dam-sen-2",
         "truong-tieu-hoc-hoa-binh",
@@ -33,6 +35,11 @@
         "nga-tu-thoai-ngoc-hau-2",
         "bau-cat-8",
         "cho-bau-cat-2",
+        "phuong-nam",
+        "truong-tieu-hoc-tran-quoc-toan",
+        "duong-dong-den",
+        "hoi-chu-thap-do-tan-binh",
+        "nga-ba-binh-gia",
         "nga-ba-ap-bac",
         "cho-vo-thanh-trang",
         "nga-tu-tan-ky-tan-quy",
@@ -60,28 +67,32 @@
         "truong-tieu-hoc-nga-ba-giong",
         "cho-xuan-thoi-thuong",
         "xuan-thoi-thuong-14",
-        "duong-cong-khi",
+        "duong-cong-khi-2",
         "nga-ba-giong",
         "truong-trung-hoc-pho-thong-nguyen-van-cu",
         "thai-son",
         "lo-muoi",
-        "truong-tieu-hoc-nhi-xuan",
-        "ben-xe-cau-lon",
-        "chung-cu-tue-tinh",
-        "42-ong-ich-khiem"
+        "truong-tieu-hoc-nhi-xuan-2",
+        "ben-xe-cau-lon"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:14", "05:28", "05:42", "05:54", "06:06", "06:18", "06:30", "06:42", "06:54", "07:06", "07:18", "07:30", "07:42", "07:54", "08:06", "08:18", "08:30", "08:42", "08:54", "09:06", "09:18", "09:30", "09:42", "09:54", "10:06", "10:18", "10:30", "10:42", "10:54", "11:06", "11:18", "11:30", "11:42", "11:54", "12:06", "12:18", "12:30", "12:42", "12:54", "13:06", "13:18", "13:30", "13:42", "13:54", "14:06", "14:18", "14:30", "14:42", "14:54", "15:06", "15:18", "15:30", "15:42", "15:52", "16:02", "16:12", "16:24", "16:36", "16:48", "17:00", "17:12", "17:24", "17:36", "17:48", "18:00", "18:15", "18:30", "18:45", "19:00", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30"]
+        }
       ]
     },
     {
-      "headsign": "Bến xe Chợ Lớn",
+      "headsign": "Bến xe buýt Chợ Lớn",
       "stops": [
         "ben-xe-cau-lon",
         "truong-trung-hoc-co-so-nguyen-van-bua",
-        "truong-tieu-hoc-nhi-xuan-2",
+        "truong-nhi-xuan",
         "lo-muoi-2",
         "thai-son-2",
         "truong-trung-hoc-pho-thong-nguyen-van-cu-2",
         "nga-ba-giong-2",
-        "duong-cong-khi-2",
+        "duong-cong-khi",
         "xuan-thoi-thuong-14-2",
         "cho-xuan-thoi-thuong-2",
         "truong-trung-hoc-co-so-xuan-thoi-thuong",
@@ -102,14 +113,17 @@
         "cong-ty-thuan-kieu-2",
         "cong-ty-thoi-trang-sai-gon-2",
         "cau-tham-luong-sieu-thi-thien-hoa-2",
-        "det-thanh-cong",
-        "khu-cong-nghiep-tan-binh-2",
+        "tram-det-thanh-cong",
+        "tram-kcn-tan-binh",
         "nga-ba-che-lan-vien-2",
         "dai-liet-si-2",
         "sieu-thi-bigc",
         "tan-ky-tan-quy",
         "cho-vo-thanh-trang-2",
         "nga-ba-truong-cong-dinh",
+        "chua-thien-quang-2",
+        "bau-cat-2-2",
+        "nga-tu-nguyen-hong-dao-2",
         "cho-bau-cat-3",
         "nguyen-hong-dao",
         "nga-tu-thoai-ngoc-hau",
@@ -130,7 +144,13 @@
         "tran-quy-ta-uyen-2",
         "ta-uyen-3",
         "ben-xe-cho-lon",
-        "ben-xe-cho-lon-3"
+        "ben-xe-buyt-cho-lon"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:00", "04:14", "04:28", "04:42", "04:56", "05:10", "05:22", "05:34", "05:44", "05:54", "06:04", "06:16", "06:28", "06:40", "06:52", "07:04", "07:16", "07:28", "07:40", "07:52", "08:04", "08:16", "08:28", "08:40", "08:52", "09:04", "09:16", "09:28", "09:40", "09:52", "10:04", "10:16", "10:28", "10:40", "10:52", "11:04", "11:16", "11:28", "11:40", "11:52", "12:04", "12:16", "12:28", "12:40", "12:52", "13:04", "13:16", "13:28", "13:40", "13:52", "14:04", "14:16", "14:28", "14:40", "14:52", "15:04", "15:16", "15:28", "15:40", "15:52", "16:04", "16:16", "16:28", "16:40", "16:52", "17:04", "17:16", "17:28", "17:40", "17:52", "18:04", "18:16", "18:28", "18:40", "18:55", "19:10"]
+        }
       ]
     }
   ]

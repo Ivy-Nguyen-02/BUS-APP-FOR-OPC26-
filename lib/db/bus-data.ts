@@ -1,7 +1,7 @@
 /**
  * Bus reference data lives in data/bus/ as plain files that are easy to edit and review:
  *
- *   data/bus/stops.csv               one row per stop: id,code,name,street,lat,lng[,osm_node]
+ *   data/bus/stops.csv               one row per stop: id,code,name,street,lat,lng[,osm_node][,city_id]
  *   data/bus/routes/<number>.json    one file per route, with its stops in order for each direction
  *   data/bus/shapes/<number>-<d>.json  optional road geometry of direction d: [[lat, lng], ...]
  *
@@ -18,8 +18,9 @@ import { appMeta, routeDirections, routeStops, routes, stops, type LatLngTuple }
 
 export const BUS_DATA_DIR = path.join(process.cwd(), 'data', 'bus')
 
-// Southern Vietnam: wide enough for routes that leave the city (Củ Chi, Tiền Giang, Bình Dương).
-const BOUNDS = { minLat: 9.5, maxLat: 11.8, minLng: 105.5, maxLng: 107.6 }
+// Southern Vietnam: wide enough for routes that leave the city (Củ Chi, Tiền Giang, Bình Dương, Vũng Tàu)
+// and for the island route on Côn Đảo.
+const BOUNDS = { minLat: 8.5, maxLat: 11.8, minLng: 105.5, maxLng: 107.6 }
 const inBounds = (lat: number, lng: number) =>
   lat >= BOUNDS.minLat && lat <= BOUNDS.maxLat && lng >= BOUNDS.minLng && lng <= BOUNDS.maxLng
 
@@ -30,6 +31,11 @@ function metersBetween(a: LatLngTuple, b: LatLngTuple) {
 }
 
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'giờ phải có dạng HH:MM')
+
+export const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'] as const
+/** Every departure from the first stop on the given days, in order. */
+const timetable = z.object({ days: z.array(z.enum(WEEKDAYS)).min(1), departures: z.array(time).min(1) })
+export type Timetable = z.infer<typeof timetable>
 
 const routeFile = z
   .object({
@@ -44,13 +50,30 @@ const routeFile = z
     /** Where the data came from, e.g. an OpenStreetMap relation. Not stored. */
     source: z.string().optional(),
     directions: z
-      .array(z.object({ headsign: z.string().min(1), stops: z.array(z.string().min(1)).min(2, 'cần ít nhất 2 trạm') }))
+      .array(
+        z.object({
+          headsign: z.string().min(1),
+          stops: z.array(z.string().min(1)).min(2, 'cần ít nhất 2 trạm'),
+          timetables: z.array(timetable).optional(),
+        }),
+      )
       .max(2, 'tối đa 2 chiều: lượt đi và lượt về'),
   })
   .strict()
 
 export type RouteFile = z.infer<typeof routeFile>
-export type StopRow = { id: string; code: string | null; name: string; street: string | null; lat: number; lng: number; osmNode: string | null }
+export type StopRow = {
+  id: string
+  code: string | null
+  name: string
+  street: string | null
+  lat: number
+  lng: number
+  /** Node id on OpenStreetMap, so `pnpm bus:osm` recognises the stop. */
+  osmNode: string | null
+  /** Stop id in the city's bus system, so `pnpm bus:city` recognises the stop. */
+  cityId: string | null
+}
 export type BusData = {
   /** SHA-256 of every file read, to skip the database sync when nothing changed. */
   hash: string
@@ -118,7 +141,7 @@ function readStops(dir: string, errors: string[]): StopRow[] {
       return errors.push(`stops.csv dòng ${line}: toạ độ (${get('lat')}, ${get('lng')}) không nằm ở khu vực TP.HCM và lân cận`)
     }
     seen.add(id)
-    result.push({ id, code: get('code') || null, name: get('name'), street: get('street') || null, lat, lng, osmNode: get('osm_node') || null })
+    result.push({ id, code: get('code') || null, name: get('name'), street: get('street') || null, lat, lng, osmNode: get('osm_node') || null, cityId: get('city_id') || null })
   })
   return result
 }
@@ -240,7 +263,7 @@ export async function syncBusData(db: Db, data: BusData, { force = false } = {})
     for (const batch of chunks(data.stops)) {
       await tx
         .insert(stops)
-        .values(batch.map(({ osmNode: _osm, ...s }) => ({ ...s, active: true })))
+        .values(batch.map(({ osmNode: _osm, cityId: _city, ...s }) => ({ ...s, active: true })))
         .onConflictDoUpdate({
           target: stops.id,
           set: { code: sqlExcluded('code'), name: sqlExcluded('name'), street: sqlExcluded('street'), lat: sqlExcluded('lat'), lng: sqlExcluded('lng'), active: true },
@@ -286,7 +309,7 @@ export async function syncBusData(db: Db, data: BusData, { force = false } = {})
     // Directions and their stop lists are replaced wholesale (route_stops cascade).
     if (numbers.length) await tx.delete(routeDirections).where(inArray(routeDirections.routeNumber, numbers))
     const directionRows = data.routes.flatMap((r) =>
-      r.directions.map((d, direction) => ({ routeNumber: r.number, direction, headsign: d.headsign, shape: data.shapes.get(`${r.number}-${direction}`) ?? null })),
+      r.directions.map((d, direction) => ({ routeNumber: r.number, direction, headsign: d.headsign, shape: data.shapes.get(`${r.number}-${direction}`) ?? null, timetables: d.timetables ?? null })),
     )
     for (const batch of chunks(directionRows, 50)) await tx.insert(routeDirections).values(batch)
     const stopRows = data.routes.flatMap((r) =>

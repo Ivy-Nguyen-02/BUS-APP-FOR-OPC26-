@@ -1,18 +1,18 @@
 {
   "number": "44",
   "name": "Cảng Quận 4 - Bình Quới",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#16a34a",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#FFB07C",
   "firstDeparture": "05:00",
   "lastDeparture": "22:00",
   "headwayMinutes": [10, 20],
   "fareVnd": 6000,
-  "source": "OpenStreetMap relation 17409554, 17409555 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 65",
   "directions": [
     {
       "headsign": "Bình Quới",
       "stops": [
-        "ben-xe-kho-muoi",
+        "ben-xe-buyt-kho-muoi",
         "ubnd-phuong-4",
         "ton-dan",
         "ton-dan-2",
@@ -23,6 +23,7 @@
         "chua-anh-linh-2",
         "le-thi-hong-gam",
         "tram-trung-chuyen-ham-nghi",
+        "chua-ba-an",
         "khach-san-golden",
         "thu-vien-khoa-hoc-tong-hop",
         "so-tai-nguyen-va-moi-truong",
@@ -34,6 +35,7 @@
         "nguyen-huu-canh",
         "mam-non-hoa-lu",
         "ho-boi-hai-quan",
+        "cau-thu-thiem",
         "cau-vuot-thu-thiem",
         "truong-trung-hoc-co-so-phu-my",
         "dai-hoc-ton-duc-thang-2",
@@ -53,9 +55,13 @@
         "cho-binh-quoi",
         "khu-du-lich-binh-quoi",
         "nha-hang-han-quoc-546b-546c-binh-quoi",
-        "ben-do-binh-quoi",
-        "chua-ba-an",
-        "cau-thu-thiem"
+        "ben-do-binh-quoi"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:30", "05:45", "06:00", "06:10", "06:20", "06:35", "06:50", "07:05", "07:20", "07:35", "07:50", "08:05", "08:20", "08:35", "08:50", "09:05", "09:20", "09:35", "09:50", "10:05", "10:20", "10:35", "10:50", "11:05", "11:20", "11:35", "11:50", "12:05", "12:20", "12:35", "12:55", "13:15", "13:35", "13:55", "14:15", "14:35", "14:50", "15:05", "15:20", "15:35", "15:50", "16:05", "16:20", "16:30", "16:40", "16:55", "17:10", "17:25", "17:40", "17:55", "18:10", "18:25", "18:40", "18:55", "19:10", "19:25", "19:40", "20:00", "20:20", "20:40", "21:00", "21:20", "21:40", "22:00"]
+        }
       ]
     },
     {
@@ -77,7 +83,7 @@
         "nga-tu-d2",
         "nga-ba-cang-than",
         "truong-trung-hoc-pho-thong-hong-duc",
-        "cho-van-thanh",
+        "cho-van-thanh-2",
         "khu-du-lich-van-thanh",
         "dai-hoc-hutech",
         "tram-xang-dau-dien-bien-phu",
@@ -87,6 +93,7 @@
         "dai-hoc-ton-duc-thanh",
         "truong-trung-hoc-co-so-phu-my-2",
         "cau-vuot-thu-thiem-2",
+        "cau-thu-thiem-2",
         "ho-boi-hai-quan-2",
         "mam-non-hoa-lu-2",
         "tttm-sai-gon",
@@ -107,8 +114,13 @@
         "ton-dan-3",
         "ton-dan-4",
         "cong-an-phuong-4",
-        "ben-xe-kho-muoi",
-        "cau-thu-thiem-2"
+        "ben-xe-buyt-kho-muoi"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:30", "05:45", "06:00", "06:10", "06:20", "06:35", "06:50", "07:05", "07:20", "07:35", "07:50", "08:05", "08:20", "08:35", "08:50", "09:05", "09:20", "09:35", "09:50", "10:05", "10:20", "10:35", "10:50", "11:05", "11:20", "11:35", "11:50", "12:05", "12:20", "12:35", "12:55", "13:15", "13:35", "13:55", "14:15", "14:35", "14:50", "15:05", "15:20", "15:35", "15:50", "16:05", "16:20", "16:30", "16:40", "16:55", "17:10", "17:25", "17:40", "17:55", "18:10", "18:25", "18:40", "18:55", "19:10", "19:25", "19:40", "20:00", "20:20", "20:40", "21:00", "21:20", "21:40", "22:00"]
+        }
       ]
     }
   ]

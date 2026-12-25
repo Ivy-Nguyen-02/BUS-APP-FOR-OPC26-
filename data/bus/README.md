@@ -10,7 +10,21 @@ data/bus/
 └── shapes/<số>-<0|1>.json   đường đi trên bản đồ (không bắt buộc)
 ```
 
-## Cách nhanh nhất: lấy từ OpenStreetMap
+## Cách nhanh nhất: lấy từ hệ thống xe buýt thành phố
+
+```bash
+pnpm bus:city --cache .city-cache            # mọi tuyến buýt
+pnpm bus:city --cache .city-cache 08 19 150  # chỉ các tuyến này
+pnpm bus:check                               # kiểm tra
+```
+
+Lệnh đọc dữ liệu công khai của Trung tâm Quản lý Giao thông công cộng TP.HCM (nguồn của buyttphcm.com.vn):
+trạm theo đúng thứ tự, đường đi, đơn vị vận hành, giờ chạy, giãn cách, giá vé và **giờ xuất bến của từng chuyến**
+(`timetables` trong file tuyến, theo nhóm ngày T2…CN). `id` trạm đã có được giữ nguyên: trạm của thành phố
+được ghép với dòng cũ theo `city_id`, nếu chưa có thì theo vị trí và tên. Tuyến mà thành phố không còn liệt kê
+thì để nguyên. Thư mục cache không commit; xoá nó để tải dữ liệu mới.
+
+## Nguồn phụ: OpenStreetMap
 
 ```bash
 pnpm bus:osm --network --cache .osm-cache    # toàn bộ mạng "Xe buýt Thành phố Hồ Chí Minh"
@@ -44,6 +58,7 @@ Tìm relation id: mở https://www.openstreetmap.org, tìm tuyến (ví dụ "Bu
    | `street` | | `268 Lý Thường Kiệt` |
    | `lat`, `lng` | ✓ | `10.77254`, `106.65765` (chuột phải trên Google Maps để copy) |
    | `osm_node` | | id node trên OpenStreetMap, để lệnh `bus:osm` nhận ra trạm |
+   | `city_id` | | id trạm trong hệ thống của thành phố, để lệnh `bus:city` nhận ra trạm |
 
    Hai bên đường là hai trạm khác nhau (mỗi chiều xe dừng một bên).
 
@@ -61,9 +76,12 @@ Xoá một tuyến hay trạm khỏi file thì trong database nó chỉ bị đ�
 
 ## Nguồn
 
-Toàn bộ tuyến (163 tuyến, 315 chiều, ~5.900 trạm, tháng 12/2026) được lấy từ OpenStreetMap
-(© OpenStreetMap contributors, giấy phép [ODbL](https://www.openstreetmap.org/copyright)).
-Khi công bố app cần ghi nguồn này; dữ liệu OSM có thể thiếu hoặc khác thực tế, nên đối chiếu với
-thông tin của Trung tâm Quản lý Giao thông công cộng TP.HCM trước khi dùng thật. Một số tuyến trên
-OSM còn thiếu đoạn đường (`pnpm bus:check` báo "đoạn hở") hoặc thứ tự trạm sai; chỗ đó bản đồ nối
-thẳng giữa các trạm.
+171 tuyến (tháng 12/2026) lấy từ hệ thống thông tin xe buýt của Trung tâm Quản lý Giao thông công cộng
+TP.HCM; trường `source` trong mỗi file tuyến ghi rõ. Điều kiện sử dụng dữ liệu này chưa được xác nhận với
+Trung tâm: cần hỏi trước khi công bố app.
+
+6 tuyến thành phố không còn liệt kê (62-6, 70-5, D2, D3, TGC01, TIA) vẫn là bản từ OpenStreetMap
+(© OpenStreetMap contributors, giấy phép [ODbL](https://www.openstreetmap.org/copyright)); bản này có thể
+thiếu đoạn đường hoặc sai thứ tự trạm.
+
+`pnpm bus:check` báo "đoạn hở" ở các tuyến liên tỉnh chạy cao tốc, nơi hai trạm liền nhau cách xa nhau.

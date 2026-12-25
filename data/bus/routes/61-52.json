@@ -1,24 +1,28 @@
 {
   "number": "61-52",
-  "name": "Tòa nhà Becamex - Văn phòng Xe Buýt Becamex Tokyu",
-  "operator": "Công ty TNHH Xe Buýt Becamex Tokyu",
-  "color": "#db2777",
+  "name": "Becamex Tower - Hikari - Văn phòng công ty xe buýt Becamex Tokyu",
+  "operator": "Công ty TNHH Xe buýt Becamex Tokyu",
+  "color": "#C0C0C0",
+  "firstDeparture": "07:10",
+  "lastDeparture": "17:05",
+  "headwayMinutes": [1, 1],
   "fareVnd": 15000,
-  "source": "OpenStreetMap relation 18292561, 18292562 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 413",
   "directions": [
     {
-      "headsign": "Văn phòng Xe Buýt Becamex Tokyu",
+      "headsign": "Văn phòng công ty xe buýt Becamex Tokyu",
       "stops": [
         "toa-nha-becamex-2",
+        "o-to-quang-cong-cua-hang-vi-tinh-hieu-nghia",
         "san-van-dong-go-dau-binh-duong",
         "ben-xe-khach-tinh-binh-duong-trung-tam-gdtx-binh",
-        "nga-ba-lo-chen",
+        "nga-ba-lo-chen-2",
         "doi-dien-nha-sach-binh-minh",
         "cong-vien-phu-cuong",
         "chua-ba-thien-hau",
-        "benh-vien-phu-san-nhi-binh-duong-2",
+        "benh-vien-phu-san-nhi-binh-duong-ngan-hang-sacom",
         "cho-cay-dua",
-        "chua-phat-hoc",
+        "truong-trung-tieu-hoc-petrus-ky",
         "nga-ba-dai-lo-binh-duong-nguyen-duc-thuan-2",
         "thu-vien-tinh-binh-duong",
         "benh-vien-da-khoa-tinh-binh-duong",
@@ -30,7 +34,6 @@
         "hung-vuong-tram-so-1-2",
         "nga-tu-hung-vuong-vo-van-kiet-2",
         "sora-gardens-2",
-        "nga-tu-hung-vuong-le-loi-2",
         "pho-thuong-mai-le-loi-2",
         "pho-thuong-mai-dong-khoi-2",
         "pho-thuong-mai-ly-thai-to-2",
@@ -39,41 +42,51 @@
         "wtc-tower",
         "chua-hoi-an-chua-ba-thien-hau-2",
         "van-phong-xe-buyt-becamex-tokyu"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6"],
+          "departures": ["07:10"]
+        }
       ]
     },
     {
-      "headsign": "Tòa nhà Becamex",
+      "headsign": "Becamex Tower",
       "stops": [
         "van-phong-xe-buyt-becamex-tokyu",
         "chua-hoi-an-chua-ba-thien-hau",
         "wtc-tower-2",
-        "tram-trung-chuyen-hikari-4",
-        "khach-san-becamex-thanh-pho-moi",
+        "tram-trung-chuyen-hikari-2-2",
+        "khach-san-becamex-thanh-pho-moi-2",
         "wtc-expo-b",
         "pho-thuong-mai-ly-thai-to",
         "pho-thuong-mai-dong-khoi",
-        "pho-thuong-mai-le-loi",
-        "nga-tu-hung-vuong-le-loi",
         "sora-gardens",
         "nga-tu-hung-vuong-vo-van-kiet",
         "hung-vuong-tram-so-1",
         "nga-tu-hung-vuong-tran-ngoc-len",
+        "tt-van-hoa-the-thao-tp-thu-dau-mot-2",
         "nga-tu-pham-ngoc-thach-my-phuoc-tan-van-2",
         "khu-dan-cu-hiep-thanh-iii-2",
         "nga-ba-pham-ngoc-thach-nguyen-duc-thuan-2",
         "benh-vien-da-khoa-tinh-binh-duong-2",
         "thu-vien-tinh-binh-duong-2",
         "nga-ba-dai-lo-binh-duong-nguyen-duc-thuan",
-        "truong-trung-tieu-hoc-petrus-ky",
+        "truong-trung-tieu-hoc-petrus-ky-2",
         "cho-cay-dua-2",
         "benh-vien-phu-san-nhi-binh-duong",
-        "chua-ba-thien-hau-2",
         "doi-dien-cong-vien-phu-cuong",
         "nha-sach-binh-minh",
-        "nga-ba-lo-chen-2",
+        "nga-ba-lo-chen-5",
         "ben-xe-khach-tinh-binh-duong",
         "san-van-dong-go-dau-binh-duong-2",
-        "toa-nha-becamex"
+        "toa-nha-becamex-2"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6"],
+          "departures": ["17:05"]
+        }
       ]
     }
   ]

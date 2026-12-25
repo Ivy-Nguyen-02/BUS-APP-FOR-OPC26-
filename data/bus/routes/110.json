@@ -1,13 +1,13 @@
 {
   "number": "110",
   "name": "Hiệp Phước - Phước Lộc",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#ca8a04",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#06C2AC",
   "firstDeparture": "04:45",
   "lastDeparture": "20:00",
   "headwayMinutes": [12, 15],
   "fareVnd": 7000,
-  "source": "OpenStreetMap relation 17531754, 17531755 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 18",
   "directions": [
     {
       "headsign": "Phước Lộc",
@@ -15,7 +15,7 @@
         "cau-kenh-lo",
         "nha-tuong-niem-liet-si-nha-be-2",
         "chua-phuoc-linh-2",
-        "cong-an-xa-hiep-phuoc-2",
+        "cong-an-xa-hiep-phuoc",
         "giao-xu-tin-mung-2",
         "thanh-cong-2",
         "nga-tu-long-hau-2",
@@ -55,19 +55,27 @@
         "ngoc-lam",
         "dao-su-tich",
         "truong-trung-hoc-co-so-le-thanh-cong",
-        "274-dao-su-tich",
+        "dao-su-tich-3",
         "414-dao-su-tich",
         "328-dao-su-tich",
         "466-dao-su-tich",
         "doi-dien-truong-tieu-hoc-bui-thanh-khiet",
         "ben-do-ap-3"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:45", "05:00", "05:15", "05:30", "05:45", "05:57", "06:09", "06:21", "06:33", "06:45", "06:57", "07:09", "07:21", "07:36", "07:51", "08:06", "08:21", "08:36", "08:51", "09:06", "09:21", "09:36", "09:51", "10:06", "10:21", "10:33", "10:45", "10:57", "11:09", "11:21", "11:33", "11:45", "12:00", "12:15", "12:30", "12:45", "13:00", "13:15", "13:30", "13:45", "14:00", "14:15", "14:30", "14:45", "15:00", "15:15", "15:30", "15:42", "15:54", "16:06", "16:18", "16:30", "16:42", "16:54", "17:06", "17:18", "17:30", "17:45", "18:00", "18:15", "18:30", "18:45", "19:00", "19:15", "19:30", "19:45", "20:00"]
+        }
       ]
     },
     {
       "headsign": "Hiệp Phước",
       "stops": [
         "ben-do-ap-3",
+        "truong-tieu-hoc-bui-thanh-khiet",
         "doi-dien-466-dao-su-tich",
+        "truoc-ubnd-xa-phuoc-loc",
         "327-dao-su-tich",
         "265-dao-su-tich",
         "truong-trung-hoc-co-so-le-thanh-cong-2",
@@ -113,12 +121,16 @@
         "nga-tu-long-hau",
         "thanh-cong",
         "giao-xu-tin-mung",
-        "cong-an-xa-hiep-phuoc",
+        "cong-an-xa-hiep-phuoc-2",
         "chua-phuoc-linh",
         "nha-tuong-niem-liet-si-nha-be",
-        "cau-kenh-lo",
-        "truong-tieu-hoc-bui-thanh-khiet",
-        "truoc-ubnd-xa-phuoc-loc"
+        "cau-kenh-lo"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:45", "05:00", "05:15", "05:30", "05:45", "05:57", "06:09", "06:21", "06:33", "06:45", "06:57", "07:09", "07:21", "07:36", "07:51", "08:06", "08:21", "08:36", "08:51", "09:06", "09:21", "09:36", "09:51", "10:06", "10:21", "10:33", "10:45", "10:57", "11:09", "11:21", "11:33", "11:45", "12:00", "12:15", "12:30", "12:45", "13:00", "13:15", "13:30", "13:45", "14:00", "14:15", "14:30", "14:45", "15:00", "15:15", "15:30", "15:42", "15:54", "16:06", "16:18", "16:30", "16:42", "16:54", "17:06", "17:18", "17:30", "17:45", "18:00", "18:15", "18:30", "18:45", "19:00", "19:15", "19:30", "19:45", "20:00"]
+        }
       ]
     }
   ]

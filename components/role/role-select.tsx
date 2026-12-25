@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { BusFront, Camera, ChevronRight, UserRound, Volume2 } from 'lucide-react'
+import { BusFront, Camera, ChevronRight, MonitorPlay, UserRound, Volume2 } from 'lucide-react'
 import { AccessibilityToggle } from '@/components/accessibility-toggle'
 import { useAccessibilityMode } from '@/lib/persistent-store'
 import { speak } from '@/lib/speech'
@@ -142,10 +142,16 @@ export function RoleSelect() {
 
       <footer className="flex flex-col items-center gap-2 pb-6 text-center text-xs text-muted-foreground">
         {!a11y && (
-          <Link href="/camera" className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-semibold text-foreground hover:border-passenger hover:text-passenger">
-            <Camera className="size-3.5" aria-hidden="true" />
-            Dùng thiết bị này làm Camera AI tại trạm
-          </Link>
+          <div className="flex flex-wrap items-center justify-center gap-2 px-4">
+            <Link href="/tram" className="inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1.5 font-semibold text-foreground hover:border-passenger hover:text-passenger">
+              <MonitorPlay className="size-3.5" aria-hidden="true" />
+              Mở bảng điện tử tại trạm
+            </Link>
+            <Link href="/camera" className="inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1.5 font-semibold text-foreground hover:border-passenger hover:text-passenger">
+              <Camera className="size-3.5" aria-hidden="true" />
+              Dùng thiết bị này làm Camera AI tại trạm
+            </Link>
+          </div>
         )}
         Dự án cải tiến công nghệ xe buýt · OISP 2026
       </footer>

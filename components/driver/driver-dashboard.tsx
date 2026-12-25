@@ -29,6 +29,7 @@ export function DriverDashboard({ driver, route }: { driver: DriverProfile; rout
       fromCamera: Boolean(camera),
       cameraBlocked: camera?.cameraBlocked ?? false,
       assisted: assistance.some((a) => a.stopId === s.id),
+      boarding: live?.boarding?.[s.id],
     }
   })
   const nextStop = stops.find((s) => s.id === sim.nextStop.id) ?? stops[stops.length - 1]

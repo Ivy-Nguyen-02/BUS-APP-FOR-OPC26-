@@ -1,13 +1,13 @@
 {
   "number": "62-10",
-  "name": "Bến xe Chợ Lớn - Thanh Vĩnh Đông",
-  "operator": "Hợp tác xã vận tải liên tỉnh và du lịch Việt Thắng;Hợp tác xã Vận tải Châu Thành",
-  "color": "#7c3aed",
+  "name": "Bến xe buýt Chợ Lớn - Thanh Vĩnh Đông",
+  "operator": "Hợp tác xã vận tải liên tỉnh và du lịch Việt Thắng",
+  "color": "#8E82FE",
   "firstDeparture": "03:53",
   "lastDeparture": "18:23",
   "headwayMinutes": [30, 30],
-  "fareVnd": 42000,
-  "source": "OpenStreetMap relation 17459416, 17459417 (© OpenStreetMap contributors, ODbL)",
+  "fareVnd": 54000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 92",
   "directions": [
     {
       "headsign": "Thanh Vĩnh Đông",
@@ -46,15 +46,23 @@
         "truong-trung-cap-nghe-tran-dai-nghia",
         "cho-binh-chanh",
         "bo-nha-tho",
+        "binh-truong",
         "ba-lang",
         "ben-xe-thanh-vinh-dong"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["06:23", "06:53", "07:23", "07:53", "08:23", "08:53", "09:23", "09:53", "10:23", "10:53", "11:23", "11:53", "12:23", "12:53", "13:23", "13:53", "14:23", "14:53", "15:23", "15:53", "16:23", "16:53", "17:23", "17:53", "18:23"]
+        }
       ]
     },
     {
-      "headsign": "Bến xe Chợ Lớn",
+      "headsign": "Bến xe buýt Chợ Lớn",
       "stops": [
         "ben-xe-thanh-vinh-dong",
         "ba-lang-2",
+        "binh-truong-2",
         "bo-nha-tho-2",
         "cho-binh-chanh-2",
         "truong-trung-cap-nghe-tran-dai-nghia-2",
@@ -84,11 +92,17 @@
         "vong-xoay-phu-lam-2",
         "cau-ong-buong-2",
         "acb-hong-bang",
-        "truong-trung-hoc-co-so-nguyen-duc-canh",
+        "truong-nguyen-duc-canh",
         "chua-nam-pho-da",
         "lo-sieu-2",
         "ben-xe-cho-lon-2",
         "ben-xe-buyt-cho-lon"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["03:53", "04:23", "04:53", "05:23", "05:53", "06:23", "06:53", "07:23", "07:53", "08:23", "08:53", "09:23", "09:53", "10:23", "10:53", "11:23", "11:53", "12:23", "12:53", "13:23", "13:53", "14:23", "14:53", "15:23", "15:53"]
+        }
       ]
     }
   ]

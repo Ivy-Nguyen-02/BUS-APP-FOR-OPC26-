@@ -1,0 +1,38 @@
+{
+  "number": "HS-03",
+  "name": "Đường Trần Quang Quờn (Khu dân cư kho lúa) - Trường THCS Bình Khánh",
+  "operator": "Hợp tác xã Tân Tiến",
+  "color": "#339966",
+  "firstDeparture": "06:12",
+  "lastDeparture": "17:05",
+  "headwayMinutes": [8, 372],
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 387",
+  "directions": [
+    {
+      "headsign": "Trường THCS Bình Khánh",
+      "stops": [
+        "tran-quang-quon-khu-dan-cu-kho-lua",
+        "truong-thcs-binh-khanh"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["06:12", "06:20", "12:32"]
+        }
+      ]
+    },
+    {
+      "headsign": "Đường Trần Quang Quờn (Khu dân cư kho lúa)",
+      "stops": [
+        "truong-thcs-binh-khanh",
+        "tran-quang-quon-khu-dan-cu-kho-lua"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["09:00", "09:20", "11:00", "11:10", "11:20", "16:30", "16:50", "17:05"]
+        }
+      ]
+    }
+  ]
+}

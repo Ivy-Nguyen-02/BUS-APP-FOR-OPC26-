@@ -2,18 +2,19 @@
   "number": "45",
   "name": "Đại học Kinh tế - Bến Thành - Bến xe Miền Đông",
   "operator": "Công ty TNHH Dịch vụ Vận tải sinh thái Vinbus",
-  "color": "#2563eb",
+  "color": "#C20078",
   "firstDeparture": "04:45",
   "lastDeparture": "22:00",
-  "headwayMinutes": [10, 20],
+  "headwayMinutes": [12, 20],
   "fareVnd": 6000,
-  "source": "OpenStreetMap relation 17421631, 17421632 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 66",
   "directions": [
     {
       "headsign": "Bến xe Miền Đông",
       "stops": [
-        "dai-hoc-kinh-te-thanh-pho-ho-chi-minh",
-        "dai-hoc-van-hien-co-so-hung-hau",
+        "dai-hoc-kinh-te-tp-hcm-co-so-nguyen-van-linh",
+        "dai-hoc-kinh-te-co-so-n",
+        "dai-hoc-van-hien-hunghau-campus",
         "cau-ba-lon-2",
         "khu-do-thi-hanh-phuc-2",
         "quoc-lo-50",
@@ -27,7 +28,7 @@
         "tung-thien-vuong",
         "cho-xom-cui",
         "buu-dien-quan-5",
-        "rap-dai-quang",
+        "rap-dai-quang-2",
         "benh-vien-cho-ray-4",
         "benh-vien-cho-ray-3",
         "ly-thuong-kiet",
@@ -39,13 +40,16 @@
         "cho-bau-sen",
         "dai-hoc-sai-gon",
         "bo-cong-an",
+        "bao-an-ninh-the-gioi",
         "nha-khach-bo-cong-an",
         "tran-dinh-xu-2",
         "tran-hung-dao-3",
         "ky-tuc-xa-tran-hung-dao-2",
         "nguyen-kim",
-        "tram-trung-chuyen-ham-nghi-6",
+        "tram-trung-chuyen-ham-nghi-16",
+        "nam-ky-khoi-nghia",
         "cho-cu",
+        "giao-lo-ham-nghi-ton-that-dam",
         "ho-tung-mau",
         "ben-bach-dang-2",
         "cong-truong-me-linh",
@@ -63,24 +67,28 @@
         "hang-xanh",
         "dai-liet-si",
         "cong-ra-ben-xe-mien-dong-2",
-        "ben-xe-mien-dong",
-        "bao-an-ninh-the-gioi",
         "cong-vao-ben-xe-mien-dong",
-        "nam-ky-khoi-nghia",
-        "giao-lo-ham-nghi-ton-that-dam"
+        "ben-xe-mien-dong"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:45", "05:00", "05:12", "05:24", "05:36", "05:48", "06:00", "06:12", "06:24", "06:36", "06:48", "07:00", "07:12", "07:24", "07:36", "07:48", "08:00", "08:15", "08:30", "08:45", "09:00", "09:15", "09:30", "09:45", "10:00", "10:12", "10:24", "10:36", "10:48", "11:00", "11:12", "11:24", "11:36", "11:48", "12:03", "12:18", "12:33", "12:48", "13:03", "13:18", "13:33", "13:48", "14:03", "14:18", "14:33", "14:48", "15:03", "15:18", "15:33", "15:48", "16:00", "16:12", "16:24", "16:36", "16:48", "17:00", "17:12", "17:24", "17:36", "17:48", "18:00", "18:12", "18:24", "18:36", "18:48", "19:00", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30", "20:45", "21:00", "21:20", "21:40", "22:00"]
+        }
       ]
     },
     {
-      "headsign": "Đại học Kinh tế TP.HCM",
+      "headsign": "Đại học Kinh tế",
       "stops": [
         "ben-xe-mien-dong",
         "nga-nam-liet-si",
         "cho-phuong-25",
-        "dai-hoc-ngoai-thuong",
         "truong-dai-hoc-giao-thong-van-tai",
+        "dai-hoc-ngoai-thuong",
         "dai-hoc-hutech",
         "tram-xang-dau-dien-bien-phu",
         "vong-xoay-hang-xanh",
+        "dai-hoc-hong-bang",
         "tram-dien-nguyen-cuu-van",
         "cau-dien-bien-phu",
         "nguyen-van-thu",
@@ -99,8 +107,8 @@
         "ky-tuc-xa-tran-hung-dao",
         "rap-phim-tran-hung-dao",
         "nguyen-cu-trinh",
-        "tran-dinh-xu-3",
         "cong-quynh",
+        "tran-dinh-xu-3",
         "nguyen-trai-2",
         "dai-hoc-su-pham",
         "cho-bau-sen-2",
@@ -112,7 +120,7 @@
         "nha-may-bia-sai-gon",
         "benh-vien-rang-ham-mat",
         "benh-vien-cho-ray-5",
-        "rap-dai-quang-2",
+        "rap-dai-quang",
         "buu-dien-quan-5-2",
         "tung-thien-vuong-2",
         "chua-phap-quang",
@@ -127,10 +135,15 @@
         "cau-ba-lon",
         "chung-cu-conic",
         "khu-dan-cu-13a",
-        "dai-hoc-kinh-te-thanh-pho-ho-chi-minh",
-        "dai-hoc-hong-bang",
         "trinh-quang-nghi",
-        "khu-dan-cu-13a-2"
+        "khu-dan-cu-13a-2",
+        "dai-hoc-kinh-te-tp-hcm-co-so-nguyen-van-linh"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:45", "05:00", "05:12", "05:22", "05:32", "05:42", "05:52", "06:02", "06:12", "06:24", "06:36", "06:48", "07:00", "07:12", "07:24", "07:39", "07:54", "08:09", "08:24", "08:39", "08:54", "09:09", "09:24", "09:39", "09:54", "10:09", "10:21", "10:33", "10:45", "10:57", "11:09", "11:21", "11:33", "11:45", "12:00", "12:15", "12:30", "12:45", "13:00", "13:15", "13:30", "13:45", "14:00", "14:15", "14:30", "14:45", "15:00", "15:15", "15:27", "15:39", "15:51", "16:03", "16:15", "16:27", "16:39", "16:51", "17:03", "17:15", "17:27", "17:39", "17:51", "18:03", "18:15", "18:30", "18:45", "19:00", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30", "20:45", "21:00", "21:20", "21:40", "22:00"]
+        }
       ]
     }
   ]

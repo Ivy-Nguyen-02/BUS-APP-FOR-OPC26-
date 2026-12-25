@@ -2,12 +2,12 @@
   "number": "70-2",
   "name": "Bến xe Củ Chi - Tòa Thánh - Khu du lịch Núi Bà Đen",
   "operator": "Hợp tác xã vận tải 19/5",
-  "color": "#2563eb",
+  "color": "#CEB301",
   "firstDeparture": "02:55",
   "lastDeparture": "19:00",
-  "headwayMinutes": [20, 30],
-  "fareVnd": 50000,
-  "source": "OpenStreetMap relation 17462754, 17462755 (© OpenStreetMap contributors, ODbL)",
+  "headwayMinutes": [20, 25],
+  "fareVnd": 10000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 108",
   "directions": [
     {
       "headsign": "Khu du lịch Núi Bà Đen",
@@ -17,49 +17,52 @@
         "benh-vien-cu-chi",
         "tram-xang-86-quoc-lo-22",
         "cong-ty-phan-bon-sinh-hoa-cu-chi",
-        "tram-xang-phuoc-hiep-1",
-        "doi-dien-truong-tieu-hoc-phuoc-hiep",
-        "cay-xang-phuoc-thanh",
-        "ubnd-xa-phuoc-thanh",
-        "nga-tu-phuoc-thanh",
         "quan-com-nam-hoang",
+        "tram-xang-phuoc-hiep-1",
         "duong-so-606",
         "doi-dien-ubnd-xa-phuoc-hiep",
+        "doi-dien-truong-tieu-hoc-phuoc-hiep",
+        "cay-xang-phuoc-thanh",
         "duong-622",
-        "khu-du-lich-nui-ba-den",
-        "tram-13092896382",
-        "tram-13092896388",
-        "tram-13092896389",
-        "tram-12625123702",
-        "tram-13092896390"
+        "ubnd-xa-phuoc-thanh",
+        "nga-tu-phuoc-thanh",
+        "khu-du-lich-nui-ba-den"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:30", "05:55", "06:20", "06:45", "07:10", "07:35", "08:00", "08:25", "08:50", "09:15", "09:40", "10:00", "10:20", "10:40", "11:05", "11:30", "11:55", "12:20", "12:45", "13:10", "13:35", "14:00", "14:25", "14:50", "15:15", "15:40", "16:05", "16:30", "16:55", "17:20", "17:45", "18:10", "18:35", "19:00"]
+        }
       ]
     },
     {
       "headsign": "Bến xe Củ Chi",
       "stops": [
-        "nga-tu-phuoc-thanh-2",
-        "ap-cay-trom",
-        "truong-tieu-hoc-phuoc-hiep",
-        "ubnd-xa-phuoc-hiep",
-        "cay-xang-tai-loc-3-2",
-        "cong-ty-phan-bon-sinh-hoa-co-khi",
-        "nga-ba-nguyen-thi-ranh-3",
-        "ben-xe-cu-chi-3",
-        "ben-xe-cu-chi",
         "khu-du-lich-nui-ba-den",
+        "nga-tu-phuoc-thanh-2",
         "ubnd-xa-phuoc-thanh-2",
         "duong-622-2",
         "cay-xang-phuoc-thanh-2",
+        "ap-cay-trom",
+        "truong-tieu-hoc-phuoc-hiep",
+        "ubnd-xa-phuoc-hiep",
         "cay-xang-phuoc-thanh-3",
         "duong-so-606-2",
+        "cay-xang-tai-loc-3-2",
         "quan-com-nam-hoang-2",
+        "cong-ty-phan-bon-sinh-hoa-co-khi",
+        "nga-ba-nguyen-thi-ranh-3",
+        "benh-vien-cu-chi-2",
+        "benh-vien-da-khoa-khu-vuc-cu-chi",
+        "ben-xe-cu-chi-3",
         "cho-cu-chi",
-        "tram-13092896383",
-        "tram-13092896384",
-        "tram-13092896385",
-        "tram-13092896386",
-        "tram-13092896387",
-        "benh-vien-da-khoa-khu-vuc-cu-chi"
+        "ben-xe-cu-chi"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["02:55", "03:20", "03:45", "04:10", "04:35", "05:00", "05:25", "05:50", "06:15", "06:40", "07:05", "07:30", "07:55", "08:20", "08:45", "09:10", "09:35", "10:00", "10:25", "10:50", "11:15", "11:40", "12:05", "12:30", "12:55", "13:20", "13:45", "14:10", "14:35", "15:00", "15:30", "16:00", "16:30", "17:00"]
+        }
       ]
     }
   ]

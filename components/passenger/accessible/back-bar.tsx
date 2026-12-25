@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useRef } from 'react'
 import { ArrowLeft, Volume2 } from 'lucide-react'
 
 type Props = {
@@ -9,6 +10,9 @@ type Props = {
 }
 
 export function BackBar({ title, onBack, onRepeat }: Props) {
+  // Put a screen reader on the new screen's title instead of leaving it on a button that is gone.
+  const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => heading.current?.focus(), [])
   return (
     <div className="mb-4 flex items-center gap-3">
       <button
@@ -19,7 +23,9 @@ export function BackBar({ title, onBack, onRepeat }: Props) {
       >
         <ArrowLeft className="size-9" strokeWidth={2.6} aria-hidden="true" />
       </button>
-      <h1 className="flex-1 text-3xl font-extrabold leading-tight">{title}</h1>
+      <h1 ref={heading} tabIndex={-1} className="flex-1 text-3xl font-extrabold leading-tight outline-none">
+        {title}
+      </h1>
       <button
         type="button"
         onClick={onRepeat}

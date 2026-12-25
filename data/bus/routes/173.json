@@ -1,0 +1,77 @@
+{
+  "number": "173",
+  "name": "Trung tâm Côn Đảo - Cỏ Ống",
+  "operator": "Công ty Cổ phần Tập đoàn Côn Đảo",
+  "color": "#00FF00",
+  "firstDeparture": "04:15",
+  "lastDeparture": "19:00",
+  "headwayMinutes": [10, 15],
+  "fareVnd": 12000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 421",
+  "directions": [
+    {
+      "headsign": "Cỏ Ống",
+      "stops": [
+        "cho-con-dao",
+        "buu-dien-con-dao",
+        "toa-an-con-dao",
+        "cang-tau-khach-con-dao",
+        "sai-gon-con-dao-resort",
+        "the-secret-con-dao",
+        "trai-phu-tuong",
+        "nghia-trang-hang-keo",
+        "so-lo-voi",
+        "nga-3-phan-chu-trinh",
+        "dat-doc",
+        "six-senses-con-dao",
+        "mui-chan-chim",
+        "mui-tau-be",
+        "yen-spa",
+        "tram-cung-cap-nuoc",
+        "mieu-ba-phi-yen-co-ong",
+        "mieu-cau",
+        "bai-dam-trau",
+        "kdc-van-hoa-so-1",
+        "cang-hang-khong-con-dao"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:15", "04:30", "04:45", "05:00", "05:15", "05:30", "05:45", "06:00", "06:15", "06:30", "06:45", "07:00", "07:15", "07:30", "07:45", "07:55", "08:05", "08:15", "08:25", "08:40", "08:55", "09:10", "09:25", "09:40", "09:55", "10:10", "10:25", "10:40", "10:55", "11:10", "11:25", "11:40", "11:55", "12:10", "12:25", "12:40", "12:55", "13:10", "13:20", "13:30", "13:40", "13:55", "14:10", "14:25", "14:40", "14:55", "15:10", "15:20", "15:30", "15:45", "16:00", "16:15", "16:30", "16:45", "17:00", "17:15", "17:30", "17:45", "18:00", "18:15"]
+        }
+      ]
+    },
+    {
+      "headsign": "Trung tâm Côn Đảo",
+      "stops": [
+        "cang-hang-khong-con-dao",
+        "kdc-van-hoa-so-1-2",
+        "mieu-cau",
+        "bai-dam-trau",
+        "mieu-ba-phi-yen-co-ong-2",
+        "tram-cung-cap-nuoc-2",
+        "yen-spa-2",
+        "mui-tau-be-2",
+        "mui-chan-chim-2",
+        "six-senses-con-dao-2",
+        "dat-doc-2",
+        "duong-tay-bac",
+        "so-lo-voi-2",
+        "nghia-trang-hang-keo-2",
+        "trai-phu-tuong-2",
+        "the-secret-con-dao-2",
+        "sai-gon-con-dao-resort-2",
+        "cang-tau-khach-con-dao-2",
+        "toa-an-con-dao-2",
+        "phong-kinh-te-ha-tang-do-thi-dac-khu-con-dao",
+        "cho-con-dao"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:30", "05:45", "06:00", "06:15", "06:30", "06:45", "07:00", "07:15", "07:25", "07:35", "07:50", "08:05", "08:20", "08:35", "08:50", "09:05", "09:20", "09:35", "09:50", "10:05", "10:20", "10:35", "10:50", "11:05", "11:15", "11:25", "11:35", "11:45", "12:00", "12:15", "12:30", "12:45", "13:00", "13:15", "13:30", "13:45", "13:55", "14:05", "14:15", "14:30", "14:45", "15:00", "15:15", "15:30", "15:45", "16:00", "16:15", "16:30", "16:45", "17:00", "17:15", "17:30", "17:45", "18:00", "18:15", "18:30", "18:45", "19:00"]
+        }
+      ]
+    }
+  ]
+}

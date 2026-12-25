@@ -1,13 +1,13 @@
 {
   "number": "104",
   "name": "Bến xe An Sương - Bến xe buýt Văn Thánh",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#db2777",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#13EAC9",
   "firstDeparture": "04:30",
   "lastDeparture": "22:00",
-  "headwayMinutes": [6, 20],
+  "headwayMinutes": [6, 15],
   "fareVnd": 6000,
-  "source": "OpenStreetMap relation 17529268, 17529269 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 15",
   "directions": [
     {
       "headsign": "Bến xe buýt Văn Thánh",
@@ -17,8 +17,8 @@
         "chua-lac-quang-2",
         "chua-vinh-phuoc-2",
         "cau-tham-luong-sieu-thi-thien-hoa-2",
-        "det-thanh-cong",
-        "khu-cong-nghiep-tan-binh-2",
+        "tram-det-thanh-cong",
+        "tram-kcn-tan-binh",
         "nga-ba-che-lan-vien-2",
         "dai-liet-si-2",
         "thuong-uyen",
@@ -48,15 +48,24 @@
         "cho-hang-xanh",
         "dai-hoc-hutech-2",
         "khu-du-lich-van-thanh-2",
+        "toa-nha-pearl-plaza",
         "cau-sai-gon-2",
         "cong-vien-cau-sai-gon",
         "cau-sai-gon",
+        "toa-nha-pearl-plaza-2",
         "ben-xe-buyt-van-thanh"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:30", "04:45", "05:00", "05:10", "05:20", "05:30", "05:40", "05:50", "05:56", "06:02", "06:08", "06:14", "06:22", "06:30", "06:38", "06:46", "06:54", "07:02", "07:10", "07:18", "07:26", "07:34", "07:42", "07:52", "08:02", "08:12", "08:22", "08:32", "08:42", "08:52", "09:02", "09:12", "09:22", "09:32", "09:42", "09:52", "10:02", "10:12", "10:22", "10:32", "10:42", "10:52", "11:00", "11:08", "11:16", "11:24", "11:32", "11:40", "11:48", "11:58", "12:08", "12:18", "12:28", "12:38", "12:48", "12:58", "13:08", "13:18", "13:28", "13:38", "13:48", "13:58", "14:08", "14:18", "14:28", "14:38", "14:48", "14:58", "15:08", "15:18", "15:28", "15:38", "15:48", "15:58", "16:08", "16:16", "16:24", "16:32", "16:40", "16:48", "16:56", "17:04", "17:12", "17:20", "17:30", "17:40", "17:50", "18:00", "18:10", "18:20", "18:30", "18:40", "18:50", "19:00", "19:10", "19:20", "19:30", "19:45", "20:00", "20:15", "20:30", "20:45", "21:00", "21:15", "21:30"]
+        }
       ]
     },
     {
       "headsign": "Bến xe An Sương",
       "stops": [
+        "ben-xe-buyt-van-thanh",
         "khu-du-lich-van-thanh",
         "dai-hoc-hutech",
         "tram-xang-dau-dien-bien-phu",
@@ -73,15 +82,18 @@
         "nga-tu-thich-quang-duc-2",
         "nga-tu-phan-xich-long-2",
         "nga-tu-phu-nhuan",
+        "cong-an-quan-phu-nhuan-2",
         "sieu-thi-big-c-2",
         "san-van-dong-quan-khu-7",
         "vong-xoay-lang-cha-ca",
         "maximark-cong-hoa-2",
         "nha-hat-quan-doi",
+        "duong-18e",
         "cong-ty-lo-hoi-2",
-        "nga-tu-hoang-hoa-tham",
+        "nga-tu-hoang-hoa-tham-2",
         "nga-ba-binh-gia-3",
         "etown-2",
+        "bai-hau-can-2",
         "thuong-uyen-2",
         "mui-tau-cong-hoa",
         "nga-ba-che-lan-vien",
@@ -92,13 +104,14 @@
         "chua-lac-quang",
         "biti-s",
         "ben-xe-an-suong",
-        "ben-xe-an-suong-3",
-        "duong-so-14",
-        "cong-an-quan-phu-nhuan-2",
-        "hoang-dieu-2-2",
-        "ben-xe-buyt-van-thanh",
-        "duong-18e",
-        "bai-hau-can-2"
+        "ben-xe-an-suong-2",
+        "ben-xe-an-suong-3"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:30", "05:40", "05:50", "06:00", "06:10", "06:20", "06:26", "06:32", "06:38", "06:44", "06:52", "07:00", "07:08", "07:16", "07:24", "07:32", "07:40", "07:48", "07:56", "08:04", "08:12", "08:22", "08:32", "08:42", "08:52", "09:02", "09:12", "09:22", "09:32", "09:42", "09:52", "10:02", "10:12", "10:22", "10:32", "10:42", "10:52", "11:02", "11:12", "11:22", "11:30", "11:38", "11:46", "11:54", "12:02", "12:10", "12:18", "12:28", "12:38", "12:48", "12:58", "13:08", "13:18", "13:28", "13:38", "13:48", "13:58", "14:08", "14:18", "14:28", "14:38", "14:48", "14:58", "15:08", "15:18", "15:28", "15:38", "15:48", "15:58", "16:08", "16:18", "16:28", "16:38", "16:44", "16:50", "16:56", "17:02", "17:08", "17:16", "17:24", "17:32", "17:40", "17:50", "18:00", "18:10", "18:20", "18:30", "18:40", "18:50", "19:00", "19:10", "19:20", "19:30", "19:40", "19:52", "20:04", "20:16", "20:28", "20:40", "21:00", "21:20", "21:40", "22:00"]
+        }
       ]
     }
   ]

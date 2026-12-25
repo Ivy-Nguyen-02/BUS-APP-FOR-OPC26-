@@ -1,13 +1,13 @@
 {
   "number": "152",
-  "name": "Khu dân cư Trung Sơn - Bến Thành - Sân bay Tân Sơn Nhất",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#dc2626",
+  "name": "Khu dân cư Trung Sơn - Bến Thành - Sân bay Tân Sơn Nhất",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#FF796C",
   "firstDeparture": "05:00",
   "lastDeparture": "22:00",
   "headwayMinutes": [12, 20],
   "fareVnd": 5000,
-  "source": "OpenStreetMap relation 17540733, 17540734 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 37",
   "directions": [
     {
       "headsign": "Sân bay Tân Sơn Nhất",
@@ -16,16 +16,18 @@
         "thao-loan-plaza",
         "thao-loan-plaza-2",
         "vong-xoay-cau-him-lam",
-        "truong-tieu-hoc-rach-ong",
+        "truong-rach-ong",
         "truong-trung-hoc-co-so-duong-ba-trac",
         "cho-nancy-2",
         "tong-cong-ty-samco-2",
         "phong-canh-sat-phong-chay-chua-chay",
         "ho-hao-hon",
         "benh-vien-rang-ham-mat-3",
+        "rap-tran-hung-dao",
         "ky-tuc-xa-tran-hung-dao-2",
         "nguyen-kim",
         "tram-trung-chuyen-ham-nghi-3",
+        "nam-ky-khoi-nghia",
         "cho-cu",
         "den-tho-an-giao",
         "le-thanh-ton",
@@ -36,23 +38,26 @@
         "dien-bien-phu-3",
         "vo-thi-sau-2",
         "nha-thieu-nhi-thanh-pho",
-        "vien-pasteur",
+        "vien-pasteur-2",
         "tran-quoc-toan",
         "ly-chinh-thang",
         "chua-vinh-nghiem",
         "nga-tu-tran-huy-lieu",
         "trung-tam-van-hoa-quan-phu-nhuan",
-        "cong-xe-lua",
-        "benh-vien-quan-phu-nhuan",
+        "cong-xe-lua-2",
+        "benh-vien-quan-phu-nhuan-2",
         "cay-xang-quan-khu-7",
         "san-van-dong-quan-khu-7",
         "quan-vuon-dua",
         "song-day",
         "parkson-truong-son",
-        "san-bay-quoc-te-tan-son-nhat",
-        "rap-tran-hung-dao",
-        "sacombank-head-office",
-        "nam-ky-khoi-nghia"
+        "san-bay-quoc-te-tan-son-nhat"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:18", "05:33", "05:48", "06:03", "06:15", "06:27", "06:39", "06:51", "07:03", "07:15", "07:27", "07:39", "07:51", "08:03", "08:15", "08:27", "08:39", "08:51", "09:03", "09:18", "09:33", "09:48", "10:03", "10:18", "10:33", "10:48", "11:03", "11:15", "11:27", "11:39", "11:51", "12:06", "12:21", "12:36", "12:51", "13:06", "13:21", "13:36", "13:51", "14:06", "14:21", "14:36", "14:51", "15:06", "15:21", "15:36", "15:48", "16:00", "16:12", "16:24", "16:36", "16:48", "17:00", "17:12", "17:27", "17:42", "17:57", "18:12", "18:27", "18:42", "18:57", "19:12", "19:30", "19:48", "20:06", "20:24", "20:42", "21:00", "21:20", "21:40", "22:00"]
+        }
       ]
     },
     {
@@ -66,20 +71,20 @@
         "vong-xoay-lang-cha-ca",
         "bao-tang-mien-dong",
         "cay-xang-quan-khu-7-2",
-        "benh-vien-quan-phu-nhuan-2",
-        "cong-xe-lua-2",
+        "benh-vien-quan-phu-nhuan",
+        "cong-xe-lua",
         "trung-tam-van-hoa-quan-phu-nhuan-2",
         "nga-tu-tran-huy-lieu-2",
         "chua-vinh-nghiem-2",
         "tran-quoc-toan-2",
-        "vien-pasteur-2",
+        "vien-pasteur",
         "dien-bien-phu-4",
         "co-opmart-nguyen-dinh-chieu",
         "truong-trung-hoc-pho-thong-le-quy-don",
         "toa-an-nhan-dan-thanh-pho",
         "chua-ong",
         "truong-cao-dang-ky-thuat-cao-thang-2",
-        "tram-trung-chuyen-ham-nghi-4",
+        "tram-trung-chuyen-tren-duong-ham-nghi-2",
         "khach-san-new-world",
         "nguyen-thi-nghia-2",
         "tran-hung-dao-2",
@@ -93,6 +98,12 @@
         "truong-tieu-hoc-rach-ong-2",
         "vong-xoay-cau-him-lam-2",
         "khu-dan-cu-trung-son"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:18", "05:36", "05:51", "06:06", "06:21", "06:36", "06:48", "07:00", "07:12", "07:24", "07:36", "07:48", "08:00", "08:12", "08:24", "08:36", "08:48", "09:00", "09:12", "09:27", "09:42", "09:57", "10:12", "10:27", "10:42", "10:57", "11:12", "11:24", "11:36", "11:48", "12:00", "12:15", "12:30", "12:45", "13:00", "13:15", "13:30", "13:45", "14:00", "14:15", "14:30", "14:45", "15:00", "15:15", "15:30", "15:42", "15:54", "16:06", "16:18", "16:30", "16:42", "16:54", "17:06", "17:18", "17:30", "17:45", "18:00", "18:15", "18:30", "18:45", "19:00", "19:15", "19:30", "19:48", "20:06", "20:24", "20:42", "21:00", "21:20", "21:40", "22:00"]
+        }
       ]
     }
   ]

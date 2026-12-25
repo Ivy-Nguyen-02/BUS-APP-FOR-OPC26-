@@ -1,0 +1,38 @@
+{
+  "number": "DL05",
+  "name": "Bến xe buýt Sài Gòn - Tân Định",
+  "operator": "Công ty CP VT DL&amp;TT Viet BigBus",
+  "color": "#FF6600",
+  "firstDeparture": "08:00",
+  "lastDeparture": "22:00",
+  "headwayMinutes": [60, 60],
+  "fareVnd": 450000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 406",
+  "directions": [
+    {
+      "headsign": "Tân Định",
+      "stops": [
+        "ben-xe-buyt-sai-gon",
+        "nguyen-thi-nghia",
+        "calmette",
+        "ben-nha-rong",
+        "ben-bach-dang-2",
+        "dai-hoc-khoa-hoc-xa-hoi-nhan-van",
+        "lang-ong-ba-chieu-2",
+        "cong-vien-le-van-tam-2",
+        "bao-tang-chung-tich-chien-tranh",
+        "dinh-doc-lap-2",
+        "nha-tho-duc-ba",
+        "nha-hat-thanh-pho-3",
+        "le-loi-2",
+        "ben-xe-buyt-sai-gon"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00"]
+        }
+      ]
+    }
+  ]
+}

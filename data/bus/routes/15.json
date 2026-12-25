@@ -1,13 +1,13 @@
 {
   "number": "15",
   "name": "Chợ Phú Định - Đầm Sen",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#ea580c",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#FF028D",
   "firstDeparture": "04:45",
   "lastDeparture": "21:00",
   "headwayMinutes": [10, 18],
   "fareVnd": 6000,
-  "source": "OpenStreetMap relation 17379415, 17379416 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 34",
   "directions": [
     {
       "headsign": "Đầm Sen",
@@ -17,10 +17,10 @@
         "truong-trung-hoc-co-so-binh-dong",
         "cho-kien-duc",
         "nhua-cho-lon",
-        "ben-phu-dinh",
+        "ben-phu-dinh-2",
         "chua-vien-giac",
         "nhua-long-thanh",
-        "vo-van-kiet",
+        "vo-van-kiet-2",
         "chua-sung-quang",
         "cho-khu-pho-2",
         "nga-tu-an-lac",
@@ -40,7 +40,7 @@
         "benh-vien-binh-tan-809-huong-lo-2",
         "thach-cao-thanh-tai",
         "truong-binh-tri",
-        "589-huong-lo-2",
+        "589",
         "497-huong-lo-2",
         "cho-nga-tu-bon-xa",
         "nga-tu-bon-xa",
@@ -50,14 +50,20 @@
         "truong-trung-hoc-co-so-hoang-dieu",
         "thuy-ta",
         "ben-xe-buyt-dam-sen"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:45", "05:03", "05:18", "05:33", "05:48", "06:00", "06:12", "06:22", "06:32", "06:42", "06:52", "07:04", "07:16", "07:28", "07:40", "07:52", "08:07", "08:22", "08:37", "08:52", "09:07", "09:22", "09:37", "09:52", "10:07", "10:22", "10:37", "10:52", "11:07", "11:22", "11:37", "11:52", "12:07", "12:22", "12:37", "12:52", "13:10", "13:28", "13:46", "14:04", "14:19", "14:34", "14:49", "15:04", "15:19", "15:34", "15:49", "16:04", "16:16", "16:28", "16:40", "16:50", "17:00", "17:10", "17:20", "17:30", "17:45", "18:00", "18:15", "18:30", "18:45", "19:00", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30", "20:45", "21:00"]
+        }
       ]
     },
     {
       "headsign": "Chợ Phú Định",
       "stops": [
-        "dam-sen-2",
-        "nga-tu-hoa-binh-3",
         "ben-xe-buyt-dam-sen",
+        "nga-tu-hoa-binh-3",
+        "dam-sen-2",
         "truong-tieu-hoc-hoa-binh",
         "dam-sen",
         "chua-hue-quang",
@@ -77,26 +83,32 @@
         "nghia-trang-binh-tan",
         "ba-hom",
         "tinh-lo-10",
+        "nha-sach-tan-tao-2",
         "khu-cong-nghiep-tan-tao-2",
         "cong-ty-pouyuen-2",
         "cong-ty-hai-thanh-2",
-        "tram-dien-phu-lam-2",
+        "tram-dien-quoc-lo-1a",
         "cong-an-quan-binh-tan",
+        "ho-hoc-lam",
         "big-c-ho-hoc-lam-2",
         "nga-tu-an-lac-2",
         "cho-khu-pho-2-2",
-        "chua-sung-quang-2",
+        "chua-sung-quang-3",
         "khu-dan-cu-huong-lo-5",
         "nhua-long-thanh-2",
         "chua-vien-giac-2",
-        "ben-phu-dinh-2",
+        "ben-phu-dinh",
         "nhua-cho-lon-2",
         "cho-kien-duc-2",
         "dinh-phong-phu",
-        "truong-trung-hoc-pho-thong-nang-khieu-the-duc-th-2",
-        "cho-phu-dinh",
-        "nha-sach-tan-tao-2",
-        "ho-hoc-lam"
+        "truong-nguyen-thi-dinh",
+        "cho-phu-dinh"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:45", "05:03", "05:18", "05:33", "05:43", "05:53", "06:03", "06:13", "06:25", "06:37", "06:49", "07:01", "07:13", "07:25", "07:40", "07:55", "08:10", "08:25", "08:40", "08:55", "09:10", "09:25", "09:40", "09:55", "10:10", "10:25", "10:40", "10:55", "11:10", "11:25", "11:40", "11:55", "12:10", "12:25", "12:40", "12:55", "13:13", "13:31", "13:49", "14:07", "14:22", "14:37", "14:52", "15:07", "15:22", "15:37", "15:52", "16:04", "16:16", "16:28", "16:40", "16:50", "17:00", "17:10", "17:20", "17:30", "17:45", "18:00", "18:15", "18:30", "18:45", "19:00", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30", "20:45", "21:00"]
+        }
       ]
     }
   ]

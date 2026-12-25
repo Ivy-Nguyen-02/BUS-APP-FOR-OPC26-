@@ -1,19 +1,20 @@
 {
   "number": "159",
   "name": "Ga Văn Thánh - Điện Biên Phủ - Ga Tân Cảng",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#ca8a04",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#FFCC99",
   "firstDeparture": "05:00",
   "lastDeparture": "22:00",
   "headwayMinutes": [10, 30],
   "fareVnd": 5000,
-  "source": "OpenStreetMap relation 18444375 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 344",
   "directions": [
     {
       "headsign": "Ga Tân Cảng",
       "stops": [
         "ga-van-thanh",
         "ga-van-thanh-2",
+        "toa-nha-pearl-plaza",
         "cau-sai-gon-2",
         "cong-vien-cau-sai-gon",
         "cau-sai-gon",
@@ -29,7 +30,14 @@
         "dai-hoc-hong-bang-2",
         "vong-xoay-hang-xanh-2",
         "dai-hoc-hutech-2",
-        "khu-du-lich-van-thanh-2"
+        "khu-du-lich-van-thanh-2",
+        "ga-van-thanh"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:30", "06:00", "06:10", "06:20", "06:30", "06:40", "06:50", "07:00", "07:10", "07:20", "07:30", "07:40", "07:50", "08:00", "08:10", "08:20", "08:30", "08:45", "09:00", "09:15", "09:30", "09:45", "10:00", "10:15", "10:30", "10:45", "11:00", "11:10", "11:20", "11:30", "11:40", "11:50", "12:00", "12:10", "12:20", "12:30", "12:40", "12:50", "13:05", "13:20", "13:35", "13:50", "14:05", "14:20", "14:35", "14:50", "15:05", "15:20", "15:30", "15:40", "15:50", "16:00", "16:10", "16:20", "16:30", "16:40", "16:50", "17:00", "17:10", "17:20", "17:30", "17:40", "17:50", "18:00", "18:15", "18:30", "18:45", "19:00", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30", "20:45", "21:00", "21:30", "22:00"]
+        }
       ]
     }
   ]

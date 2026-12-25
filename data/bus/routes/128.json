@@ -1,43 +1,50 @@
 {
   "number": "128",
   "name": "Tân Điền - An Nghĩa",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#65a30d",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#0000FF",
   "firstDeparture": "05:00",
   "lastDeparture": "20:00",
-  "headwayMinutes": [8, 50],
+  "headwayMinutes": [8, 40],
   "fareVnd": 6000,
-  "source": "OpenStreetMap relation 17538272, 17538273 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 179",
   "directions": [
     {
       "headsign": "An Nghĩa",
       "stops": [
         "tan-dien",
+        "de-soai-rap-2",
         "nga-ba-ly-nhon-3",
-        "to-nhan-dan-24",
+        "dai-ly-bia-ron",
+        "to-nhan-dan-24-2",
         "to-nhan-dan-25",
         "cong-ong-tu-kinh",
-        "ben-do-rach-cat-vam-sac",
-        "nga-ba-ly-nhon-4",
-        "truong-trung-hoc-co-so-doi-lau",
-        "cay-xang-cam-thanh",
-        "ly-nhon",
-        "ly-nhon-2",
-        "tram-kiem-lam-tac-ca-chay-1",
-        "tram-dung-chan-1",
-        "nga-ba-ly-nhon-2",
-        "nga-ba-an-thoi-dong-2",
-        "tam-thon-hiep",
-        "an-nghia",
-        "dai-ly-bia-ron",
         "ly-nhon-3",
         "ly-nhon-4",
+        "ben-do-rach-cat-vam-sac",
         "ly-nhon-5",
-        "ly-nhon-6",
+        "nga-3-ly-nhon-2",
+        "ly-nhon-17",
         "ly-nhon-7",
+        "truong-thcs-doi-lau",
         "ly-nhon-8",
+        "cay-xang-cam-thanh-3",
         "ly-nhon-9",
-        "ly-nhon-10"
+        "ly-nhon",
+        "ly-nhon-10",
+        "tram-kiem-lam-tac-ca-chay-1",
+        "ly-nhon-2",
+        "tram-dung-chan-1",
+        "nga-3-ly-nhon",
+        "nga-ba-an-thoi-dong-2",
+        "tam-thon-hiep",
+        "an-nghia"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:10", "05:18", "05:26", "05:34", "05:42", "05:50", "05:58", "06:06", "06:14", "06:44", "07:14", "07:44", "08:14", "08:44", "09:14", "09:44", "10:14", "10:44", "11:14", "11:32", "11:40", "11:48", "11:56", "12:04", "12:12", "12:20", "12:28", "12:36", "13:00", "13:30", "14:00", "14:40", "15:20", "16:00", "16:40", "17:20", "18:00", "18:40", "19:20", "20:00"]
+        }
       ]
     },
     {
@@ -45,31 +52,37 @@
       "stops": [
         "an-nghia",
         "rung-sac-13",
-        "nga-ba-an-thoi-dong",
+        "nga-3-an-thoi-dong",
         "nga-ba-ly-nhon",
         "tram-dung-chan-1-2",
-        "tram-kiem-lam-tac-ca-chay-1-2",
         "ly-nhon-11",
-        "ly-nhon-12",
-        "cay-xang-cam-thanh-2",
-        "truong-trung-hoc-co-so-doi-lau-2",
-        "duong-van-hanh",
-        "ben-do-rach-cat-vam-sac-2",
-        "cong-ong-tu-kinh-2",
-        "to-nhan-dan-25-2",
-        "to-nhan-dan-24-2",
-        "tram-y-te-xa-ly-nhon",
-        "tan-dien",
+        "tram-kiem-lam-tac-ca-chay-1-2",
         "ly-nhon-13",
+        "ly-nhon-12",
         "ly-nhon-14",
+        "cay-xang-cam-thanh-4",
         "ly-nhon-15",
+        "truong-thcs-doi-lau-2",
         "ly-nhon-16",
-        "ly-nhon-17",
+        "ly-nhon-6",
+        "duong-van-hanh",
         "ly-nhon-18",
+        "ben-do-rach-cat-vam-sac-2",
         "trai-yen-sao",
         "de-soai-rap",
+        "cong-ong-tu-kinh-2",
+        "to-nhan-dan-25-2",
+        "to-nhan-dan-24-3",
         "dai-ly-bia-ron-2",
-        "nga-3-duong-so-8"
+        "tram-y-te-xa-ly-nhon",
+        "nga-3-duong-so-8",
+        "tan-dien"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:30", "06:00", "06:30", "07:00", "07:30", "08:00", "08:30", "09:00", "09:30", "10:00", "10:20", "10:32", "10:40", "10:48", "10:56", "11:04", "11:12", "11:20", "11:28", "11:48", "12:18", "12:48", "13:18", "13:48", "14:18", "14:48", "15:18", "15:48", "16:03", "16:11", "16:19", "16:27", "16:35", "16:43", "16:51", "17:00", "17:40", "18:20", "19:10", "20:00"]
+        }
       ]
     }
   ]
