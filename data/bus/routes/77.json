@@ -1,0 +1,100 @@
+{
+  "number": "77",
+  "name": "Đồng Hòa - Cần Thạnh",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#7E1E9C",
+  "firstDeparture": "05:00",
+  "lastDeparture": "20:00",
+  "headwayMinutes": [10, 30],
+  "fareVnd": 6000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 117",
+  "directions": [
+    {
+      "headsign": "Cần Thạnh",
+      "stops": [
+        "dinh-dong-hoa",
+        "phuong-nam-2",
+        "tru-dien-t245t",
+        "quan-cafe-207",
+        "cua-hang-ga-chay",
+        "dinh-ong-phuoc",
+        "tap-hoa-xuan-tung",
+        "nghia-trang-long-hoa",
+        "canh-buom",
+        "dinh-long-thanh",
+        "ubnd-xa-long-hoa-3",
+        "cua-hang-vinh-tien",
+        "huy-hoang",
+        "cay-xang-duc-thanh-2",
+        "doi-dien-cho-hoa-hiep",
+        "180-luong-van-nho",
+        "benh-vien-huyen-can-gio-3",
+        "giong-chay",
+        "truong-trung-hoc-pho-thong-can-thanh",
+        "dai-liet-si-5",
+        "trung-tam-bdct-duyen-hai-cu",
+        "nga-ba-le-hung-yen",
+        "duyen-hai",
+        "benh-vien-huyen-can-gio",
+        "dang-van-kieu",
+        "truong-tieu-hoc-can-thanh",
+        "le-trong-man",
+        "coopmart-dao-cu",
+        "tac-xuat",
+        "tac-xuat-2",
+        "doi-dien-cafe-hoai-niem",
+        "tac-xuat-3",
+        "tru-dien-t09t",
+        "tac-xuat-4",
+        "tac-xuat-5",
+        "ben-xe-buyt-can-gio"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:30", "05:40", "05:50", "06:00", "06:10", "06:20", "06:30", "07:00", "07:30", "08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "10:40", "10:50", "11:00", "11:10", "11:20", "11:30", "11:40", "11:50", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:10", "16:20", "16:30", "16:40", "16:50", "17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00"]
+        }
+      ]
+    },
+    {
+      "headsign": "Đồng Hòa",
+      "stops": [
+        "ben-xe-buyt-can-gio",
+        "coopmart-dao-cu-2",
+        "le-trong-man-2",
+        "truong-tieu-hoc-can-thanh-2",
+        "dang-van-kieu-2",
+        "benh-vien-huyen-can-gio-2",
+        "duyen-hai-2",
+        "nga-ba-le-hung-yen-2",
+        "trung-tam-bdct-duyen-hai-2",
+        "doi-dien-dai-liet-si",
+        "truong-thpt-can-thanh",
+        "doi-dien-truong-thcs-can-thanh",
+        "benh-vien-huyen-can-gio-4",
+        "truong-tieu-hoc-hoa-hiep",
+        "luong-van-nho",
+        "cay-xang-duc-thanh",
+        "huy-hoang-2",
+        "nha-van-hoa-long-thanh",
+        "ubnd-xa-long-thanh",
+        "dinh-long-thanh-2",
+        "canh-buom-2",
+        "nghia-trang-long-hoa-2",
+        "tap-hoa-xuan-tung-2",
+        "dinh-ong-phuoc-2",
+        "cua-hang-ga-chay-2",
+        "quan-cafe-207-2",
+        "duyen-hai-3",
+        "phuong-nam-3",
+        "dinh-dong-hoa"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:30", "05:40", "05:50", "06:00", "06:10", "06:20", "06:30", "07:00", "07:30", "08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "10:40", "10:50", "11:00", "11:10", "11:20", "11:30", "11:40", "11:50", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:10", "16:20", "16:30", "16:40", "16:50", "17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00"]
+        }
+      ]
+    }
+  ]
+}

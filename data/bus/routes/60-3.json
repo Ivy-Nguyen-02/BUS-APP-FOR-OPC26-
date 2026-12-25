@@ -1,0 +1,104 @@
+{
+  "number": "60-3",
+  "name": "Bến xe Miền Đông (cũ) - Khu Công nghiệp Nhơn Trạch",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#FFB07C",
+  "firstDeparture": "04:45",
+  "lastDeparture": "18:00",
+  "headwayMinutes": [25, 30],
+  "fareVnd": 6000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 82",
+  "directions": [
+    {
+      "headsign": "Khu Công nghiệp Nhơn Trạch",
+      "stops": [
+        "ben-xe-mien-dong",
+        "nga-tu-nguyen-xi",
+        "nga-tu-chu-van-an",
+        "cau-dinh-bo-linh",
+        "tram-xang-dau-dinh-bo-linh",
+        "cho-hang-xanh",
+        "dai-hoc-hutech-2",
+        "khu-du-lich-van-thanh-2",
+        "toa-nha-pearl-plaza",
+        "cau-sai-gon-2",
+        "ga-thao-dien",
+        "thao-dien",
+        "ga-an-phu-2",
+        "cat-lai",
+        "ga-phuoc-long",
+        "nga-tu-tay-hoa-rmk",
+        "tram-xay-dung",
+        "ga-binh-thai",
+        "nga-4-binh-thai",
+        "trung-tam-xuc-tien-thuong-mai-va-dau-tu-thanh-ph",
+        "be-tong-hai-au-2",
+        "ga-metro-thu-duc-2",
+        "nga-tu-thu-duc-2",
+        "nga-4-thu-duc-duong-tan-lap-1",
+        "duong-truong-van-thanh",
+        "tram-hutech-khu-cong-nghe-cao",
+        "ga-khu-cong-nghe-cao",
+        "cau-vuot-tram-2",
+        "suoi-tien",
+        "nghia-trang-liet-si-thanh-pho",
+        "ben-xe-mien-dong-moi-2",
+        "cong-ty-nam-han",
+        "khu-tuong-niem-cac-vua-hung",
+        "tram-xang-hiep-phu",
+        "nga-ba-tan-van",
+        "ben-xe-kcn-nhon-trach"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:45", "05:10", "05:35", "06:00", "06:30", "07:00", "07:30", "07:55", "08:20", "08:50", "09:20", "09:50", "10:15", "10:40", "11:05", "11:35", "12:05", "12:35", "13:00", "13:25", "13:50", "14:20", "14:50", "15:20", "15:45", "16:10", "16:35", "17:05", "17:35", "18:00"]
+        }
+      ]
+    },
+    {
+      "headsign": "Bến xe Miền Đông (cũ)",
+      "stops": [
+        "ben-xe-kcn-nhon-trach",
+        "chung-cu-samsora-riverside",
+        "cong-ty-tnhh-thuan-thanh-tam",
+        "cong-ty-dosan",
+        "cong-ty-co-phan-duc-khai",
+        "dai-hoc-an-ninh-nhan-dan",
+        "truong-giao-duc-quoc-phong",
+        "khu-dl-suoi-tien",
+        "khu-cong-nghe-cao",
+        "xa-lo-ha-noi",
+        "cong-ty-cocacola-3",
+        "nga-tu-thu-duc",
+        "ga-metro-thu-duc",
+        "be-tong-hai-au",
+        "doi-dien-uy-ban-nhan-dan-quan-9-cu",
+        "nga-tu-binh-thai",
+        "ga-binh-thai-2",
+        "nga-tu-tay-hoa-rmk-2",
+        "ga-phuoc-long-2",
+        "cat-lai-2",
+        "sieu-thi-mega-market",
+        "ga-an-phu",
+        "thao-dien-2",
+        "ga-thao-dien-2",
+        "cau-sai-gon",
+        "toa-nha-pearl-plaza-2",
+        "khu-du-lich-van-thanh",
+        "dai-hoc-hutech",
+        "hang-xanh",
+        "dai-liet-si",
+        "cong-ra-ben-xe-mien-dong-1",
+        "cong-vao-ben-xe-mien-dong",
+        "ben-xe-mien-dong"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:45", "05:10", "05:35", "06:00", "06:30", "07:00", "07:30", "07:55", "08:20", "08:50", "09:20", "09:50", "10:15", "10:40", "11:05", "11:35", "12:05", "12:35", "13:00", "13:25", "13:50", "14:20", "14:50", "15:20", "15:45", "16:10", "16:35", "17:05", "17:35", "18:00"]
+        }
+      ]
+    }
+  ]
+}

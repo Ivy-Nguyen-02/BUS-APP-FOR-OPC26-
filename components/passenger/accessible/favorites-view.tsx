@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { FAVORITE_TRIPS, type Trip } from '@/lib/bus-data'
+import { useSavedTrips } from '@/lib/persistent-store'
 import { parseSpokenNumber, speak, useSpeechRecognition } from '@/lib/speech'
 import { cn } from '@/lib/utils'
 import { BackBar } from './back-bar'
@@ -10,8 +11,8 @@ import { MicButton } from './mic-button'
 
 const TILE_COLORS: A11yColor[] = ['yellow', 'green', 'blue', 'orange', 'purple']
 
-function listSpeech() {
-  const list = FAVORITE_TRIPS.map((t, i) => `Số ${i + 1}: ${t.name}`).join('. ')
+function listSpeech(trips: Trip[]) {
+  const list = trips.map((t, i) => `Số ${i + 1}: ${t.name}`).join('. ')
   return `Lộ trình yêu thích. ${list}. Hãy nói số lộ trình bạn muốn đi.`
 }
 
@@ -19,29 +20,34 @@ type Props = { onSelect: (trip: Trip) => void; onBack: () => void }
 
 export function FavoritesView({ onSelect, onBack }: Props) {
   const { supported, listening, transcript, start } = useSpeechRecognition()
+  const [saved] = useSavedTrips()
+  // The built-in trips first, then the ones the rider saved from the voice guide.
+  const trips = [...FAVORITE_TRIPS, ...saved]
+  const tripsRef = useRef(trips)
   const startRef = useRef(start)
   const onSelectRef = useRef(onSelect)
 
   useEffect(() => {
     startRef.current = start
     onSelectRef.current = onSelect
+    tripsRef.current = trips
   })
 
   function listen() {
     const ok = startRef.current((text) => {
       const n = parseSpokenNumber(text)
-      const trip = n ? FAVORITE_TRIPS[n - 1] : undefined
+      const trip = n ? tripsRef.current[n - 1] : undefined
       if (trip) {
         onSelectRef.current(trip)
       } else {
-        speak(`Không nhận ra số. Bạn có ${FAVORITE_TRIPS.length} lộ trình, hãy nhấn micro và nói lại.`)
+        speak(`Không nhận ra số. Bạn có ${tripsRef.current.length} lộ trình, hãy nhấn micro và nói lại.`)
       }
     })
     if (!ok) speak('Trình duyệt này chưa hỗ trợ nhận giọng nói. Hãy chạm vào số lộ trình trên màn hình.')
   }
 
   useEffect(() => {
-    speak(listSpeech(), {
+    speak(listSpeech(tripsRef.current), {
       onEnd: () => {
         if (supported) listen()
       },
@@ -51,11 +57,11 @@ export function FavoritesView({ onSelect, onBack }: Props) {
 
   return (
     <div className="flex flex-1 flex-col">
-      <BackBar title="Lộ trình yêu thích" onBack={onBack} onRepeat={() => speak(listSpeech())} />
+      <BackBar title="Lộ trình yêu thích" onBack={onBack} onRepeat={() => speak(listSpeech(trips))} />
 
       <ol className="flex flex-col gap-3">
-        {FAVORITE_TRIPS.map((trip, i) => (
-          <li key={trip.id}>
+        {trips.map((trip, i) => (
+          <li key={`${trip.id}.${trip.name}`}>
             <button
               type="button"
               onClick={() => onSelect(trip)}

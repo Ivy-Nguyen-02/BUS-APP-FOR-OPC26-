@@ -1,0 +1,113 @@
+{
+  "number": "84",
+  "name": "Bến xe buýt Chợ Lớn - Tân Túc",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#15B01A",
+  "firstDeparture": "04:40",
+  "lastDeparture": "19:30",
+  "headwayMinutes": [12, 20],
+  "fareVnd": 6000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 124",
+  "directions": [
+    {
+      "headsign": "Tân Túc",
+      "stops": [
+        "ben-xe-cho-lon-3",
+        "truong-tieu-hoc-vo-van-tan",
+        "lo-sieu",
+        "cay-go",
+        "tan-hoa",
+        "cau-ong-buong",
+        "vong-xoay-phu-lam",
+        "cu-xa-phu-lam",
+        "ho-boi-phu-lam",
+        "cong-vien-phu-lam",
+        "vong-xoay-kinh-duong-vuong",
+        "ben-xe-mien-tay",
+        "428-kinh-duong-vuong",
+        "benh-vien-trieu-an",
+        "hang-duong",
+        "sinco",
+        "hoa-hong-620-kinh-duong-vuong",
+        "an-lac-676-kinh-duong-vuong",
+        "thoi-trang-724-kinh-duong-vuong",
+        "bai-xe-phuong-trang",
+        "hung-nhon",
+        "duong-dinh-cuc",
+        "chua-tam-buu",
+        "benh-vien-huyen-binh-chanh",
+        "trung-tam-van-hoa-huyen-binh-chanh",
+        "thien-giang",
+        "tan-tuc",
+        "benh-vien-binh-chanh",
+        "trung-tam-y-te-huyen-binh-chanh",
+        "cau-cho-dem-2",
+        "chua-phuoc-an-2",
+        "bui-thanh-khiet-3",
+        "ubnd-thi-tran-tan-tuc-2",
+        "duong-dan-cao-toc-6",
+        "phuoc-hung-2",
+        "tan-lien-huong",
+        "cong-ty-dong-tam-3",
+        "tan-tuc-3"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:30", "05:45", "06:00", "06:12", "06:24", "06:36", "06:48", "07:00", "07:12", "07:27", "07:42", "07:57", "08:12", "08:27", "08:42", "08:57", "09:12", "09:27", "09:42", "09:57", "10:12", "10:27", "10:42", "10:57", "11:12", "11:27", "11:42", "11:57", "12:12", "12:27", "12:42", "12:57", "13:12", "13:27", "13:42", "13:57", "14:12", "14:27", "14:42", "14:57", "15:12", "15:27", "15:42", "15:57", "16:09", "16:21", "16:33", "16:45", "16:57", "17:09", "17:24", "17:39", "17:54", "18:10", "18:30", "18:50", "19:10", "19:30"]
+        }
+      ]
+    },
+    {
+      "headsign": "Bến xe buýt Chợ Lớn",
+      "stops": [
+        "tan-tuc-3",
+        "cong-ty-dong-tam-4",
+        "tan-lien-huong-2",
+        "phuoc-hung",
+        "duong-dan-cao-toc-7",
+        "uy-ban-thi-tran-tan-tuc",
+        "bui-thanh-khiet-2",
+        "chua-phuoc-an",
+        "cau-cho-dem",
+        "benh-vien-binh-chanh",
+        "trung-tam-y-te-huyen-binh-chanh",
+        "tan-tuc-2",
+        "thien-giang-2",
+        "trung-tam-van-hoa-huyen-binh-chanh-2",
+        "benh-vien-huyen-binh-chanh-2",
+        "chua-tam-buu-2",
+        "nguyen-huu-tri-2",
+        "duong-dinh-cuc-2",
+        "hung-nhan",
+        "tran-dai-nghia",
+        "cau-an-lac",
+        "hoa-hong-771-kinh-duong-vuong",
+        "hang-duong-703-kinh-duong-vuong",
+        "uy-ban",
+        "lam-thanh",
+        "ten-lua-251-kinh-duong-vuong",
+        "benh-vien-trieu-an-2",
+        "ben-xe-mien-tay-2",
+        "cho-an-lac",
+        "kinh-duong-vuong",
+        "cong-vien-phu-lam-2",
+        "ho-boi-phu-lam-2",
+        "cu-xa-phu-lam-2",
+        "vong-xoay-phu-lam-2",
+        "cau-ong-buong-2",
+        "acb-hong-bang",
+        "truong-nguyen-duc-canh",
+        "chua-nam-pho-da",
+        "lo-sieu-2",
+        "ben-xe-cho-lon-3"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:40", "04:55", "05:07", "05:19", "05:31", "05:43", "05:55", "06:07", "06:19", "06:34", "06:49", "07:04", "07:19", "07:34", "07:49", "08:04", "08:19", "08:34", "08:49", "09:04", "09:19", "09:34", "09:49", "10:04", "10:19", "10:34", "10:49", "11:04", "11:19", "11:34", "11:49", "12:04", "12:19", "12:34", "12:49", "13:04", "13:19", "13:34", "13:49", "14:04", "14:19", "14:34", "14:49", "15:04", "15:16", "15:28", "15:40", "15:52", "16:04", "16:16", "16:28", "16:40", "16:55", "17:10", "17:25", "17:40", "17:55", "18:10", "18:25", "18:40"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+'use client'
+
+import { useState, useTransition } from 'react'
+import { CameraOff, Check, Eye, Loader2, TriangleAlert, UsersRound } from 'lucide-react'
+import { acknowledgeAssistance } from '@/app/tai-xe/actions'
+import { CROWD_LABEL } from '@/lib/crowd'
+import type { AssistanceRequestView, LiveVehicle } from '@/lib/live-types'
+import { cn } from '@/lib/utils'
+
+const LOAD_TONE = {
+  low: 'bg-emerald-600 text-white',
+  medium: 'bg-emerald-600 text-white',
+  high: 'bg-amber-400 text-amber-950',
+  overload: 'bg-red-600 text-white',
+} as const
+
+function minutesAgo(iso: string) {
+  const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000))
+  return minutes === 0 ? 'vừa xong' : `${minutes} phút trước`
+}
+
+function OnboardLoad({ vehicle }: { vehicle: LiveVehicle | undefined }) {
+  if (!vehicle) {
+    return (
+      <div className="flex items-center gap-3 rounded-2xl border bg-white p-4 text-sm text-muted-foreground">
+        <CameraOff className="size-6 shrink-0" aria-hidden="true" />
+        Camera trên xe chưa gửi dữ liệu.
+      </div>
+    )
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      <div className={cn('flex items-center gap-4 rounded-2xl p-4', LOAD_TONE[vehicle.level])} aria-live="polite">
+        <UsersRound className="size-10 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+        <div className="leading-tight">
+          <p className="text-sm font-semibold">Khách trên xe · {CROWD_LABEL[vehicle.level]}</p>
+          <p className="text-3xl font-extrabold tabular-nums">
+            {vehicle.passengers}
+            <span className="text-base font-semibold opacity-80"> / {vehicle.capacity} chỗ</span>
+          </p>
+        </div>
+      </div>
+      {vehicle.level === 'overload' && (
+        <p role="alert" className="flex items-center gap-2 rounded-xl bg-red-100 px-4 py-3 text-sm font-bold text-red-900">
+          <TriangleAlert className="size-5 shrink-0" aria-hidden="true" />
+          Xe quá tải: không đón thêm khách cho đến khi có người xuống.
+        </p>
+      )}
+      {vehicle.cameraBlocked && (
+        <p role="alert" className="flex items-center gap-2 rounded-xl bg-amber-100 px-4 py-3 text-sm font-bold text-amber-900">
+          <CameraOff className="size-5 shrink-0" aria-hidden="true" />
+          Camera trên xe đang bị che. Số khách có thể không chính xác.
+        </p>
+      )}
+    </div>
+  )
+}
+
+function AssistanceList({ requests }: { requests: AssistanceRequestView[] }) {
+  const [pending, startTransition] = useTransition()
+  const [busyId, setBusyId] = useState<number | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  if (requests.length === 0) return null
+
+  function acknowledge(id: number) {
+    setBusyId(id)
+    setError(null)
+    startTransition(async () => {
+      const res = await acknowledgeAssistance(id)
+      setBusyId(null)
+      if (!res.ok) setError(res.error)
+    })
+  }
+
+  return (
+    <section aria-labelledby="assistance-title" className="overflow-hidden rounded-2xl border-2 border-orange-400 bg-white">
+      <h2 id="assistance-title" className="flex items-center gap-2 bg-orange-100 px-4 py-2 text-sm font-bold text-orange-900">
+        <Eye className="size-4" aria-hidden="true" />
+        Hành khách khiếm thị cần hỗ trợ lên xe
+      </h2>
+      <ul className="divide-y">
+        {requests.map((r) => (
+          <li key={r.id} className="flex items-center gap-3 px-4 py-2.5">
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-semibold">{r.stopName}</p>
+              <p className="text-xs text-muted-foreground">Gửi {minutesAgo(r.createdAt)}</p>
+            </div>
+            {r.status === 'acknowledged' ? (
+              <span className="flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-sm font-bold text-emerald-700">
+                <Check className="size-4" aria-hidden="true" />
+                Đã nhận
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => acknowledge(r.id)}
+                disabled={pending}
+                className="flex items-center gap-1.5 rounded-lg bg-orange-500 px-3 py-2 text-sm font-bold text-white disabled:opacity-70"
+              >
+                {busyId === r.id ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Check className="size-4" aria-hidden="true" />}
+                Xác nhận
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {error && <p className="border-t px-4 py-2 text-sm font-semibold text-red-700">{error}</p>}
+    </section>
+  )
+}
+
+export function LivePanel({ vehicle, assistance }: { vehicle: LiveVehicle | undefined; assistance: AssistanceRequestView[] }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <AssistanceList requests={assistance} />
+      <OnboardLoad vehicle={vehicle} />
+    </div>
+  )
+}

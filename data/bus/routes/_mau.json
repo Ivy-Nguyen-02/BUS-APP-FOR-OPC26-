@@ -1,0 +1,14 @@
+{
+  "number": "99",
+  "name": "Điểm đầu – Điểm cuối",
+  "operator": "Tên đơn vị vận hành",
+  "color": "#2563eb",
+  "firstDeparture": "05:00",
+  "lastDeparture": "20:00",
+  "headwayMinutes": [10, 15],
+  "fareVnd": 7000,
+  "directions": [
+    { "headsign": "Điểm cuối", "stops": ["tram-a", "tram-b", "tram-c"] },
+    { "headsign": "Điểm đầu", "stops": ["tram-c-2", "tram-b-2", "tram-a-2"] }
+  ]
+}

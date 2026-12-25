@@ -1,0 +1,33 @@
+{
+  "number": "160",
+  "name": "Ga Văn Thánh - Vinhomes Central Park",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#FF99CC",
+  "firstDeparture": "05:00",
+  "lastDeparture": "22:00",
+  "headwayMinutes": [15, 20],
+  "fareVnd": 5000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 365",
+  "directions": [
+    {
+      "headsign": "Vinhomes Central Park",
+      "stops": [
+        "ga-van-thanh",
+        "ga-van-thanh-2",
+        "toa-nha-pearl-plaza",
+        "cau-sai-gon-2",
+        "toa-nha-landmark-81",
+        "doi-dien-toa-nha-park-3-vinhomes-central-park",
+        "cong-vien-cau-sai-gon",
+        "cau-sai-gon",
+        "ga-van-thanh"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:20", "05:40", "06:00", "06:15", "06:30", "06:45", "07:00", "07:15", "07:30", "07:45", "08:00", "08:20", "08:40", "09:00", "09:20", "09:40", "10:00", "10:20", "10:40", "11:00", "11:15", "11:30", "11:45", "12:00", "12:20", "12:40", "13:00", "13:20", "13:40", "14:00", "14:20", "14:40", "15:00", "15:20", "15:40", "16:00", "16:15", "16:30", "16:45", "17:00", "17:15", "17:30", "17:45", "18:00", "18:20", "18:40", "19:00", "19:20", "19:40", "20:00", "20:20", "20:40", "21:00", "21:20", "21:40", "22:00"]
+        }
+      ]
+    }
+  ]
+}

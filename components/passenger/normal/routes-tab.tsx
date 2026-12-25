@@ -2,23 +2,24 @@
 
 import { useState } from 'react'
 import { Clock, Search, Star, Ticket, Timer } from 'lucide-react'
-import { BUS_ROUTES, type BusRoute } from '@/lib/bus-data'
+import type { BusRoute } from '@/lib/bus-data'
 import { useFavoriteRoutes } from '@/lib/persistent-store'
 import { cn } from '@/lib/utils'
 import { RouteBadge } from './route-badge'
 
 type Props = {
+  routes: BusRoute[]
   selectedRoute: string | null
   onSelectRoute: (route: string) => void
   onlyFavorites?: boolean
 }
 
-export function RoutesTab({ selectedRoute, onSelectRoute, onlyFavorites }: Props) {
+export function RoutesTab({ routes: allRoutes, selectedRoute, onSelectRoute, onlyFavorites }: Props) {
   const [query, setQuery] = useState('')
   const [favorites, setFavorites] = useFavoriteRoutes()
 
   const normalized = query.trim().toLowerCase()
-  const routes = BUS_ROUTES.filter((route) => {
+  const routes = allRoutes.filter((route) => {
     if (onlyFavorites && !favorites.includes(route.number)) return false
     if (!normalized) return true
     return route.number.includes(normalized) || route.name.toLowerCase().includes(normalized)
@@ -45,7 +46,7 @@ export function RoutesTab({ selectedRoute, onSelectRoute, onlyFavorites }: Props
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Tìm số tuyến hoặc tên tuyến"
-            className="h-12 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
+            className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
           />
         </div>
       )}

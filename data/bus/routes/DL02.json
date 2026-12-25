@@ -1,0 +1,65 @@
+{
+  "number": "DL02",
+  "name": "Bến xe buýt Sài Gòn - Gia Định",
+  "operator": "Công ty Cổ phần du lịch Việt Nam - Hà Nội",
+  "color": "#FF0000",
+  "firstDeparture": "09:00",
+  "lastDeparture": "17:30",
+  "headwayMinutes": [30, 30],
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 371",
+  "directions": [
+    {
+      "headsign": "Gia Định",
+      "stops": [
+        "ben-xe-buyt-sai-gon",
+        "ton-that-tung",
+        "nguyen-thi-nghia",
+        "truong-ernst-thalmann",
+        "tram-trung-chuyen-tren-duong-ham-nghi",
+        "tram-13423562484",
+        "tram-13423562485",
+        "cho-xom-chieu-2",
+        "dai-hoc-luat-2",
+        "ben-nha-rong",
+        "ben-bach-dang-2",
+        "cong-truong-me-linh",
+        "nha-hat-thanh-pho-4",
+        "nha-hat-thanh-pho-3",
+        "le-loi-2",
+        "nguyen-hue-2",
+        "nha-hat-thanh-pho",
+        "benh-vien-nhi-dong-2",
+        "buu-dien-thanh-pho",
+        "khach-san-sofitel",
+        "bao-tang-lich-su-viet-nam",
+        "dai-hoc-khoa-hoc-xa-hoi-nhan-van",
+        "san-van-dong-hoa-lu",
+        "mac-dinh-chi-2",
+        "hai-ba-trung",
+        "tran-cao-van",
+        "ho-con-rua",
+        "san-phan-dinh-phung",
+        "bao-tang-chung-tich-chien-tranh",
+        "tran-quoc-thao-2",
+        "dai-hoc-mo-thanh-pho-hcm",
+        "nguyen-thi-minh-khai-2",
+        "san-van-dong-tao-dan",
+        "thu-khoa-huan",
+        "nguyen-thi-nghia-2",
+        "nguyen-thi-nghia-3",
+        "chua-ba-an",
+        "cong-vien-tao-dan",
+        "nha-van-hoa-lao-dong-3",
+        "dinh-doc-lap-2",
+        "nha-tho-duc-ba",
+        "ben-xe-buyt-sai-gon"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30"]
+        }
+      ]
+    }
+  ]
+}

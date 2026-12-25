@@ -1,0 +1,98 @@
+{
+  "number": "86",
+  "name": "Bến Thành - Đại học Tôn Đức Thắng - Nhơn Đức",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#15B01A",
+  "firstDeparture": "05:00",
+  "lastDeparture": "19:00",
+  "headwayMinutes": [12, 20],
+  "fareVnd": 6000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 126",
+  "directions": [
+    {
+      "headsign": "Nhơn Đức",
+      "stops": [
+        "ben-xe-buyt-sai-gon",
+        "ton-that-tung",
+        "ky-tuc-xa-tran-hung-dao-2",
+        "nguyen-kim",
+        "tram-trung-chuyen-ham-nghi-10",
+        "bao-tang-my-thuat",
+        "calmette",
+        "chua-anh-linh",
+        "truong-trung-hoc-co-so-van-don",
+        "hoang-dieu-2",
+        "khanh-hoi",
+        "ho-boi-quan-4-2",
+        "cau-kenh-te-2",
+        "nga-3-tan-quy",
+        "sieu-thi-lotte-mart-nguyen-huu-tho",
+        "dai-hoc-canh-sat-2",
+        "dai-hoc-ton-duc-thang-3",
+        "tra-my",
+        "chung-cu-new-sai-gon",
+        "tram-xang",
+        "mam-non-anh-quoc",
+        "dao-su-tich-2",
+        "ngoc-lam-2",
+        "benh-vien-huyen-nha-be-4",
+        "thu-lieu-2",
+        "pham-huu-lau-6",
+        "truong-nguyen-van-quy",
+        "bach-hoa-xanh",
+        "nha-tro-anh-my-nha-be",
+        "doi-dien-so-939",
+        "dai-hoc-tai-nguyen-va-moi-truong-thanh-pho"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:30", "05:42", "05:54", "06:06", "06:18", "06:30", "06:45", "07:00", "07:15", "07:30", "07:45", "08:00", "08:15", "08:30", "08:45", "09:00", "09:15", "09:30", "09:45", "10:00", "10:15", "10:30", "10:45", "11:00", "11:15", "11:30", "11:42", "11:54", "12:06", "12:18", "12:30", "12:45", "13:00", "13:20", "13:40", "14:00", "14:20", "14:40", "15:00", "15:15", "15:30", "15:45", "16:00", "16:15", "16:30", "16:45", "17:00", "17:20", "17:40", "18:00", "18:20", "18:40", "19:00"]
+        }
+      ]
+    },
+    {
+      "headsign": "Bến Thành",
+      "stops": [
+        "dai-hoc-tai-nguyen-va-moi-truong-thanh-pho",
+        "so-939",
+        "nha-tro-anh-my-nha-be-2",
+        "nha-thuoc-long-kien",
+        "truong-nguyen-van-quy-2",
+        "pham-huu-lau-8",
+        "thu-lieu",
+        "benh-vien-huyen-nha-be-3",
+        "ngoc-lam",
+        "dao-su-tich",
+        "mam-non-anh-quoc-2",
+        "tram-xang-2",
+        "tra-my-2",
+        "dai-hoc-ton-duc-thang-4",
+        "dai-hoc-canh-sat",
+        "sieu-thi-lotte-mart-nguyen-huu-tho-2",
+        "nga-ba-tan-quy-5",
+        "cau-kinh-te",
+        "ho-boi-quan-4",
+        "chung-cu-tan-vinh",
+        "hoang-dieu",
+        "cau-ong-lanh",
+        "nguyen-kim",
+        "tram-trung-chuyen-ham-nghi-10",
+        "cho-cu",
+        "cho-cu-2",
+        "truong-cao-dang-ky-thuat-cao-thang",
+        "tram-trung-chuyen-ham-nghi-2",
+        "khach-san-new-world-2",
+        "nguyen-thi-nghia-3",
+        "ton-that-tung-2",
+        "ben-xe-buyt-sai-gon"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:20", "05:40", "06:00", "06:15", "06:30", "06:45", "07:00", "07:15", "07:30", "07:45", "08:00", "08:15", "08:30", "08:45", "09:00", "09:15", "09:30", "09:45", "10:00", "10:15", "10:30", "10:42", "10:54", "11:06", "11:18", "11:30", "11:45", "12:00", "12:15", "12:30", "12:45", "13:00", "13:20", "13:40", "14:00", "14:20", "14:40", "15:00", "15:15", "15:30", "15:45", "16:00", "16:12", "16:24", "16:36", "16:48", "17:00", "17:15", "17:30", "17:45", "18:00", "18:20", "18:40", "19:00"]
+        }
+      ]
+    }
+  ]
+}

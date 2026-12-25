@@ -1,0 +1,84 @@
+{
+  "number": "127",
+  "name": "An Thới Đông - Ngã ba Bà Xán",
+  "operator": "Công ty TNHH Dịch vụ Vận tải sinh thái Vinbus",
+  "color": "#0000FF",
+  "firstDeparture": "05:00",
+  "lastDeparture": "20:00",
+  "headwayMinutes": [8, 30],
+  "fareVnd": 6000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 178",
+  "directions": [
+    {
+      "headsign": "Ngã ba Bà Xán",
+      "stops": [
+        "an-thoi-dong",
+        "truong-tieu-hoc-an-thoi-dong",
+        "tru-dien-atd-52-duong-an-thoi-dong",
+        "rach-giong",
+        "truong-trung-hoc-co-so-an-thoi-dong-2",
+        "an-thoi-dong-2",
+        "rung-sac-12",
+        "tam-thon-hiep",
+        "truong-an-nghia",
+        "tam-thon-hiep-2",
+        "thuan-yen",
+        "de-an-hoa-2",
+        "de-n1",
+        "truong-trung-hoc-co-so-tam-thon-hiep",
+        "nguyen-cong-bao",
+        "nguyen-cong-bao-2",
+        "tru-dien-th2-2-duong-nguyen-cong-bao",
+        "dinh-xa-tam-thon-hiep",
+        "nha-van-hoa-ap-tran-hung-dao",
+        "cong-hung-dao",
+        "cau-tac-tay-den",
+        "ba-xan-2",
+        "doi-5",
+        "nghia-trang-binh-khanh-2",
+        "nga-ba-ba-xan-2"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:30", "05:45", "05:57", "06:07", "06:15", "06:23", "06:31", "06:39", "06:49", "06:59", "07:11", "07:23", "07:38", "08:08", "08:38", "09:08", "09:38", "09:53", "10:05", "10:17", "10:27", "10:37", "10:47", "10:57", "11:07", "11:17", "11:27", "11:39", "11:51", "12:03", "12:13", "12:23", "12:31", "12:39", "12:47", "12:55", "13:05", "13:17", "13:32", "14:02", "14:32", "15:02", "15:32", "15:47", "15:59", "16:09", "16:17", "16:25", "16:33", "16:41", "16:51", "17:03", "17:15", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00"]
+        }
+      ]
+    },
+    {
+      "headsign": "An Thới Đông",
+      "stops": [
+        "nga-ba-ba-xan-2",
+        "nghia-trang-binh-khanh-3",
+        "doi-5-2",
+        "ba-xan-3",
+        "cau-tac-tay-den-2",
+        "cong-hung-dao-2",
+        "nha-van-hoa-ap-tran-hung-dao-2",
+        "dinh-xa-tam-thon-hiep-2",
+        "nguyen-cong-bao-3",
+        "nguyen-cong-bao-2-2",
+        "truong-trung-hoc-co-so-tam-thon-hiep-2",
+        "duong-de-n1-2",
+        "de-an-hoa",
+        "thuan-yen-2",
+        "tam-thon-hiep-3",
+        "truong-trung-hoc-pho-thong-an-nghia-2",
+        "rung-sac-13",
+        "cot-dien-3-21-duong-an-thoi-dong",
+        "an-thoi-dong-3",
+        "truong-trung-hoc-co-so-an-thoi-dong",
+        "tru-den-atd-43-1-duong-an-thoi-dong",
+        "doi-dien-tru-dien-atd-52-duong-an-thoi-dong",
+        "truong-tieu-hoc-an-thoi-dong-2",
+        "an-thoi-dong"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:30", "05:45", "05:57", "06:07", "06:15", "06:23", "06:31", "06:39", "06:49", "06:59", "07:11", "07:23", "07:38", "08:08", "08:38", "09:08", "09:38", "09:53", "10:05", "10:17", "10:27", "10:37", "10:47", "10:57", "11:07", "11:17", "11:27", "11:39", "11:51", "12:03", "12:13", "12:23", "12:31", "12:39", "12:47", "12:55", "13:05", "13:17", "13:32", "14:02", "14:32", "15:02", "15:32", "15:47", "15:59", "16:09", "16:17", "16:25", "16:33", "16:41", "16:51", "17:03", "17:15", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00"]
+        }
+      ]
+    }
+  ]
+}

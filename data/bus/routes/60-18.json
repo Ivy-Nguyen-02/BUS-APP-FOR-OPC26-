@@ -1,0 +1,97 @@
+{
+  "number": "60-18",
+  "name": "Khu du lịch Đại Nam - Khu du lịch sinh thái Vườn Xoài",
+  "operator": "Hợp tác xã Vận tải - Dịch vụ - Du lịch Đồng Nai",
+  "color": "#FFFFFF",
+  "firstDeparture": "06:00",
+  "lastDeparture": "16:30",
+  "headwayMinutes": [70, 70],
+  "fareVnd": 15000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 423",
+  "directions": [
+    {
+      "headsign": "Khu du lịch sinh thái Vườn Xoài",
+      "stops": [
+        "khu-du-lich-dai-nam",
+        "so-1123-ql-13",
+        "showroom-phuoc-ceramic",
+        "nga-ba-dai-lo-binh-duong-nguyen-duc-thuan-2",
+        "so-621-phong-cscd-tinh-binh-duong",
+        "thu-vien-tinh-binh-duong",
+        "benh-vien-da-khoa-tinh-binh-duong",
+        "benh-vien-da-khoa-tinh-binh-duong-2",
+        "thu-vien-tinh-binh-duong-2",
+        "cho-cay-dua-3",
+        "benh-vien-phu-san-nhi-binh-duong",
+        "chua-ba-thien-hau-2",
+        "doi-dien-cong-vien-phu-cuong",
+        "nha-sach-binh-minh",
+        "dai-liet-si-phuong-chanh-nghia",
+        "nga-ba-lo-chen",
+        "dien-luc-binh-duong",
+        "ben-xe-khach-tinh-binh-duong",
+        "san-van-dong-go-dau-binh-duong-2",
+        "nha-van-hoa-tinh-binh-duong",
+        "doi-thanh-nien-xung-phong-tinh-binh-duong",
+        "nha-tho-phu-loi",
+        "ubnd-phuong-phu-hoa",
+        "cho-moi-phu-hoa",
+        "dai-tuong-niem-liet-si-phuong-phu-hoa",
+        "shijab",
+        "cong-ty-kim-huy",
+        "cong-ty-y-tuong",
+        "nha-hang-dinh-vien",
+        "nha-tho-ba-tra",
+        "doi-dien-mau-giao-nai-vang",
+        "mieu-ong-cu",
+        "tram-xang-dau-binh-hoang"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["06:00", "07:10", "08:20", "09:30", "10:40", "11:50", "13:00", "14:10", "15:20", "16:30"]
+        }
+      ]
+    },
+    {
+      "headsign": "Khu du lịch Đại Nam",
+      "stops": [
+        "tram-xang-dau-binh-hoang",
+        "mieu-ong-cu-doi-dien",
+        "mau-giao-nai-vang",
+        "truong-mau-giao-gan-nga-tu-binh-chuan",
+        "cong-ty-thep-viet-binh-duong",
+        "cach-nga-3-binh-quoi-100m",
+        "doi-dien-van-phong-khu-pho-binh-quoi",
+        "so-nha-615-phu-loi",
+        "bao-hiem-xa-hoi",
+        "san-van-dong-go-dau-binh-duong",
+        "ben-xe-khach-tinh-binh-duong-trung-tam-gdtx-binh",
+        "so-nha-1073",
+        "cua-hang-vi-tinh-chip",
+        "nga-ba-lo-chen-2",
+        "me-bau-sieu-thi-toc-sai-gon",
+        "doi-dien-nha-sach-binh-minh",
+        "cong-vien-phu-cuong",
+        "chua-ba-thien-hau",
+        "cho-cay-dua",
+        "thu-vien-tinh-binh-duong",
+        "benh-vien-da-khoa-tinh-binh-duong",
+        "benh-vien-da-khoa-tinh-binh-duong-2",
+        "thu-vien-tinh-binh-duong-2",
+        "nga-ba-dai-lo-binh-duong-nguyen-duc-thuan",
+        "dai-ly-xe-tay-ga-minh-hoang-phuong-hang-xe-yamah",
+        "truong-thpt-nguyen-dinh-chieu",
+        "cty-tnhh-kim-thanh-phat-2",
+        "nha-thuoc-duy-lam",
+        "khu-du-lich-dai-nam"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["06:00", "07:10", "08:20", "09:30", "10:40", "11:50", "13:00", "14:10", "15:20", "16:30"]
+        }
+      ]
+    }
+  ]
+}

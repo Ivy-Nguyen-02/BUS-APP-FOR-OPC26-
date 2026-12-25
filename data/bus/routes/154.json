@@ -1,0 +1,107 @@
+{
+  "number": "154",
+  "name": "Trường Đại học Quản lý và Công nghệ - Masteri An Phú",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#CCFFCC",
+  "firstDeparture": "05:05",
+  "lastDeparture": "22:10",
+  "headwayMinutes": [10, 20],
+  "fareVnd": 6000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 356",
+  "directions": [
+    {
+      "headsign": "Masteri An Phú",
+      "stops": [
+        "truong-dai-hoc-quan-ly-va-cong-nghe-thanh-pho-ho-2",
+        "truong-dai-hoc-quan-ly-va-cong-nghe-thanh-pho-ho-3",
+        "truong-trung-hoc-co-so-cat-lai-2",
+        "truong-mam-non-son-ca-2",
+        "chung-cu-citisoho-2",
+        "chung-cu-citihomes-2",
+        "san-bong-da-mini-nguyen-thi-dinh",
+        "khu-dan-cu-pho-dong",
+        "uy-ban-nhan-dan-phuong-cat-lai",
+        "cho-cay-xoai",
+        "cho-cay-xoai-2",
+        "257-le-van-thinh",
+        "benh-vien-quan-2",
+        "23-25-le-van-thinh",
+        "chung-cu-la-astoria-3",
+        "cong-ty-binh-an-2",
+        "nha-thieu-nhi-quan-2-2",
+        "truong-trung-hoc-co-so-giong-ong-to-2",
+        "duong-so-1-5",
+        "cau-giong-ong-to-2",
+        "the-sun-avenue-sav6",
+        "the-sun-avenue-sav3",
+        "chung-cu-duc-khai-r7",
+        "truong-chuyen-tran-dai-nghia",
+        "cong-vien-lo-e",
+        "truong-an-khanh",
+        "duong-h",
+        "sieu-thi-cho-lon",
+        "duong-nguyen-hoang",
+        "chung-cu-binh-khanh",
+        "truong-trung-hoc-pho-thong-thu-thiem",
+        "chung-cu-cao-oc-an-cu",
+        "sieu-thi-mega-market-an-phu",
+        "sieu-thi-mega-market",
+        "ga-an-phu",
+        "thao-dien-2",
+        "ga-thao-dien-2",
+        "ben-xe-buyt-da-cau-sai-gon"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:05", "05:20", "05:35", "05:45", "05:55", "06:05", "06:15", "06:25", "06:35", "06:45", "06:55", "07:05", "07:15", "07:25", "07:35", "07:45", "07:55", "08:10", "08:25", "08:40", "08:55", "09:10", "09:25", "09:40", "09:55", "10:10", "10:25", "10:40", "10:55", "11:05", "11:15", "11:25", "11:35", "11:45", "11:55", "12:10", "12:25", "12:40", "12:55", "13:10", "13:25", "13:40", "13:55", "14:10", "14:25", "14:40", "14:50", "15:00", "15:15", "15:30", "15:45", "16:00", "16:10", "16:20", "16:30", "16:40", "16:50", "17:00", "17:10", "17:20", "17:30", "17:40", "17:50", "18:05", "18:20", "18:35", "18:50", "19:05", "19:20", "19:35", "19:50", "20:05", "20:20", "20:35", "20:50", "21:05", "21:25", "21:45", "22:05"]
+        }
+      ]
+    },
+    {
+      "headsign": "Trường Đại học Quản lý và Công nghệ",
+      "stops": [
+        "ben-xe-buyt-da-cau-sai-gon",
+        "ga-thao-dien",
+        "thao-dien",
+        "ga-an-phu-2",
+        "sieu-thi-mega-market-an-phu-2",
+        "chung-cu-cao-oc-an-cu-2",
+        "truong-trung-hoc-pho-thong-thu-thiem-2",
+        "chung-cu-binh-khanh-2",
+        "cong-an-phuong-an-phu-2",
+        "phong-dao-tao-quan-2",
+        "duong-dong-van-cong-2",
+        "duong-so-56",
+        "duong-so-59",
+        "cau-giong-ong-to-2-2",
+        "duong-so-1-6",
+        "than-van-nhiep",
+        "truong-trung-hoc-co-so-giong-ong-to",
+        "nha-thieu-nhi-quan-2",
+        "cong-ty-binh-an",
+        "chung-cu-la-astoria",
+        "36-le-van-thinh",
+        "benh-vien-quan-2-2",
+        "176-le-van-thinh",
+        "cho-cay-xoai-3",
+        "cho-cay-xoai-4",
+        "uy-ban-nhan-dan-phuong-cat-lai-2",
+        "khu-dan-cu-pho-dong-2",
+        "chung-cu-citihomes",
+        "chung-cu-citisoho",
+        "ventura",
+        "truong-mam-non-son-ca",
+        "truong-trung-hoc-co-so-cat-lai",
+        "truong-dai-hoc-quan-ly-va-cong-nghe-thanh-pho-ho",
+        "truong-dai-hoc-quan-ly-va-cong-nghe-thanh-pho-ho-2"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:05", "05:20", "05:35", "05:50", "06:05", "06:20", "06:30", "06:40", "06:50", "07:00", "07:10", "07:20", "07:30", "07:40", "07:50", "08:00", "08:10", "08:25", "08:40", "08:55", "09:10", "09:25", "09:40", "09:55", "10:10", "10:25", "10:40", "10:55", "11:10", "11:20", "11:30", "11:40", "11:50", "12:00", "12:10", "12:25", "12:40", "12:55", "13:10", "13:25", "13:40", "13:55", "14:10", "14:25", "14:40", "14:55", "15:10", "15:25", "15:40", "15:55", "16:05", "16:15", "16:25", "16:35", "16:45", "16:55", "17:05", "17:15", "17:25", "17:35", "17:45", "17:55", "18:10", "18:25", "18:40", "18:55", "19:10", "19:25", "19:40", "19:55", "20:10", "20:25", "20:40", "20:55", "21:10", "21:25", "21:40", "21:55", "22:10"]
+        }
+      ]
+    }
+  ]
+}

@@ -55,6 +55,12 @@ export function createPersistentStore<T>(key: string, fallback: T) {
 
 export type EmergencyContact = { name: string; phone: string }
 
+/** How fast the voice guide reads: 'slow' | 'normal' | 'fast'. */
+export const useSpeechRatePreference = createPersistentStore<'slow' | 'normal' | 'fast'>('smartbus:speech-rate', 'normal')
+
+/** Trips the rider saved from the voice guide, shown after the built-in favourites. */
+export const useSavedTrips = createPersistentStore<import('./bus-data').Trip[]>('smartbus:saved-trips', [])
+
 export const useAccessibilityMode = createPersistentStore<boolean>('smartbus:a11y-mode', false)
 export const useEmergencyContact = createPersistentStore<EmergencyContact | null>(
   'smartbus:emergency-contact',
@@ -64,4 +70,18 @@ const DEFAULT_FAVORITE_ROUTES: string[] = ['08', '19']
 export const useFavoriteRoutes = createPersistentStore<string[]>(
   'smartbus:favorite-routes',
   DEFAULT_FAVORITE_ROUTES,
+)
+
+/** The boarding-help request this device sent, kept so it survives reloads. */
+export type AssistanceRequestRef = {
+  id: number
+  token: string
+  stopId: string
+  stopName: string
+  routeNumber: string
+  createdAt: string
+}
+export const useAssistanceRequest = createPersistentStore<AssistanceRequestRef | null>(
+  'smartbus:assistance-request',
+  null,
 )
