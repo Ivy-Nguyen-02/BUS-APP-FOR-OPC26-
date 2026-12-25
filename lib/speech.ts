@@ -3,15 +3,63 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 let lastMessage = ''
+let rate = 0.95
+
+// What is being said, for the on-screen caption (low vision, a noisy street, or no Vietnamese voice installed).
+let caption = ''
+const captionListeners = new Set<() => void>()
+function setCaption(text: string) {
+  caption = text
+  captionListeners.forEach((listener) => listener())
+}
+function subscribeCaption(listener: () => void) {
+  captionListeners.add(listener)
+  return () => {
+    captionListeners.delete(listener)
+  }
+}
+
+/** The sentence spoken last, to show on screen. */
+export function useSpokenCaption() {
+  return useSyncExternalStore(
+    subscribeCaption,
+    () => caption,
+    () => '',
+  )
+}
+
+export const SPEECH_RATES = { slow: 0.75, normal: 0.95, fast: 1.25 } as const
+export type SpeechRate = keyof typeof SPEECH_RATES
+export const SPEECH_RATE_LABEL: Record<SpeechRate, string> = { slow: 'Chậm', normal: 'Vừa', fast: 'Nhanh' }
+
+export function setSpeechRate(next: SpeechRate) {
+  rate = SPEECH_RATES[next] ?? SPEECH_RATES.normal
+}
+
+/** True while a sentence is still being read. */
+export function isSpeaking() {
+  return typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.speaking
+}
+
+/** True when the browser can read text aloud at all. */
+export function canSpeak() {
+  return typeof window !== 'undefined' && 'speechSynthesis' in window
+}
+
+/** Vibrate on phones that can: a short tap for a press, a pattern for an event the rider must not miss. */
+export function buzz(pattern: number | number[] = 30) {
+  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(pattern)
+}
 
 export const DEFAULT_HELP_MESSAGE =
-  'Màn hình có sáu nút lớn. Hàng thứ nhất: nút vàng là Lộ trình yêu thích, nút xanh lá là Về nhà. Hàng thứ hai: nút xanh dương là Dẫn đường, nút cam là Xe sắp đến. Hàng cuối: nút tím là Trợ giúp, nút đỏ là Gọi người thân.'
+  'Màn hình có sáu nút lớn và một nút dài ở dưới cùng. Hàng thứ nhất: nút vàng là Lộ trình yêu thích, nút xanh lá là Về nhà. Hàng thứ hai: nút xanh dương là Dẫn đường, nút cam là Xe sắp đến. Hàng thứ ba: nút tím là Trợ giúp, nút đỏ là Gọi người thân. Dưới cùng là nút đen Nói lệnh: nhấn rồi nói, ví dụ: về nhà, xe sắp đến, hoặc tên nơi bạn muốn đến.'
 
 type SpeakOptions = { onEnd?: () => void; remember?: boolean }
 
 export function speak(text: string, options: SpeakOptions = {}) {
   const { onEnd, remember = true } = options
   if (remember) lastMessage = text
+  setCaption(text)
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
     onEnd?.()
     return
@@ -22,7 +70,7 @@ export function speak(text: string, options: SpeakOptions = {}) {
   utterance.lang = 'vi-VN'
   const voice = synth.getVoices().find((v) => v.lang.toLowerCase().startsWith('vi'))
   if (voice) utterance.voice = voice
-  utterance.rate = 0.95
+  utterance.rate = rate
   utterance.onend = () => onEnd?.()
   utterance.onerror = () => onEnd?.()
   synth.speak(utterance)

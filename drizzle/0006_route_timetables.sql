@@ -1,0 +1,1 @@
+ALTER TABLE "route_directions" ADD COLUMN "timetables" jsonb;

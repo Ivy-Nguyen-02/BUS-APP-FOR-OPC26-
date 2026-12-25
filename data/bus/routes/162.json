@@ -1,0 +1,97 @@
+{
+  "number": "162",
+  "name": "Ga Thủ Đức - Chung cư Man Thiện - Ga Bình Thái",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#FFCC00",
+  "firstDeparture": "05:00",
+  "lastDeparture": "22:05",
+  "headwayMinutes": [10, 15],
+  "fareVnd": 5000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 362",
+  "directions": [
+    {
+      "headsign": "Ga Bình Thái",
+      "stops": [
+        "ga-thu-duc",
+        "trung-tam-phuc-vu-hanh-chinh-cong-tp-hcm-2",
+        "sieu-thi-coopmart-xa-lo-ha-noi",
+        "benh-vien-7c-truong-quan-y-2",
+        "cong-vien-ho-thi-tu",
+        "nga-tu-dinh-phong-phu",
+        "cho-hiep-phu",
+        "cho-tang-nhon-phu-a",
+        "benh-vien-quan-9",
+        "dai-hoc-giao-thong-van-tai",
+        "ky-tuc-xa-dai-hoc-su-pham-ky-thuat",
+        "chung-cu-c5",
+        "truong-mam-non-tuoi-hong",
+        "cong-vien-doan-ket",
+        "chung-cu-c3",
+        "hoc-vien-chinh-tri-hanh-chinh",
+        "hoc-vien-buu-chinh",
+        "nga-ba-le-van-viet",
+        "cho-hiep-phu-2",
+        "tram-y-te-phuong-hiep-phu-2",
+        "nha-sach-thanh-nghia-2",
+        "duong-sach-tp-thu-duc",
+        "kho-sam-cong-ty-gilimex",
+        "truong-trung-hoc-pho-thong-hoa-lu",
+        "cong-ty-may-viet-thang",
+        "chung-cu-centum-weath-complex",
+        "ban-quan-ly-duong-sat-do-thi-tp-hcm",
+        "uy-ban-nhan-dan-quan-9-cu",
+        "nga-tu-binh-thai-3",
+        "ga-metro-binh-thai",
+        "ben-xe-buyt-ga-metro-binh-thai"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:30", "05:45", "06:00", "06:10", "06:20", "06:30", "06:40", "06:50", "07:00", "07:10", "07:20", "07:30", "07:40", "07:50", "08:00", "08:15", "08:30", "08:45", "09:00", "09:15", "09:30", "09:45", "10:00", "10:15", "10:30", "10:45", "11:00", "11:10", "11:20", "11:30", "11:40", "11:50", "12:00", "12:15", "12:30", "12:45", "13:00", "13:15", "13:30", "13:45", "14:00", "14:15", "14:30", "14:45", "15:00", "15:15", "15:30", "15:45", "16:00", "16:10", "16:20", "16:30", "16:40", "16:50", "17:00", "17:10", "17:20", "17:30", "17:40", "17:50", "18:00", "18:15", "18:30", "18:45", "19:00", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30", "20:45", "21:00", "21:15", "21:30", "21:45", "22:00"]
+        }
+      ]
+    },
+    {
+      "headsign": "Ga Thủ Đức",
+      "stops": [
+        "ben-xe-buyt-ga-metro-binh-thai",
+        "ga-metro-binh-thai-2",
+        "nga-tu-binh-thai-4",
+        "trung-tam-xuc-tien-thuong-mai-va-dau-tu-thanh-ph-2",
+        "ban-quan-ly-duong-sat-do-thi-tp-hcm",
+        "chung-cu-centum-weath-complex-2",
+        "cong-ty-may-viet-thang-2",
+        "truong-trung-hoc-pho-thong-hoa-lu-2",
+        "kho-sam-cong-ty-gilimex-2",
+        "duong-sach-thanh-pho-thu-duc-2",
+        "cong-vien-ho-thi-tu",
+        "nga-tu-dinh-phong-phu",
+        "cho-hiep-phu",
+        "nga-ba-le-van-viet-2",
+        "hoc-vien-buu-chinh-2",
+        "hoc-vien-chinh-tri-hanh-chinh-2",
+        "chung-cu-c3-2",
+        "cong-vien-doan-ket-2",
+        "truong-mam-non-tuoi-hong-2",
+        "chung-cu-c5-2",
+        "dai-hoc-giao-thong-van-tai-2",
+        "benh-vien-quan-9-2",
+        "cho-tang-nhon-phu-a-2",
+        "cho-hiep-phu-2",
+        "tram-y-te-phuong-hiep-phu-2",
+        "nha-sach-thanh-nghia-2",
+        "benh-vien-7c-truong-quan-y-2-2",
+        "sieu-thi-coopmart-xa-lo-ha-noi-2",
+        "duong-chu-manh-trinh",
+        "ga-thu-duc-2",
+        "ga-thu-duc"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:05", "05:20", "05:35", "05:50", "06:05", "06:15", "06:25", "06:35", "06:45", "06:55", "07:05", "07:15", "07:25", "07:35", "07:45", "07:55", "08:05", "08:20", "08:35", "08:50", "09:05", "09:20", "09:35", "09:50", "10:05", "10:20", "10:35", "10:50", "11:05", "11:15", "11:25", "11:35", "11:45", "11:55", "12:05", "12:20", "12:35", "12:50", "13:05", "13:20", "13:35", "13:50", "14:05", "14:20", "14:35", "14:50", "15:05", "15:20", "15:35", "15:50", "16:05", "16:15", "16:25", "16:35", "16:45", "16:55", "17:05", "17:15", "17:25", "17:35", "17:45", "17:55", "18:05", "18:20", "18:35", "18:50", "19:05", "19:20", "19:35", "19:50", "20:05", "20:20", "20:35", "20:50", "21:05", "21:20", "21:35", "21:50", "22:05"]
+        }
+      ]
+    }
+  ]
+}

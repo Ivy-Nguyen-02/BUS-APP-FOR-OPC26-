@@ -1,0 +1,38 @@
+{
+  "number": "HS-05",
+  "name": "Hà Quang Vóc - Trường THPT Bình Khánh",
+  "operator": "Hợp tác xã Tân Tiến",
+  "color": "#33CCCC",
+  "firstDeparture": "06:05",
+  "lastDeparture": "17:18",
+  "headwayMinutes": [20, 375],
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 388",
+  "directions": [
+    {
+      "headsign": "Trường THPT Bình Khánh",
+      "stops": [
+        "ha-quang-voc",
+        "truong-thpt-binh-khanh"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["06:05", "12:20", "12:40"]
+        }
+      ]
+    },
+    {
+      "headsign": "Hà Quang Vóc",
+      "stops": [
+        "truong-thpt-binh-khanh",
+        "ha-quang-voc"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["09:20", "11:31", "15:02", "16:23", "16:48", "17:18"]
+        }
+      ]
+    }
+  ]
+}

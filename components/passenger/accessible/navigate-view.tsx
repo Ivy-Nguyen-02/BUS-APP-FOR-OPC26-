@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import { Search } from 'lucide-react'
-import { findTripForPlace, type Trip } from '@/lib/bus-data'
+import { KNOWN_DESTINATIONS, type Trip } from '@/lib/bus-data'
+import { findTripTo } from '@/lib/plan-client'
 import { speak, useSpeechRecognition } from '@/lib/speech'
 import { BackBar } from './back-bar'
 import { MicButton } from './mic-button'
@@ -14,10 +15,23 @@ type Props = { onFound: (trip: Trip) => void; onBack: () => void }
 export function NavigateView({ onFound, onBack }: Props) {
   const { supported, listening, transcript, start } = useSpeechRecognition()
   const [typed, setTyped] = useState('')
+  const [notFound, setNotFound] = useState<string | null>(null)
+
+  async function search(place: string) {
+    setNotFound(null)
+    speak(`Đang tìm đường đến ${place.trim()}.`, { remember: false })
+    const trip = await findTripTo(place)
+    if (trip) return onFound(trip)
+    // No route is made up for a place the guide does not know.
+    const message = `Chưa tìm được lộ trình đến ${place.trim()}. Hãy thử tên một trạm, bến xe, trường, bệnh viện hoặc chợ, ví dụ: ${KNOWN_DESTINATIONS.join(', ')}.`
+    setNotFound(message)
+    speak(message)
+  }
 
   function listen() {
+    setNotFound(null)
     const ok = start((text) => {
-      if (text.trim()) onFound(findTripForPlace(text))
+      if (text.trim()) void search(text)
       else speak('Không nghe rõ. Hãy nhấn micro và nói lại.')
     })
     if (!ok) speak('Trình duyệt này chưa hỗ trợ nhận giọng nói. Hãy nhờ người bên cạnh nhập địa điểm.')
@@ -36,13 +50,18 @@ export function NavigateView({ onFound, onBack }: Props) {
             {'"'}
           </p>
         )}
+        {notFound && (
+          <p className="text-center text-xl font-bold text-a11y-red" role="alert">
+            {notFound}
+          </p>
+        )}
       </div>
 
       {!supported && (
         <form
           onSubmit={(e) => {
             e.preventDefault()
-            if (typed.trim()) onFound(findTripForPlace(typed))
+            if (typed.trim()) void search(typed)
           }}
           className="mt-6 flex gap-3"
         >

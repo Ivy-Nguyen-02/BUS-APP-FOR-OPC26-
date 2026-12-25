@@ -1,0 +1,82 @@
+{
+  "number": "156",
+  "name": "Ga Bến Thành - Ga Hòa Hưng - Bệnh viện Mắt TP.HCM",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#00FF00",
+  "firstDeparture": "05:05",
+  "lastDeparture": "22:05",
+  "headwayMinutes": [15, 20],
+  "fareVnd": 5000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 347, 349",
+  "directions": [
+    {
+      "headsign": "Bệnh viện Mắt TP.HCM",
+      "stops": [
+        "ga-ben-thanh",
+        "nguyen-thi-nghia-3",
+        "ton-that-tung-2",
+        "truong-bui-thi-xuan",
+        "nguyen-dinh-chieu-5",
+        "dien-bien-phu-6",
+        "cao-thang-3",
+        "benh-vien-binh-dan",
+        "sieu-thi-maximark-2",
+        "vong-xoay-dan-chu",
+        "ga-hoa-hung",
+        "nguyen-thong",
+        "hoi-truong-thanh-uy",
+        "benh-vien-mat-thanh-pho-2",
+        "ho-xuan-huong",
+        "vo-van-tan-3",
+        "nguyen-thi-minh-khai-2",
+        "nha-van-hoa-lao-dong-3",
+        "san-van-dong-tao-dan",
+        "thu-khoa-huan",
+        "thu-vien-khoa-hoc-tong-hop",
+        "chua-ong",
+        "cho-ben-thanh",
+        "ga-ben-thanh"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:05", "05:25", "05:45", "06:05", "06:20", "06:35", "06:50", "07:05", "07:20", "07:35", "07:50", "08:05", "08:25", "08:45", "09:05", "09:25", "09:45", "10:05", "10:25", "10:45", "11:05", "11:20", "11:35", "11:50", "12:05", "12:25", "12:45", "13:05", "13:25", "13:45", "14:05", "14:25", "14:45", "15:05", "15:25", "15:45", "16:05", "16:20", "16:35", "16:50", "17:05", "17:20", "17:35", "17:50", "18:05", "18:25", "18:45", "19:05", "19:25", "19:45", "20:05", "20:25", "20:45", "21:05", "21:25", "21:45", "22:05"]
+        }
+      ]
+    },
+    {
+      "headsign": "Ga Hòa Hưng",
+      "stops": [
+        "ga-ben-thanh",
+        "chua-ba-an",
+        "cong-vien-tao-dan",
+        "nguyen-thi-dieu",
+        "truong-nguyen-thi-minh-khai",
+        "dien-bien-phu-7",
+        "so-xay-dung",
+        "nha-tho-dong-chua-cuu-the-2",
+        "nguyen-thong-2",
+        "ga-hoa-hung",
+        "ga-hoa-hung-2",
+        "rach-bung-binh",
+        "vong-xoay-dan-chu-2",
+        "sieu-thi-maximark-3",
+        "benh-vien-binh-dan-2",
+        "dien-bien-phu-8",
+        "nguyen-dinh-chieu-6",
+        "cho-thai-binh-2",
+        "ton-that-tung",
+        "nguyen-thi-nghia",
+        "truong-ernst-thalmann",
+        "ga-ben-thanh-2",
+        "ga-ben-thanh"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:20", "05:40", "06:00", "06:15", "06:30", "06:45", "07:00", "07:15", "07:30", "07:45", "08:00", "08:20", "08:40", "09:00", "09:20", "09:40", "10:00", "10:20", "10:40", "11:00", "11:15", "11:30", "11:45", "12:00", "12:20", "12:40", "13:00", "13:20", "13:40", "14:00", "14:20", "14:40", "15:00", "15:20", "15:40", "16:00", "16:15", "16:30", "16:45", "17:00", "17:15", "17:30", "17:45", "18:00", "18:20", "18:40", "19:00", "19:20", "19:40", "20:00", "20:20", "20:40", "21:00", "21:20", "21:40", "22:00"]
+        }
+      ]
+    }
+  ]
+}

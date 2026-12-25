@@ -1,0 +1,93 @@
+{
+  "number": "61-73",
+  "name": "Thành phố mới - Thành phố Tân Uyên",
+  "operator": "Công ty TNHH Xe buýt Becamex Tokyu",
+  "color": "#C0C0C0",
+  "firstDeparture": "06:12",
+  "lastDeparture": "16:20",
+  "headwayMinutes": [20, 20],
+  "fareVnd": 15000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 420",
+  "directions": [
+    {
+      "headsign": "Thành phố Tân Uyên",
+      "stops": [
+        "thanh-pho-moi",
+        "khach-san-becamex-thanh-pho-moi-2",
+        "nga-tu-hung-vuong-le-loi",
+        "sora-gardens",
+        "tram-trung-chuyen-hikari-6",
+        "wtc-expo-b",
+        "pho-thuong-mai-ly-thai-to",
+        "truong-ngo-thoi-nhiem",
+        "chua-long-an-2",
+        "nga-tu-huynh-van-luy-nguyen-van-linh-2",
+        "don-cong-an-kim-huy-2",
+        "cong-chao-thanh-pho-tan-uyen-2",
+        "vong-xoay-tan-hiep-2",
+        "giao-xu-ben-san-2",
+        "khu-dieu-tri-phong-ben-san-2",
+        "khu-cong-nghiep-nam-tan-uyen-2",
+        "vong-xoay-nam-tan-uyen-2",
+        "ubnd-p-khanh-binh-2",
+        "cong-an-p-khanh-binh-2",
+        "nga-ba-dt-746-nguyen-huu-canh-2",
+        "nga-ba-phan-dinh-phung-dt-747-2",
+        "nga-ba-dt-747-doan-thi-lien-2",
+        "ben-do-tan-uyen-2",
+        "ubnd-thanh-pho-tan-uyen-2",
+        "truong-trung-hoc-pho-thong-huynh-van-nghe-2",
+        "thanh-pho-tan-uyen"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6"],
+          "departures": ["16:00", "16:20"]
+        },
+        {
+          "days": ["T7"],
+          "departures": ["11:10"]
+        }
+      ]
+    },
+    {
+      "headsign": "Thành phố mới",
+      "stops": [
+        "thanh-pho-tan-uyen",
+        "truong-trung-hoc-pho-thong-huynh-van-nghe",
+        "ubnd-thanh-pho-tan-uyen",
+        "nga-ba-dt-747-doan-thi-lien",
+        "nga-ba-phan-dinh-phung-dt-747",
+        "nga-ba-dt-746-nguyen-huu-canh",
+        "ubnd-p-khanh-binh",
+        "vong-xoay-nam-tan-uyen",
+        "khu-cong-nghiep-nam-tan-uyen",
+        "khu-dieu-tri-phong-ben-san",
+        "giao-xu-ben-san",
+        "vong-xoay-tan-hiep",
+        "cong-chao-thanh-pho-tan-uyen",
+        "don-cong-an-kim-huy",
+        "nga-4-huynh-van-luy-nguyen-van-linh",
+        "chua-long-an",
+        "truong-ngo-thoi-nhiem-3",
+        "pho-thuong-mai-ly-thai-to-2",
+        "wtc-expo-b-2",
+        "tram-trung-chuyen-hikari-6",
+        "khach-san-becamex-thanh-pho-moi-2",
+        "nga-tu-hung-vuong-le-loi",
+        "sora-gardens",
+        "thanh-pho-moi"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6"],
+          "departures": ["06:12", "06:17"]
+        },
+        {
+          "days": ["T7"],
+          "departures": ["06:17"]
+        }
+      ]
+    }
+  ]
+}

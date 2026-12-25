@@ -1,6 +1,6 @@
 import type { LatLng } from '@/lib/bus-data'
 
-export type MapSegment = { positions: LatLng[]; color: string; weight?: number; opacity?: number }
+export type MapSegment = { positions: LatLng[]; color: string; weight?: number; opacity?: number; /** Dotted, for the parts on foot. */ dashed?: boolean }
 export type MapStop = {
   id: string
   name: string
@@ -16,9 +16,13 @@ export type BusMapProps = {
   segments?: MapSegment[]
   stops?: MapStop[]
   bus?: { position: LatLng; label: string }
+  /** Several live buses, for screens that watch a stop instead of riding one bus. */
+  buses?: { id: string; position: LatLng; label: string }[]
   user?: LatLng
   radiusMeters?: number
   follow?: LatLng
+  /** Zoom to fit these points when they change, e.g. a route the user picked. */
+  fitTo?: LatLng[]
 }
 
 export const BUS_SVG =

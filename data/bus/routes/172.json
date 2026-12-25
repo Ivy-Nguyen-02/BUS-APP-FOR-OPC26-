@@ -1,0 +1,113 @@
+{
+  "number": "172",
+  "name": "Bến xe Vũng Tàu - Trung tâm hành chính Bà Rịa Vũng Tàu - Bến Thành",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#FF6600",
+  "firstDeparture": "04:00",
+  "lastDeparture": "21:30",
+  "headwayMinutes": [15, 30],
+  "fareVnd": 30000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 404",
+  "directions": [
+    {
+      "headsign": "Bến Thành",
+      "stops": [
+        "ben-xe-vung-tau",
+        "duong-thong-nhat-2",
+        "nga-5-ba-cu-truong-cong-dinh",
+        "co-opmart-vung-tau",
+        "truong-van-bang",
+        "chung-cu-gateway",
+        "doi-dien-chung-cu-gateway",
+        "benh-vien-vung-tau",
+        "toa-an-nhan-dan-khu-vuc-11",
+        "nut-giao-eo-ong-tu",
+        "vong-xoay-cong-vien-hoa-binh",
+        "trung-tam-hanh-chinh-br-vt",
+        "cho-ba-ria",
+        "nga-tu-long-son-2",
+        "chua-phat-linh",
+        "cho-phuoc-hoa-2",
+        "nha-tho-giao-xu-phuoc-loc",
+        "ubnd-phuong-tan-phuoc",
+        "nha-tho-giao-xu-song-vinh",
+        "sieu-thi-go-phu-my",
+        "co-opmart-tan-thanh",
+        "cho-ngoc-ha-2",
+        "nga-ba-my-xuan-2",
+        "khu-cong-nghiep-my-xuan-a-2",
+        "chung-cu-new-city",
+        "nut-giao-tran-nao-mai-chi-tho-3",
+        "khu-do-thi-sala",
+        "trung-tam-quan-ly-dieu-hanh-giao-thong-do-thi",
+        "cho-dan-sinh-2",
+        "so-giao-dich-chung-khoan",
+        "truong-cao-dang-ky-thuat-cao-thang",
+        "tram-trung-chuyen-ham-nghi-7",
+        "khach-san-new-world-2",
+        "nguyen-thi-nghia-3",
+        "ton-that-tung-2",
+        "ben-xe-buyt-sai-gon"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T6", "T7", "CN"],
+          "departures": ["04:00", "04:15", "04:30", "04:45", "05:00", "05:15", "05:30", "05:45", "06:00", "06:15", "06:30", "06:45", "07:00", "07:30", "08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00", "21:30"]
+        },
+        {
+          "days": ["T3", "T4", "T5"],
+          "departures": ["04:00", "04:15", "04:30", "04:45", "05:00", "05:30", "06:00", "06:30", "07:00", "07:30", "08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:30", "20:30", "21:30"]
+        }
+      ]
+    },
+    {
+      "headsign": "Bến xe Vũng Tàu",
+      "stops": [
+        "ben-xe-buyt-sai-gon",
+        "ton-that-tung",
+        "nguyen-thi-nghia",
+        "truong-ernst-thalmann",
+        "tram-trung-chuyen-tren-duong-ham-nghi",
+        "bao-tang-my-thuat",
+        "cho-dan-sinh",
+        "trung-tam-quan-ly-dieu-hanh-giao-thong-do-thi-2",
+        "khu-do-thi-sala-2",
+        "nut-giao-tran-nao-mai-chi-tho-2",
+        "chung-cu-new-city-2",
+        "khu-cong-nghiep-my-xuan-a",
+        "khu-cong-nghiep-my-xuan-a2",
+        "nga-ba-my-xuan",
+        "cho-ngoc-ha",
+        "doi-dien-co-opmart-tan-thanh",
+        "trung-tam-van-hoa-thong-tin-va-the-thao-phu-my",
+        "cay-xang-thanh-lam",
+        "cho-ong-trinh",
+        "truong-trung-cap-ky-thuat-cong-nghe-phuoc-loc",
+        "cho-phuoc-hoa",
+        "dinh-than-phuoc-hoa",
+        "nga-4-long-son",
+        "ben-xe-ba-ria",
+        "trung-tam-hanh-chinh-br-vt",
+        "vong-xoay-cong-vien-hoa-binh-2",
+        "tram-eo-ong-tu",
+        "toa-an-nhan-dan-khu-vuc-11-2",
+        "chung-cu-gateway",
+        "doi-dien-chung-cu-gateway",
+        "co-opmart-vung-tau-2",
+        "nga-5-ba-cu-truong-cong-dinh-2",
+        "duong-thong-nhat",
+        "ben-xe-vung-tau"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T6", "T7", "CN"],
+          "departures": ["04:30", "05:00", "05:30", "06:00", "06:30", "07:00", "07:15", "07:30", "07:45", "08:00", "08:15", "08:30", "09:15", "10:00", "10:45", "11:30", "12:15", "12:45", "13:15", "13:45", "14:15", "14:45", "15:15", "15:45", "16:15", "16:45", "17:15", "17:30", "17:45", "18:00", "18:15", "18:30", "18:45", "19:00", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30", "21:00", "21:30"]
+        },
+        {
+          "days": ["T3", "T4", "T5"],
+          "departures": ["04:30", "05:00", "05:30", "06:00", "06:30", "07:00", "07:30", "08:00", "08:30", "09:15", "10:00", "10:45", "11:30", "12:15", "12:45", "13:15", "13:45", "14:15", "14:45", "15:15", "15:45", "16:15", "16:45", "17:15", "17:30", "17:45", "18:00", "18:15", "18:30", "18:45", "19:00", "19:30", "20:00", "20:30", "21:30"]
+        }
+      ]
+    }
+  ]
+}

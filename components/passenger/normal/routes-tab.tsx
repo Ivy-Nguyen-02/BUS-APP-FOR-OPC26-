@@ -46,7 +46,7 @@ export function RoutesTab({ routes: allRoutes, selectedRoute, onSelectRoute, onl
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Tìm số tuyến hoặc tên tuyến"
-            className="h-12 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
+            className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
           />
         </div>
       )}

@@ -1,0 +1,110 @@
+{
+  "number": "100",
+  "name": "Bến xe Củ Chi - Cầu Tân Thái",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#0343DF",
+  "firstDeparture": "04:45",
+  "lastDeparture": "21:00",
+  "headwayMinutes": [8, 20],
+  "fareVnd": 6000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 11",
+  "directions": [
+    {
+      "headsign": "Cầu Tân Thái",
+      "stops": [
+        "ben-xe-cu-chi",
+        "ben-xe-cu-chi-2",
+        "benh-vien-cu-chi",
+        "tram-xang-86-quoc-lo-22",
+        "cong-ty-phan-bon-sinh-hoa-cu-chi",
+        "quan-com-nam-hoang",
+        "tram-xang-phuoc-hiep-1",
+        "duong-so-606",
+        "doi-dien-ubnd-xa-phuoc-hiep",
+        "doi-dien-truong-tieu-hoc-phuoc-hiep",
+        "cay-xang-phuoc-thanh",
+        "duong-622",
+        "ubnd-xa-phuoc-thanh",
+        "nga-tu-phuoc-thanh",
+        "cho-phuoc-thanh",
+        "truong-trung-hoc-co-so-phuoc-thanh",
+        "truong-trung-hoc-pho-thong-quang-trung",
+        "cay-xang-petrolimex-59",
+        "cau-ba-dap",
+        "cong-chao-xa-thai-my",
+        "hem-582",
+        "giao-xu-my-khanh",
+        "truong-mam-non-thai-my",
+        "truong-trung-hoc-pho-thong-nguyen-van-xo",
+        "doi-dien-truong-tieu-hoc-thai-my",
+        "ubnd-xa-thai-my",
+        "ap-binh-thuong-1",
+        "truong-thi-kien",
+        "nga-ba-ong-cong",
+        "so-205",
+        "duong-687",
+        "truong-thi-kien-2",
+        "nga-ba-vuong-lau",
+        "qln2",
+        "cau-tan-thai",
+        "diem-dau-cuoi-cau-tan-thai-dieu-chinh"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:30", "05:45", "06:00", "06:10", "06:20", "06:28", "06:36", "06:46", "06:56", "07:06", "07:16", "07:28", "07:40", "07:52", "08:04", "08:16", "08:31", "08:46", "09:01", "09:16", "09:31", "09:46", "09:58", "10:10", "10:20", "10:30", "10:40", "10:50", "11:00", "11:10", "11:25", "11:40", "11:55", "12:10", "12:25", "12:40", "12:55", "13:10", "13:25", "13:40", "13:55", "14:10", "14:25", "14:40", "14:55", "15:10", "15:25", "15:40", "15:55", "16:10", "16:25", "16:40", "16:50", "17:00", "17:20", "17:40", "18:00", "18:20", "18:40", "19:00", "19:20", "19:40", "20:00", "20:20", "20:40", "21:00"]
+        }
+      ]
+    },
+    {
+      "headsign": "Bến xe Củ Chi",
+      "stops": [
+        "diem-dau-cuoi-cau-tan-thai-dieu-chinh",
+        "cau-tan-thai-2",
+        "qln2-2",
+        "nga-ba-vuong-lau-2",
+        "truong-thi-kien-3",
+        "duong-687-2",
+        "so-218",
+        "nga-ba-ong-cong-2",
+        "truong-thi-kien-4",
+        "ap-binh-thuong-1-2",
+        "ubnd-xa-thai-my-2",
+        "truong-tieu-hoc-thai-my",
+        "truong-trung-hoc-pho-thong-nguyen-van-xo-2",
+        "truong-mam-non-thai-my-2",
+        "giao-xu-my-khanh-2",
+        "hem-582-2",
+        "cong-chao-xa-thai-my-2",
+        "cau-ba-dap-2",
+        "cay-xang-petrolimet-59",
+        "truong-trung-hoc-pho-thong-quang-trung-2",
+        "cho-phuoc-thanh-2",
+        "nga-tu-phuoc-thanh-2",
+        "ubnd-xa-phuoc-thanh-2",
+        "duong-622-2",
+        "cay-xang-phuoc-thanh-2",
+        "ap-cay-trom",
+        "truong-tieu-hoc-phuoc-hiep",
+        "ubnd-xa-phuoc-hiep",
+        "cay-xang-phuoc-thanh-3",
+        "duong-so-606-2",
+        "cay-xang-tai-loc-3-2",
+        "quan-com-nam-hoang-2",
+        "cong-ty-phan-bon-sinh-hoa-co-khi",
+        "nga-ba-nguyen-thi-ranh-3",
+        "benh-vien-cu-chi-2",
+        "benh-vien-da-khoa-khu-vuc-cu-chi",
+        "ben-xe-cu-chi-3",
+        "cho-cu-chi",
+        "ben-xe-cu-chi"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:45", "05:00", "05:15", "05:30", "05:45", "06:00", "06:10", "06:20", "06:28", "06:36", "06:46", "06:56", "07:06", "07:18", "07:30", "07:42", "07:54", "08:06", "08:21", "08:36", "08:51", "09:06", "09:21", "09:36", "09:51", "10:06", "10:18", "10:30", "10:40", "10:50", "11:00", "11:10", "11:25", "11:40", "11:55", "12:10", "12:25", "12:40", "12:55", "13:10", "13:25", "13:40", "13:55", "14:10", "14:25", "14:40", "14:55", "15:10", "15:25", "15:40", "15:55", "16:10", "16:25", "16:40", "16:50", "17:00", "17:20", "17:40", "18:00", "18:20", "18:40", "19:00", "19:20", "19:40", "20:00", "20:20", "20:40", "21:00"]
+        }
+      ]
+    }
+  ]
+}

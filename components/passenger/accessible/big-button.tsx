@@ -2,6 +2,7 @@
 
 import { useRef } from 'react'
 import type { LucideIcon } from 'lucide-react'
+import { buzz } from '@/lib/speech'
 import { cn } from '@/lib/utils'
 
 export const A11Y_COLORS = {
@@ -37,6 +38,7 @@ export function BigButton({ color, icon: Icon, label, hint, onClick, onLongPress
     longPressed.current = false
     timer.current = setTimeout(() => {
       longPressed.current = true
+      buzz([60, 60, 60])
       onLongPress()
     }, LONG_PRESS_MS)
   }
@@ -49,7 +51,6 @@ export function BigButton({ color, icon: Icon, label, hint, onClick, onLongPress
   return (
     <button
       type="button"
-      role="listitem"
       aria-label={hint ? `${label}. ${hint}` : label}
       onPointerDown={startPress}
       onPointerUp={cancelPress}
@@ -60,6 +61,7 @@ export function BigButton({ color, icon: Icon, label, hint, onClick, onLongPress
           longPressed.current = false
           return
         }
+        buzz()
         onClick()
       }}
       className={cn(

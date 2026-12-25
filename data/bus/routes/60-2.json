@@ -1,0 +1,57 @@
+{
+  "number": "60-2",
+  "name": "Đại học Nông Lâm - Bến xe Phú Túc",
+  "operator": "Hợp tác xã vận tải xe buýt và du lịch Quyết Tiến",
+  "color": "#0000FF",
+  "firstDeparture": "05:00",
+  "lastDeparture": "18:30",
+  "headwayMinutes": [12, 30],
+  "fareVnd": 10000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 215",
+  "directions": [
+    {
+      "headsign": "Bến xe Phú Túc",
+      "stops": [
+        "ben-xe-buyt-dai-hoc-nong-lam",
+        "dai-hoc-nong-lam",
+        "dai-hoc-nong-lam-2",
+        "cau-vuot-tram-2",
+        "suoi-tien",
+        "nghia-trang-liet-si-thanh-pho",
+        "cong-ty-nam-han",
+        "khu-tuong-niem-cac-vua-hung",
+        "tram-xang-hiep-phu",
+        "nga-ba-tan-van",
+        "ben-xe-phu-tuc-2"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["07:05", "07:28", "07:51", "08:14", "08:37", "09:00", "09:14", "09:30", "09:48", "10:05", "10:20", "10:40", "11:00", "11:20", "11:40", "11:58", "12:25", "12:52", "13:20", "13:48", "14:18", "14:35", "14:48", "15:03", "15:18", "15:30", "15:45", "16:00", "16:15", "16:30", "16:45", "17:05", "17:25", "17:45", "18:10", "18:30"]
+        }
+      ]
+    },
+    {
+      "headsign": "Đại học Nông Lâm",
+      "stops": [
+        "ben-xe-phu-tuc-2",
+        "chung-cu-samsora-riverside",
+        "cong-ty-tnhh-thuan-thanh-tam",
+        "cong-ty-dosan",
+        "cong-ty-co-phan-duc-khai",
+        "dai-hoc-an-ninh-nhan-dan",
+        "truong-giao-duc-quoc-phong",
+        "khu-dl-suoi-tien",
+        "thao-nguyen",
+        "dai-hoc-nong-lam-3",
+        "ben-xe-buyt-dai-hoc-nong-lam"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:24", "05:48", "06:12", "06:36", "07:00", "07:10", "07:23", "07:36", "07:49", "08:00", "08:15", "08:30", "08:45", "09:00", "09:15", "09:45", "10:15", "10:45", "11:15", "11:40", "11:54", "12:10", "12:26", "12:42", "13:00", "13:20", "13:40", "14:00", "14:20", "14:35", "14:55", "15:15", "15:35", "15:55", "16:15"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "number": "167",
+  "name": "Đại học Hutech - Ga Khu công nghệ cao - Đại học Kinh tế Luật - Khu Chế xuất Linh Trung 1",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#FFCC99",
+  "firstDeparture": "05:00",
+  "lastDeparture": "22:00",
+  "headwayMinutes": [7, 15],
+  "fareVnd": 5000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 350, 353",
+  "directions": [
+    {
+      "headsign": "Khu Chế xuất Linh Trung 1",
+      "stops": [
+        "truong-dai-hoc-cong-nghe-tp-hcm-co-so-khu-cong-n",
+        "ga-khu-cong-nghe-cao-2",
+        "san-tennis-lam-vien",
+        "duong-17-2",
+        "dai-hoc-nong-lam-4",
+        "cong-ty-dien-tu-samsung-2",
+        "dai-hoc-kinh-te-luat-cong-2",
+        "nghia-trang-bong-dau-2",
+        "truong-trung-hoc-pho-thong-dao-son-tay",
+        "quoc-lo-1k",
+        "chua-tu-quang",
+        "big-c-green-square",
+        "sieu-thi-go-di-an",
+        "big-c-green-square-2",
+        "cong-ty-bao-bi-carton-gap-nep-vina-toyo",
+        "trung-tam-nghien-cuu-trien-khai-cong-nghe-buc-xa",
+        "dau-duong-so-9",
+        "trung-tam-hanh-chinh-di-an",
+        "van-an-tinh-xa",
+        "duong-so-5-2",
+        "cho-di-an-2",
+        "ranh-tinh-binh-duong-tphcm",
+        "duong-suoi-cai",
+        "nha-tho-xuan-hiep",
+        "thanh-that-cao-dai-linh-xuan-2",
+        "cho-linh-xuan-2",
+        "cau-vuot-linh-xuan-5",
+        "vietcombank-quoc-lo-1",
+        "cong-ty-tnhh-latek-viet-nam",
+        "duong-so-14",
+        "tong-cong-ty-viet-thang",
+        "truong-mam-non-hanh-phuc",
+        "cong-ty-cocacola",
+        "truong-dai-hoc-cong-nghe-tp-hcm-co-so-khu-cong-n"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:30", "05:45", "06:00", "06:07", "06:15", "06:22", "06:30", "06:37", "06:45", "06:52", "07:00", "07:07", "07:15", "07:22", "07:30", "07:37", "07:45", "07:52", "08:00", "08:15", "08:30", "08:45", "09:00", "09:15", "09:30", "09:45", "10:00", "10:15", "10:30", "10:45", "11:00", "11:07", "11:15", "11:22", "11:30", "11:37", "11:45", "11:52", "12:00", "12:15", "12:30", "12:45", "13:00", "13:15", "13:30", "13:45", "14:00", "14:15", "14:30", "14:45", "15:00", "15:15", "15:30", "15:45", "16:00", "16:07", "16:15", "16:22", "16:30", "16:37", "16:45", "16:52", "17:00", "17:07", "17:15", "17:22", "17:30", "17:37", "17:45", "17:52", "18:00", "18:15", "18:30", "18:45", "19:00", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30", "20:45", "21:00", "21:15", "21:30", "21:45", "22:00"]
+        }
+      ]
+    },
+    {
+      "headsign": "Ga Khu công nghệ cao",
+      "stops": [
+        "truong-dai-hoc-cong-nghe-tp-hcm-co-so-khu-cong-n",
+        "cong-ty-coca-cola",
+        "cong-ty-cocacola-2",
+        "san-tennis-lam-vien-2",
+        "tong-cong-ty-viet-thang-2",
+        "duong-so-14-2",
+        "cong-ty-tnhh-latek-viet-nam-2",
+        "nghia-trang-thanh-pho-2",
+        "cong-ty-nissan",
+        "cau-vuot-linh-xuan-4",
+        "cho-linh-xuan",
+        "thanh-that-cao-dai-linh-xuan",
+        "nha-tho-xuan-hiep-2",
+        "duong-suoi-cai-2",
+        "ranh-tinh-binh-duong-thanh-pho-ho-chi-minh",
+        "cho-di-an-2-2",
+        "duong-so-5-3",
+        "van-an-tinh-xa-2",
+        "trung-tam-hanh-chinh-di-an-2",
+        "dau-duong-so-9-2",
+        "trung-tam-nghien-cuu-trien-khai-cong-nghe-buc-xa-2",
+        "happy-one-linh-xuan",
+        "chua-tu-quang-2",
+        "san-bong-linh-xuan",
+        "truong-trung-hoc-pho-thong-dao-son-tay-2",
+        "nghia-trang-bong-dau-2-2",
+        "dai-hoc-kinh-te-luat-cong-2-2",
+        "dai-hoc-kinh-te-luat-2",
+        "trung-tam-kho-van-linh-xuan",
+        "vietcombank-quoc-lo-1",
+        "nghia-trang-thanh-pho",
+        "dai-hoc-kinh-te-luat",
+        "cong-ty-dien-tu-samsung",
+        "dai-hoc-nong-lam",
+        "duong-17",
+        "ga-metro-khu-cong-nghe-cao",
+        "truong-dai-hoc-cong-nghe-tp-hcm-co-so-khu-cong-n"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:05", "05:20", "05:35", "05:50", "06:05", "06:12", "06:20", "06:27", "06:35", "06:42", "06:50", "06:57", "07:05", "07:12", "07:20", "07:27", "07:35", "07:42", "07:50", "07:57", "08:05", "08:20", "08:35", "08:50", "09:05", "09:20", "09:35", "09:50", "10:05", "10:20", "10:35", "10:50", "11:05", "11:12", "11:20", "11:27", "11:35", "11:42", "11:50", "11:57", "12:05", "12:20", "12:35", "12:50", "13:05", "13:20", "13:35", "13:50", "14:05", "14:20", "14:35", "14:50", "15:05", "15:20", "15:35", "15:50", "16:05", "16:12", "16:20", "16:27", "16:35", "16:42", "16:50", "16:57", "17:05", "17:12", "17:20", "17:27", "17:35", "17:42", "17:50", "17:57", "18:05", "18:20", "18:35", "18:50", "19:05", "19:20", "19:35", "19:50", "20:05", "20:20", "20:35", "20:50", "21:05", "21:20", "21:35", "21:50", "22:05"]
+        }
+      ]
+    }
+  ]
+}
