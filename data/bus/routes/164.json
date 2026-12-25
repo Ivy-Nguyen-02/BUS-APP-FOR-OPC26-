@@ -1,24 +1,26 @@
 {
   "number": "164",
   "name": "Đại học Nông Lâm - Ga Metro Khu Công nghệ cao - Chung cư Topaz",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#c026d3",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#FFCC99",
   "firstDeparture": "05:00",
   "lastDeparture": "22:00",
   "headwayMinutes": [10, 15],
   "fareVnd": 5000,
-  "source": "OpenStreetMap relation 18445414, 18445415 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 395, 396",
   "directions": [
     {
       "headsign": "Chung cư Topaz",
       "stops": [
-        "dai-hoc-nong-lam-5",
+        "ben-xe-buyt-dai-hoc-nong-lam",
         "dai-hoc-nong-lam-2",
-        "khu-cong-nghe-cao-quan-9",
+        "ga-metro-khu-cong-nghe-cao",
+        "ga-khu-cong-nghe-cao",
         "cau-vuot-tram-2",
-        "suoi-tien",
+        "suoi-tien-2",
         "nha-tho-giao-xu-minh-duc",
         "chung-cu-topaz",
+        "truong-mam-non-tan-phu",
         "hoc-vien-thanh-thieu-nien-viet-nam-2",
         "cau-xay-2",
         "hoa-canh-sai-gon",
@@ -26,16 +28,21 @@
         "tram-cuoi-duong-cau-xay",
         "tram-dau-nam-cao",
         "truong-trung-hoc-co-so-tan-phu",
-        "tram-y-te-phuong-tan-phu",
+        "tram-y-te-phuong-tang-nhon-phu-diem-2",
         "dai-hoc-nong-lam-3",
-        "ga-metro-khu-cong-nghe-cao",
-        "truong-mam-non-tan-phu"
+        "ben-xe-buyt-dai-hoc-nong-lam"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:30", "05:45", "06:00", "06:10", "06:20", "06:30", "06:40", "06:50", "07:00", "07:10", "07:20", "07:30", "07:40", "07:50", "08:00", "08:15", "08:30", "08:45", "09:00", "09:15", "09:30", "09:45", "10:00", "10:15", "10:30", "10:45", "11:00", "11:10", "11:20", "11:30", "11:40", "11:50", "12:00", "12:15", "12:30", "12:45", "13:00", "13:15", "13:30", "13:45", "14:00", "14:15", "14:30", "14:45", "15:00", "15:15", "15:30", "15:45", "16:00", "16:10", "16:20", "16:30", "16:40", "16:50", "17:00", "17:10", "17:20", "17:30", "17:40", "17:50", "18:00", "18:15", "18:30", "18:45", "19:00", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30", "20:45", "21:00", "21:15", "21:30", "21:45", "22:00"]
+        }
       ]
     },
     {
       "headsign": "Ga Metro Khu Công nghệ cao",
       "stops": [
-        "dai-hoc-nong-lam-5",
+        "ben-xe-buyt-dai-hoc-nong-lam",
         "dai-hoc-nong-lam-2",
         "tram-y-te-phuong-tan-phu-2",
         "truong-trung-hoc-co-so-tan-phu-2",
@@ -45,15 +52,22 @@
         "hoa-canh-sai-gon-2",
         "cau-xay",
         "hoc-vien-thanh-thieu-nien-viet-nam",
+        "truong-mam-non-tan-phu-2",
+        "chung-cu-topaz-2",
+        "truong-mam-non-mai-hoa",
         "nghia-trang-liet-si-thanh-pho",
         "dai-hoc-an-ninh-nhan-dan",
         "truong-giao-duc-quoc-phong",
         "ga-metro-dai-hoc-quoc-gia",
         "thao-nguyen",
         "dai-hoc-nong-lam-3",
-        "truong-mam-non-tan-phu-2",
-        "chung-cu-topaz-2",
-        "truong-mam-non-mai-hoa"
+        "ben-xe-buyt-dai-hoc-nong-lam"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:30", "05:45", "06:00", "06:10", "06:20", "06:30", "06:40", "06:50", "07:00", "07:10", "07:20", "07:30", "07:40", "07:50", "08:00", "08:15", "08:30", "08:45", "09:00", "09:15", "09:30", "09:45", "10:00", "10:15", "10:30", "10:45", "11:00", "11:10", "11:20", "11:30", "11:40", "11:50", "12:00", "12:15", "12:30", "12:45", "13:00", "13:15", "13:30", "13:45", "14:00", "14:15", "14:30", "14:45", "15:00", "15:15", "15:30", "15:45", "16:00", "16:10", "16:20", "16:30", "16:40", "16:50", "17:00", "17:10", "17:20", "17:30", "17:40", "17:50", "18:00", "18:15", "18:30", "18:45", "19:00", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30", "20:45", "21:00", "21:15", "21:30", "21:45", "22:00"]
+        }
       ]
     }
   ]

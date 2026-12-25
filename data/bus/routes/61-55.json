@@ -1,16 +1,28 @@
 {
   "number": "61-55",
-  "name": "Tòa nhà Becamex - Đại học Quốc tế Miền Đông (EIU)",
-  "operator": "Công ty TNHH Xe Buýt Becamex Tokyu",
-  "color": "#ca8a04",
+  "name": "Becamex Tower - Đại học Quốc Tế Miền Đông",
+  "operator": "Công ty TNHH Xe buýt Becamex Tokyu",
+  "color": "#C0C0C0",
+  "firstDeparture": "07:25",
+  "lastDeparture": "16:45",
+  "headwayMinutes": [1, 1],
   "fareVnd": 15000,
-  "source": "OpenStreetMap relation 18292567, 18292568 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 415",
   "directions": [
     {
-      "headsign": "Đại học Quốc tế Miền Đông (EIU)",
+      "headsign": "Đại học Quốc Tế Miền Đông",
       "stops": [
         "toa-nha-becamex-2",
-        "nga-ba-dai-lo-binh-duong-huynh-van-luy",
+        "cong-ty-becamex-idc",
+        "chi-cuc-thue-nha-nuoc-tinh-binh-duong",
+        "ngan-hang-vietinbank",
+        "cua-hang-dien-thoai-vien-thong",
+        "nga-3-dai-lo-binh-duong-huynh-van-luy",
+        "sieu-thi-big-c-doi-dien",
+        "truong-dai-hoc-binh-duong",
+        "truong-cao-dang-ky-thuat-binh-duong",
+        "cong-ty-tnhh-va-dich-vu-o-to-thien-minh",
+        "hoi-dong-nhan-dan-phuong-hiep-thanh",
         "thu-vien-tinh-binh-duong",
         "benh-vien-da-khoa-tinh-binh-duong",
         "nga-ba-pham-ngoc-thach-nguyen-duc-thuan",
@@ -26,30 +38,51 @@
         "tram-trung-chuyen-hikari-3",
         "bao-hiem-xa-hoi-tinh-binh-duong",
         "aroma-le-duan",
-        "dai-hoc-quoc-te-mien-dong-tram-so-2-2"
+        "dai-hoc-quoc-te-mien-dong-tram-2"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6"],
+          "departures": ["07:25"]
+        }
       ]
     },
     {
-      "headsign": "Tòa nhà Becamex",
+      "headsign": "Becamex Tower",
       "stops": [
-        "dai-hoc-quoc-te-mien-dong-tram-so-2-2",
+        "dai-hoc-quoc-te-mien-dong-tram-2",
         "aroma-le-duan-2",
         "bao-hiem-xa-hoi-tinh-binh-duong-2",
-        "tram-trung-chuyen-hikari-4",
+        "tram-trung-chuyen-hikari-2-2",
         "wtc-tower-2",
         "nga-tu-hung-vuong-le-loi",
         "sora-gardens",
+        "sora-gardens-4",
         "nga-tu-hung-vuong-vo-van-kiet",
         "hung-vuong-tram-so-1",
         "nga-tu-hung-vuong-tran-ngoc-len",
+        "tt-van-hoa-the-thao-tp-thu-dau-mot-2",
         "nga-tu-pham-ngoc-thach-my-phuoc-tan-van-2",
         "khu-dan-cu-hiep-thanh-iii-2",
         "nga-ba-pham-ngoc-thach-nguyen-duc-thuan-2",
         "benh-vien-da-khoa-tinh-binh-duong-2",
         "thu-vien-tinh-binh-duong-2",
+        "truong-trung-hoc-pho-thong-hung-vuong",
+        "cua-hang-trang-tri-noi-that-nhu-tuyet",
+        "bao-tang-tinh-binh-duong",
+        "sieu-thi-big-c-4",
         "nga-ba-dai-lo-binh-duong-huynh-van-luy-2",
-        "toa-nha-becamex",
-        "tt-van-hoa-the-thao-tp-thu-dau-mot-2"
+        "lien-doan-ld-tinh",
+        "so-noi-vu-binh-duong",
+        "nga-tu-tan-lap-2-doi-dien",
+        "nga-tu-tan-lap-2",
+        "toa-nha-becamex-2"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6"],
+          "departures": ["16:45"]
+        }
       ]
     }
   ]

@@ -1,16 +1,16 @@
 {
   "number": "29",
-  "name": "Phà Cát Lái - Chợ Nông sản Thủ Đức",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#2563eb",
+  "name": "Phà Cát Lái - Chợ nông sản Thủ Đức",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#13EAC9",
   "firstDeparture": "05:00",
   "lastDeparture": "19:30",
   "headwayMinutes": [8, 15],
   "fareVnd": 6000,
-  "source": "OpenStreetMap relation 17400204, 17400205 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 50",
   "directions": [
     {
-      "headsign": "Chợ Nông sản Thủ Đức",
+      "headsign": "Chợ nông sản Thủ Đức",
       "stops": [
         "pha-cat-lai",
         "san-bong-da-mini-nguyen-thi-dinh",
@@ -31,8 +31,9 @@
         "duong-655",
         "truong-cao-dang-su-pham-trung-uong-2",
         "chung-cu-pho-dong",
-        "duong-49",
-        "chung-cu-flora-anh-dao",
+        "duong-d5a",
+        "nga-4-do-xuan-hop-lien-phuong",
+        "duong-d3",
         "dinh-binh-thai",
         "chua-thien-minh",
         "dai-lo-2",
@@ -41,6 +42,8 @@
         "uy-ban-nhan-dan-phuong-phuoc-long-b",
         "cho-phuoc-long-b",
         "duong-98",
+        "tram-bien-ap-binh-thai",
+        "tu-vien-quang-duc",
         "cong-ty-sanofi-aventis",
         "cong-ty-may-sai-gon",
         "truong-mam-non-vanh-khuyen",
@@ -48,22 +51,26 @@
         "nha-sach-thu-duc",
         "nga-ba-linh-dong",
         "nga-ba-tam-ha-to-ngoc-van",
-        "benh-vien-thanh-pho-thu-duc",
+        "benh-vien-thu-duc",
         "duong-phu-chau",
         "chua-van-duc",
         "chua-van-hanh-2",
         "cong-ty-minh-nghe",
         "dien-luc-thu-duc",
         "uy-ban-nhan-dan-phuong-tam-binh",
-        "cho-dau-moi-nong-san-thu-duc-3",
-        "tu-vien-quang-duc",
-        "tram-bien-ap-binh-thai"
+        "cho-nong-san-thu-duc"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:30", "05:42", "05:54", "06:06", "06:14", "06:22", "06:30", "06:38", "06:46", "06:54", "07:06", "07:18", "07:30", "07:42", "07:54", "08:06", "08:18", "08:30", "08:42", "08:54", "09:06", "09:18", "09:30", "09:42", "09:54", "10:06", "10:18", "10:30", "10:42", "10:50", "10:58", "11:06", "11:14", "11:22", "11:34", "11:46", "11:58", "12:10", "12:22", "12:34", "12:46", "12:58", "13:10", "13:22", "13:34", "13:46", "13:58", "14:10", "14:22", "14:34", "14:46", "14:58", "15:08", "15:18", "15:28", "15:38", "15:48", "15:58", "16:08", "16:16", "16:24", "16:32", "16:40", "16:50", "17:00", "17:10", "17:20", "17:30", "17:40", "17:50", "18:00", "18:10", "18:20", "18:30", "18:42", "18:54", "19:06", "19:18", "19:30"]
+        }
       ]
     },
     {
       "headsign": "Phà Cát Lái",
       "stops": [
-        "cho-dau-moi-nong-san-thu-duc-3",
+        "cho-nong-san-thu-duc",
         "cho-dau-moi-nong-san-thu-duc-2",
         "nga-ba-mui-tau-duong-go-dua",
         "cho-dau-moi-nong-san-thu-duc",
@@ -74,7 +81,7 @@
         "chua-van-hanh-3",
         "chua-van-duc-2",
         "duong-phu-chau-2",
-        "benh-vien-thu-duc",
+        "benh-vien-thu-duc-2",
         "nga-ba-tam-ha-to-ngoc-van-2",
         "nga-ba-linh-dong-2",
         "bon-nuoc",
@@ -84,6 +91,7 @@
         "cong-ty-may-sai-gon-2",
         "cong-ty-sanofi-aventis-2",
         "tu-vien-quang-duc-2",
+        "tram-bien-ap-binh-thai-2",
         "duong-98-2",
         "cho-phuoc-long-b-2",
         "uy-ban-nhan-dan-phuong-phuoc-long-b-2",
@@ -92,8 +100,9 @@
         "dai-lo-2-2",
         "chua-thien-minh-2",
         "dinh-binh-thai-2",
-        "chung-cu-flora-anh-dao-2",
-        "duong-49-2",
+        "nga-4-do-xuan-hop-lien-phuong-2",
+        "truong-cao-dang-su-pham-trung-uong-2",
+        "duong-d5a-2",
         "chung-cu-pho-dong-2",
         "truong-cao-dang-su-pham-trung-uong-2-2",
         "duong-655-2",
@@ -111,12 +120,16 @@
         "cho-cay-xoai-4",
         "uy-ban-nhan-dan-phuong-cat-lai-2",
         "khu-dan-cu-pho-dong-2",
-        "san-bong-da-mini-nguyen-thi-dinh-2",
         "truong-hai-quan",
         "pha-cat-lai-2",
         "truong-hai-quan-2",
-        "pha-cat-lai",
-        "tram-bien-ap-binh-thai-2"
+        "pha-cat-lai"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:30", "05:42", "05:54", "06:06", "06:14", "06:22", "06:30", "06:38", "06:46", "06:54", "07:06", "07:18", "07:30", "07:42", "07:54", "08:06", "08:18", "08:30", "08:42", "08:54", "09:06", "09:18", "09:30", "09:42", "09:54", "10:06", "10:18", "10:30", "10:42", "10:50", "10:58", "11:06", "11:14", "11:22", "11:34", "11:46", "11:58", "12:10", "12:22", "12:34", "12:46", "12:58", "13:10", "13:22", "13:34", "13:46", "13:58", "14:10", "14:22", "14:34", "14:46", "14:58", "15:08", "15:18", "15:28", "15:38", "15:48", "15:58", "16:08", "16:16", "16:24", "16:32", "16:40", "16:50", "17:00", "17:10", "17:20", "17:30", "17:40", "17:50", "18:00", "18:10", "18:20", "18:30", "18:42", "18:54", "19:06", "19:18", "19:30"]
+        }
       ]
     }
   ]

@@ -99,8 +99,8 @@ export function StationBoard({ station }: { station: StationData }) {
           </button>
           <Clock now={now} />
           <Link
-            href="/"
-            aria-label="Thoát bảng điện tử – quay lại màn hình Bạn là ai?"
+            href="/trang-chu"
+            aria-label="Thoát bảng điện tử – về trang chủ"
             className="flex size-12 items-center justify-center rounded-full border border-white/30 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
           >
             <ArrowLeftRight className="size-5" aria-hidden="true" />

@@ -1,21 +1,22 @@
 {
   "number": "39",
   "name": "Bến Thành - Võ Văn Kiệt - Bến xe Miền Tây",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#4f46e5",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#653700",
   "firstDeparture": "05:00",
   "lastDeparture": "22:00",
   "headwayMinutes": [10, 20],
   "fareVnd": 6000,
-  "source": "OpenStreetMap relation 17409007, 17409008 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 60",
   "directions": [
     {
       "headsign": "Bến xe Miền Tây",
       "stops": [
+        "ben-xe-buyt-sai-gon",
         "ton-that-tung",
         "nguyen-thi-nghia",
         "truong-ernst-thalmann",
-        "tram-trung-chuyen-ham-nghi-12",
+        "tram-trung-chuyen-ham-nghi-5",
         "bao-tang-my-thuat",
         "cho-dan-sinh",
         "cho-nga",
@@ -44,8 +45,13 @@
         "lam-thanh",
         "ten-lua-251-kinh-duong-vuong",
         "benh-vien-trieu-an-2",
-        "ben-xe-mien-tay-3",
-        "lan-b-ben-xe-buyt-sai-gon"
+        "ben-xe-mien-tay-3"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:30", "05:45", "06:00", "06:10", "06:20", "06:30", "06:40", "06:50", "07:00", "07:10", "07:22", "07:34", "07:46", "07:58", "08:13", "08:28", "08:43", "08:58", "09:13", "09:28", "09:43", "09:58", "10:13", "10:28", "10:40", "10:52", "11:04", "11:16", "11:28", "11:40", "11:55", "12:10", "12:25", "12:40", "12:55", "13:10", "13:25", "13:40", "13:55", "14:10", "14:25", "14:40", "14:55", "15:10", "15:22", "15:34", "15:46", "15:58", "16:10", "16:20", "16:30", "16:40", "16:50", "17:00", "17:10", "17:20", "17:30", "17:45", "18:00", "18:15", "18:30", "18:45", "19:00", "19:20", "19:40", "20:00", "20:20", "20:40", "21:00", "21:20", "21:40", "22:00"]
+        }
       ]
     },
     {
@@ -57,7 +63,7 @@
         "sinco",
         "hoa-hong-620-kinh-duong-vuong",
         "cho-khu-pho-2-2",
-        "chua-sung-quang-2",
+        "chua-sung-quang-3",
         "truong-phu-dinh",
         "an-duong-vuong",
         "carina-plaza-2",
@@ -81,7 +87,13 @@
         "khach-san-new-world-2",
         "nguyen-thi-nghia-3",
         "ton-that-tung-2",
-        "lan-c-ben-xe-buyt-sai-gon"
+        "ben-xe-buyt-sai-gon"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:30", "05:42", "05:54", "06:06", "06:16", "06:26", "06:36", "06:48", "07:00", "07:12", "07:24", "07:36", "07:51", "08:06", "08:21", "08:36", "08:51", "09:06", "09:21", "09:36", "09:51", "10:06", "10:21", "10:36", "10:48", "11:00", "11:12", "11:24", "11:36", "11:48", "12:03", "12:18", "12:33", "12:48", "13:03", "13:18", "13:33", "13:48", "14:03", "14:18", "14:30", "14:42", "14:54", "15:06", "15:18", "15:30", "15:42", "15:54", "16:06", "16:16", "16:26", "16:36", "16:46", "17:00", "17:15", "17:30", "17:45", "18:00", "18:15", "18:30", "18:45", "19:00", "19:15", "19:30", "19:50", "20:10", "20:30", "20:50", "21:10", "21:30"]
+        }
       ]
     }
   ]

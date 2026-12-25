@@ -1,31 +1,59 @@
 {
   "number": "61-68",
-  "name": "Nhà ở xã hội Hòa Lợi - SORA Gardens",
-  "operator": "Công ty TNHH Xe Buýt Becamex Tokyu",
-  "color": "#0d9488",
-  "fareVnd": 6000,
-  "source": "OpenStreetMap relation 18292574 (© OpenStreetMap contributors, ODbL)",
+  "name": "Hikari - Chợ Phú Chánh - Nhà ở an sinh xã hội Hòa Lợi",
+  "operator": "Công ty TNHH Xe buýt Becamex Tokyu",
+  "color": "#C0C0C0",
+  "firstDeparture": "00:00",
+  "lastDeparture": "18:25",
+  "headwayMinutes": [1, 1],
+  "fareVnd": 15000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 417",
   "directions": [
     {
-      "headsign": "SORA Gardens",
+      "headsign": "Nhà ở an sinh xã hội Hòa Lợi",
       "stops": [
-        "nha-o-xa-hoi-hoa-loi-tram-so-1",
-        "nha-o-xa-hoi-hoa-loi-tram-so-2",
+        "tram-trung-chuyen-hikari-2",
+        "khach-san-becamex-thanh-pho-moi-2",
+        "nga-tu-hung-vuong-le-loi",
+        "nga-tu-hung-vuong-le-loi-2",
+        "tram-trung-chuyen-hikari-4",
+        "truong-quoc-te-viet-hoa",
+        "midori-park",
+        "chung-cu-the-view",
+        "pho-thuong-mai-uni-town",
+        "vsip2-thong-nhat-duong-so-2",
+        "vsip2-thong-nhat-duong-so-4",
+        "visip2-thong-nhat-dan-chu",
+        "vsip2-dan-chu-thong-nhat",
+        "vsip2-dan-chu-vanh-dai-1",
+        "nha-o-an-sinh-xa-hoi-hoa-loi"
+      ]
+    },
+    {
+      "headsign": "Hikari",
+      "stops": [
+        "nha-o-an-sinh-xa-hoi-hoa-loi",
         "vsip2-dan-chu-vanh-dai-1-2",
-        "vsip2-dan-chu-thong-nhat-2",
         "visip2-thong-nhat-dan-chu-2",
         "vsip2-thong-nhat-duong-so-4-2",
         "vsip2-thong-nhat-duong-so-2-2",
         "truong-tieu-hoc-hoa-phu",
         "cho-phu-chanh",
         "pho-thuong-mai-uni-town-2",
-        "chung-cu-the-view-2",
         "midori-park-2",
         "truong-quoc-te-viet-hoa-2",
-        "tram-trung-chuyen-hikari",
-        "khach-san-becamex-thanh-pho-moi",
+        "tram-trung-chuyen-hikari-4",
+        "khach-san-becamex-thanh-pho-moi-2",
         "nga-tu-hung-vuong-le-loi",
-        "sora-gardens"
+        "sora-gardens",
+        "nga-tu-hung-vuong-le-loi-2",
+        "tram-trung-chuyen-hikari-2"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6"],
+          "departures": ["18:25"]
+        }
       ]
     }
   ]

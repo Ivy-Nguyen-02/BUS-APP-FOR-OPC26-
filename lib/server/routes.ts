@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { and, asc, eq } from 'drizzle-orm'
+import { and, asc, count, eq } from 'drizzle-orm'
 import type { BusRoute } from '@/lib/bus-data'
 import { getDb } from '@/lib/db'
 import { routeDirections, routeStops, routes, stops, type LatLngTuple } from '@/lib/db/schema'
@@ -32,8 +32,26 @@ export async function getRoutes(): Promise<BusRoute[]> {
   return rows.sort((a, b) => a.number.localeCompare(b.number, 'vi', { numeric: true })).map(formatRoute)
 }
 
+/** Size of the network in the database, for the landing page. */
+export async function getNetworkStats() {
+  const db = getDb()
+  const [[r], [s]] = await Promise.all([
+    db.select({ n: count() }).from(routes).where(eq(routes.active, true)),
+    db.select({ n: count() }).from(stops).where(eq(stops.active, true)),
+  ])
+  return { routes: r?.n ?? 0, stops: s?.n ?? 0 }
+}
+
 export type RouteStop = { id: string; name: string; street: string | null; lat: number; lng: number; sequence: number }
-export type RouteDirection = { direction: number; headsign: string; shape: LatLngTuple[] | null; stops: RouteStop[] }
+export type RouteTimetable = { days: string[]; departures: string[] }
+export type RouteDirection = {
+  direction: number
+  headsign: string
+  shape: LatLngTuple[] | null
+  /** Every departure from the first stop, per group of weekdays (T2…CN). */
+  timetables: RouteTimetable[] | null
+  stops: RouteStop[]
+}
 
 /** Ordered stops of one direction (0 = lượt đi, 1 = lượt về). */
 export async function getRouteStops(routeNumber: string, direction = 0): Promise<RouteStop[]> {
@@ -53,6 +71,6 @@ export async function getRouteDirections(routeNumber: string): Promise<RouteDire
     .where(eq(routeDirections.routeNumber, routeNumber))
     .orderBy(asc(routeDirections.direction))
   return Promise.all(
-    dirs.map(async (d) => ({ direction: d.direction, headsign: d.headsign, shape: d.shape, stops: await getRouteStops(routeNumber, d.direction) })),
+    dirs.map(async (d) => ({ direction: d.direction, headsign: d.headsign, shape: d.shape, timetables: d.timetables, stops: await getRouteStops(routeNumber, d.direction) })),
   )
 }

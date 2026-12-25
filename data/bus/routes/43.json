@@ -1,20 +1,27 @@
 {
   "number": "43",
-  "name": "Bến xe Miền Đông - Phà Cát Lái",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#c026d3",
+  "name": "Bến xe Miền Đông - Trường Đại học Quản lý và Công nghệ",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#13EAC9",
   "firstDeparture": "04:45",
   "lastDeparture": "22:00",
   "headwayMinutes": [10, 20],
   "fareVnd": 6000,
-  "source": "OpenStreetMap relation 17409551, 17409552 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 64",
   "directions": [
     {
-      "headsign": "Phà Cát Lái",
+      "headsign": "Trường Đại học Quản lý và Công nghệ",
       "stops": [
         "ben-xe-mien-dong",
+        "nga-nam-liet-si",
+        "cho-phuong-25",
+        "truong-dai-hoc-giao-thong-van-tai",
+        "dai-hoc-ngoai-thuong",
+        "dai-hoc-hutech",
+        "tram-xang-dau-dien-bien-phu",
         "dai-hoc-hutech-2",
         "khu-du-lich-van-thanh-2",
+        "toa-nha-pearl-plaza",
         "cau-sai-gon-2",
         "cong-vien-da-cau-sai-gon",
         "nha-sach-an-binh",
@@ -28,6 +35,7 @@
         "cau-ong-tranh",
         "sieu-thi-cho-lon",
         "phong-dao-tao-quan-2",
+        "than-van-nhiep",
         "chua-thai-nguyen",
         "truong-cap-3-giong-ong-to",
         "trung-tam-y-te-du-phong-quan-2",
@@ -36,17 +44,9 @@
         "cho-cay-xoai-4",
         "uy-ban-nhan-dan-phuong-cat-lai-2",
         "khu-dan-cu-pho-dong-2",
-        "san-bong-da-mini-nguyen-thi-dinh-2",
         "truong-hai-quan",
-        "nga-nam-liet-si",
-        "cho-phuong-25",
-        "truong-dai-hoc-giao-thong-van-tai",
-        "dai-hoc-ngoai-thuong",
-        "dai-hoc-hutech",
-        "tram-xang-dau-dien-bien-phu",
         "pha-cat-lai-2",
         "truong-hai-quan-2",
-        "than-van-nhiep",
         "chung-cu-citihomes",
         "chung-cu-citisoho",
         "ventura",
@@ -54,13 +54,26 @@
         "truong-trung-hoc-co-so-cat-lai",
         "truong-dai-hoc-quan-ly-va-cong-nghe-thanh-pho-ho",
         "truong-dai-hoc-quan-ly-va-cong-nghe-thanh-pho-ho-2"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:45", "05:00", "05:15", "05:30", "05:40", "05:50", "06:00", "06:10", "06:20", "06:32", "06:44", "06:56", "07:08", "07:20", "07:32", "07:44", "07:56", "08:08", "08:20", "08:32", "08:44", "08:59", "09:14", "09:29", "09:44", "09:59", "10:14", "10:29", "10:44", "10:59", "11:09", "11:19", "11:29", "11:39", "11:49", "12:04", "12:19", "12:34", "12:49", "13:04", "13:19", "13:34", "13:49", "14:04", "14:19", "14:31", "14:43", "14:55", "15:07", "15:19", "15:31", "15:43", "15:55", "16:05", "16:15", "16:25", "16:35", "16:45", "16:55", "17:05", "17:15", "17:27", "17:39", "17:51", "18:03", "18:15", "18:30", "18:45", "19:00", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30", "20:45", "21:00", "21:20", "21:40", "22:00"]
+        }
       ]
     },
     {
       "headsign": "Bến xe Miền Đông",
       "stops": [
+        "truong-dai-hoc-quan-ly-va-cong-nghe-thanh-pho-ho-2",
+        "truong-dai-hoc-quan-ly-va-cong-nghe-thanh-pho-ho-3",
+        "truong-trung-hoc-co-so-cat-lai-2",
+        "truong-mam-non-son-ca-2",
+        "chung-cu-citisoho-2",
+        "chung-cu-citihomes-2",
         "san-bong-da-mini-nguyen-thi-dinh",
         "khu-dan-cu-pho-dong",
+        "cau-ky-ha",
         "uy-ban-nhan-dan-phuong-cat-lai",
         "cho-cay-xoai",
         "duong-so-10-4",
@@ -68,9 +81,10 @@
         "trung-tam-y-te-du-phong-quan-2-2",
         "truong-cap-3-giong-ong-to-2",
         "chua-thai-nguyen-2",
+        "than-van-nhiep-2",
         "phong-dao-tao-quan-2-2",
         "sieu-thi-cho-lon-2",
-        "cau-ong-tranh-2",
+        "cau-ong-tranh-3",
         "chua-hue-nghiem-2",
         "duong-so-8-3",
         "dinh-binh-khanh-2",
@@ -81,22 +95,21 @@
         "nha-sach-an-binh-2",
         "duong-quoc-huong",
         "cau-sai-gon",
+        "toa-nha-pearl-plaza-2",
         "khu-du-lich-van-thanh",
-        "co-opmart",
-        "cong-vao-ben-xe-mien-dong",
-        "ben-xe-mien-dong",
         "hem-36-nguyen-gia-tri",
         "duong-vo-oanh",
         "dai-hoc-ngoai-thuong-co-so-2",
         "dai-liet-si",
-        "than-van-nhiep-2",
-        "truong-dai-hoc-quan-ly-va-cong-nghe-thanh-pho-ho-2",
-        "truong-dai-hoc-quan-ly-va-cong-nghe-thanh-pho-ho-3",
-        "truong-trung-hoc-co-so-cat-lai-2",
-        "truong-mam-non-son-ca-2",
-        "chung-cu-citisoho-2",
-        "chung-cu-citihomes-2",
-        "cau-ky-ha"
+        "co-opmart",
+        "cong-vao-ben-xe-mien-dong",
+        "ben-xe-mien-dong"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:45", "05:00", "05:15", "05:30", "05:40", "05:50", "06:00", "06:10", "06:20", "06:32", "06:44", "06:56", "07:08", "07:20", "07:32", "07:44", "07:56", "08:08", "08:20", "08:32", "08:44", "08:59", "09:14", "09:29", "09:44", "09:59", "10:14", "10:29", "10:44", "10:59", "11:09", "11:19", "11:29", "11:39", "11:49", "12:04", "12:19", "12:34", "12:49", "13:04", "13:19", "13:34", "13:49", "14:04", "14:19", "14:31", "14:43", "14:55", "15:07", "15:19", "15:31", "15:43", "15:55", "16:05", "16:15", "16:25", "16:35", "16:45", "16:55", "17:05", "17:15", "17:27", "17:39", "17:51", "18:03", "18:15", "18:30", "18:45", "19:00", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30", "20:45", "21:00", "21:20", "21:40", "22:00"]
+        }
       ]
     }
   ]

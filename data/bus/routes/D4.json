@@ -1,20 +1,21 @@
 {
   "number": "D4",
-  "name": "Vinhomes Grand Park - Bến xe Sài Gòn",
+  "name": "Vinhomes Grand Park - Bến xe buýt Sài Gòn",
   "operator": "Công ty TNHH Dịch vụ Vận tải sinh thái Vinbus",
-  "color": "#4f46e5",
+  "color": "#CC99FF",
   "firstDeparture": "05:00",
   "lastDeparture": "22:00",
   "headwayMinutes": [12, 20],
   "fareVnd": 7000,
-  "source": "OpenStreetMap relation 17541142, 17541143 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 340",
   "directions": [
     {
-      "headsign": "Bến xe Sài Gòn",
+      "headsign": "Bến xe buýt Sài Gòn",
       "stops": [
-        "vinhomes-grand-park",
-        "toa-nha-s6-01",
-        "toa-nha-s5-03",
+        "vinhomes-grandpark",
+        "phan-khu-masteri-2",
+        "toa-nha-s6-01-2",
+        "toa-nha-s5-03-2",
         "toa-nha-s3-03",
         "toa-nha-s2-05",
         "toa-nha-s2-01",
@@ -31,6 +32,7 @@
         "cong-ty-platel-vina",
         "cong-ty-samsung",
         "vong-xoay-lien-phuong",
+        "chung-cu-thu-thiem-garden",
         "truong-cao-dang-su-pham-trung-uong-2-2",
         "duong-655-2",
         "duong-dong-van-cong-2",
@@ -38,6 +40,7 @@
         "toa-nha-one-verandah",
         "diamond-island",
         "chung-cu-new-city",
+        "nut-giao-tran-nao-mai-chi-tho-3",
         "khu-do-thi-sala",
         "trung-tam-quan-ly-dieu-hanh-giao-thong-do-thi",
         "cho-dan-sinh-2",
@@ -47,34 +50,43 @@
         "khach-san-new-world-2",
         "nguyen-thi-nghia-3",
         "ton-that-tung-2",
-        "phan-khu-masteri",
-        "lan-c-ben-xe-buyt-sai-gon",
-        "chung-cu-thu-thiem-garden",
-        "nut-giao-tran-nao-mai-chi-tho"
+        "ben-xe-buyt-sai-gon"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:12", "05:24", "05:36", "05:48", "06:00", "06:12", "06:24", "06:36", "06:48", "07:00", "07:15", "07:30", "07:45", "08:00", "08:15", "08:30", "08:50", "09:10", "09:30", "09:50", "10:10", "10:25", "10:40", "10:55", "11:10", "11:25", "11:37", "11:49", "12:01", "12:13", "12:25", "12:37", "12:57", "13:17", "13:37", "13:57", "14:17", "14:32", "14:47", "15:02", "15:17", "15:32", "15:44", "15:56", "16:08", "16:20", "16:32", "16:44", "16:56", "17:08", "17:20", "17:32", "17:44", "17:56", "18:08", "18:20", "18:35", "18:50", "19:05", "19:20", "19:35", "19:50", "20:05", "20:20", "20:40", "21:00", "21:20", "21:40", "22:00"]
+        }
       ]
     },
     {
       "headsign": "Vinhomes Grand Park",
       "stops": [
+        "ben-xe-buyt-sai-gon",
         "ton-that-tung",
         "nguyen-thi-nghia",
         "truong-ernst-thalmann",
-        "tram-trung-chuyen-ham-nghi-16",
+        "tram-trung-chuyen-ham-nghi-14",
         "bao-tang-my-thuat",
         "cho-dan-sinh",
         "trung-tam-quan-ly-dieu-hanh-giao-thong-do-thi-2",
         "khu-do-thi-sala-2",
+        "nut-giao-tran-nao-mai-chi-tho-2",
         "chung-cu-new-city-2",
         "diamond-island-2",
         "toa-nha-one-verandah-2",
+        "ban-boi-thuong-gpmb-thanh-pho-thu-duc",
         "ubnd-thanh-pho-thu-duc",
         "duong-dong-van-cong",
         "duong-655",
         "truong-cao-dang-su-pham-trung-uong-2",
         "chung-cu-thu-thiem-garden-2",
+        "vong-xoay-lien-phuong-2",
         "cong-ty-transimex",
         "cong-ty-newhanam",
+        "cong-ty-schneider-electric",
         "cong-ty-mekophar",
+        "fpt-software-ho-chi-minh-f-town-3",
         "truong-dai-hoc-nguyen-tat-thanh-4",
         "saigon-hi-tech-park-2",
         "nga-ba-my-thanh",
@@ -84,19 +96,19 @@
         "cao-dang-canh-sat-nhan-dan-2-2",
         "ubnd-phuong-long-thanh-my-2",
         "cho-go-cong-2",
+        "toa-nha-s1-01-2",
         "toa-nha-s2-05-2",
         "toa-nha-s3-03-2",
         "toa-nha-s5-01",
         "toa-nha-s6-06",
-        "phan-khu-masteri-2",
-        "vinhomes-grand-park",
-        "ban-boi-thuong-gpmb-thanh-pho-thu-duc",
-        "toa-nha-s1-01-2",
-        "lan-a-ben-xe-buyt-sai-gon",
-        "nut-giao-tran-nao-mai-chi-tho-2",
-        "vong-xoay-lien-phuong-2",
-        "cong-ty-schneider-electric",
-        "fpt-software-ho-chi-minh-f-town-3"
+        "phan-khu-masteri-3",
+        "vinhomes-grandpark"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:15", "05:27", "05:39", "05:51", "06:03", "06:15", "06:27", "06:39", "06:51", "07:03", "07:15", "07:30", "07:45", "08:00", "08:15", "08:30", "08:45", "09:00", "09:20", "09:40", "10:00", "10:20", "10:40", "10:55", "11:10", "11:25", "11:40", "11:55", "12:15", "12:35", "12:55", "13:10", "13:25", "13:40", "13:55", "14:10", "14:25", "14:40", "14:55", "15:10", "15:22", "15:34", "15:46", "15:58", "16:10", "16:22", "16:34", "16:46", "16:58", "17:10", "17:22", "17:34", "17:46", "17:58", "18:10", "18:22", "18:34", "18:46", "18:58", "19:10", "19:25", "19:40", "19:55", "20:10", "20:25", "20:40", "21:00", "21:20", "21:40", "22:00"]
+        }
       ]
     }
   ]

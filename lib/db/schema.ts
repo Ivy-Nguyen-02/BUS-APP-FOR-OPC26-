@@ -61,6 +61,8 @@ export const routeDirections = pgTable(
     headsign: text('headsign').notNull(),
     /** Road geometry for the map, [lat, lng] points; null draws straight lines between stops. */
     shape: jsonb('shape').$type<LatLngTuple[]>(),
+    /** Every departure from the first stop, per group of weekdays; null when the source has no timetable. */
+    timetables: jsonb('timetables').$type<{ days: string[]; departures: string[] }[]>(),
   },
   (t) => [primaryKey({ columns: [t.routeNumber, t.direction] })],
 )

@@ -1,22 +1,26 @@
 {
   "number": "57",
-  "name": "Chợ Phước Bình - Trường Trung học phổ thông Hiệp Bình",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#65a30d",
+  "name": "Chợ Phước Bình - Trường Trung học Phổ thông Hiệp Bình",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#9A0EEA",
   "firstDeparture": "05:00",
   "lastDeparture": "18:30",
   "headwayMinutes": [10, 20],
   "fareVnd": 5000,
-  "source": "OpenStreetMap relation 17432871, 17432872 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 77",
   "directions": [
     {
-      "headsign": "Trường Trung học phổ thông Hiệp Bình",
+      "headsign": "Trường Trung học Phổ thông Hiệp Bình",
       "stops": [
         "cho-phuoc-binh",
+        "truong-trung-cap-nghe-suleco",
+        "cong-vien-phuoc-binh",
+        "cho-phuoc-binh-2",
         "truong-trung-hoc-pho-thong-phuoc-long",
         "duong-359",
         "chung-cu-khang-dien",
         "duong-185",
+        "khu-nha-o-cong-nhan-lilama-18",
         "nga-ba-bang-lang",
         "truong-trung-hoc-co-so-tang-nhon-phu-b",
         "dinh-phong-phu-2",
@@ -26,7 +30,7 @@
         "nha-sach-thanh-nghia-2",
         "benh-vien-7c-truong-quan-y-2-2",
         "sieu-thi-coopmart-xa-lo-ha-noi-2",
-        "truong-dai-hoc-cong-nghe-ky-thuat-thanh-pho-2",
+        "truong-dai-hoc-cong-nghe-ky-thuat-tp-hcm",
         "sieu-thi-nguyen-kim-2",
         "nha-thieu-nhi-thu-duc",
         "truong-cao-dang-xay-dung-2",
@@ -39,17 +43,20 @@
         "cho-hiep-binh",
         "duong-38",
         "duong-tam-binh",
-        "truong-trung-hoc-pho-thong-hiep-binh",
-        "khu-nha-o-cong-nhan-lilama-18",
-        "cong-vien-phuoc-binh",
-        "truong-trung-cap-nghe-suleco",
-        "cho-phuoc-binh-2",
-        "truong-trung-hoc-pho-thong-hiep-binh-2"
+        "truong-trung-hoc-pho-thong-hiep-binh-2",
+        "truong-trung-hoc-pho-thong-hiep-binh"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:30", "05:42", "05:54", "06:06", "06:16", "06:26", "06:36", "06:48", "07:00", "07:12", "07:24", "07:36", "07:48", "08:00", "08:12", "08:24", "08:36", "08:48", "09:00", "09:12", "09:24", "09:36", "09:48", "10:00", "10:12", "10:22", "10:32", "10:42", "10:54", "11:06", "11:18", "11:30", "11:42", "11:54", "12:06", "12:18", "12:30", "12:42", "12:54", "13:06", "13:21", "13:36", "13:51", "14:06", "14:21", "14:36", "14:51", "15:06", "15:21", "15:33", "15:45", "15:57", "16:09", "16:19", "16:29", "16:39", "16:49", "17:04", "17:19", "17:34", "17:50", "18:10", "18:30"]
+        }
       ]
     },
     {
       "headsign": "Chợ Phước Bình",
       "stops": [
+        "truong-trung-hoc-pho-thong-hiep-binh",
         "duong-tam-binh-2",
         "duong-38-2",
         "cho-hiep-binh-2",
@@ -65,23 +72,28 @@
         "truong-dai-hoc-cong-nghe-ky-thuat-thanh-pho",
         "sieu-thi-coopmart-xa-lo-ha-noi",
         "benh-vien-7c-truong-quan-y-2",
-        "nha-sach-thanh-nghia",
+        "cong-vien-ho-thi-tu",
         "cong-dinh-2",
         "trung-tam-giao-duc-thuong-xuyen-quan-9-2",
         "ubnd-phuong-tang-nhon-phu-b-2",
         "dinh-phong-phu-3",
         "truong-trung-hoc-co-so-tang-nhon-phu-b-2",
         "nga-ba-bang-lang-2",
+        "khu-nha-o-cong-nhan-lilama-18-2",
         "duong-185-2",
         "chung-cu-khang-dien-2",
         "duong-359-2",
         "truong-trung-hoc-pho-thong-phuoc-long-2",
         "84-86-dai-lo-2",
-        "cho-phuoc-binh",
-        "truong-trung-hoc-pho-thong-hiep-binh",
-        "khu-nha-o-cong-nhan-lilama-18-2",
         "cong-vien-phuoc-binh-2",
-        "truong-trung-cap-nghe-suleco-2"
+        "truong-trung-cap-nghe-suleco-2",
+        "cho-phuoc-binh"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:30", "05:42", "05:54", "06:06", "06:16", "06:26", "06:36", "06:48", "07:00", "07:12", "07:24", "07:36", "07:48", "08:00", "08:12", "08:24", "08:36", "08:48", "09:00", "09:12", "09:24", "09:36", "09:48", "10:00", "10:12", "10:22", "10:32", "10:42", "10:54", "11:06", "11:18", "11:30", "11:42", "11:54", "12:06", "12:18", "12:30", "12:42", "12:54", "13:06", "13:21", "13:36", "13:51", "14:06", "14:21", "14:36", "14:51", "15:06", "15:21", "15:33", "15:45", "15:57", "16:09", "16:19", "16:29", "16:39", "16:49", "17:04", "17:19", "17:34", "17:50", "18:10", "18:30"]
+        }
       ]
     }
   ]

@@ -1,13 +1,13 @@
 {
   "number": "24",
   "name": "Bến xe Miền Đông - Hóc Môn",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#4f46e5",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#53FCA1",
   "firstDeparture": "04:00",
   "lastDeparture": "20:30",
   "headwayMinutes": [5, 12],
   "fareVnd": 7000,
-  "source": "OpenStreetMap relation 17395371, 17395372 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 45",
   "directions": [
     {
       "headsign": "Hóc Môn",
@@ -48,6 +48,12 @@
         "cho-cau-2",
         "cau-vuot-quang-trung",
         "cong-vien-phan-mem-quang-trung",
+        "dong-bac",
+        "dien-luc-hoc-mon",
+        "chiec-non-ky-dieu",
+        "cho-tan-chanh-hiep",
+        "doanh-trai-quan-doi",
+        "truong-dai-hoc-lao-dong-xa-hoi",
         "nghia-trang-liet-si-trung-chanh",
         "chua-thien-quang-3",
         "thep-dang-khoa",
@@ -62,27 +68,33 @@
         "nga-tu-hoc-mon-3",
         "nga-tu-hoc-mon",
         "dan-thang",
-        "dong-bac",
-        "dien-luc-hoc-mon",
-        "chiec-non-ky-dieu",
-        "cho-tan-chanh-hiep",
-        "doanh-trai-quan-doi",
-        "truong-dai-hoc-lao-dong-xa-hoi",
         "nga-ba-lam-son",
         "doanh-trai-quan-doi-quoc-lo-22",
         "nga-ba-hong-chau",
         "cong-ty-sakos",
+        "cay-xang-hoang-anh-2",
         "cong-ty-thoat-nuoc-do-thi",
         "cau-an-ha",
         "cong-ty-fujifilm",
         "cong-ty-fujifilm-2",
         "cau-an-ha-2",
         "ben-xe-buyt-hoc-mon"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:00", "04:12", "04:24", "04:36", "04:48", "05:00", "05:10", "05:20", "05:30", "05:38", "05:46", "05:54", "06:00", "06:06", "06:12", "06:18", "06:24", "06:30", "06:36", "06:42", "06:48", "06:54", "07:00", "07:06", "07:12", "07:18", "07:24", "07:30", "07:36", "07:42", "07:48", "07:54", "08:00", "08:06", "08:12", "08:18", "08:24", "08:30", "08:36", "08:42", "08:48", "08:54", "09:02", "09:10", "09:18", "09:26", "09:34", "09:42", "09:50", "09:58", "10:06", "10:14", "10:22", "10:30", "10:38", "10:46", "10:54", "11:02", "11:08", "11:14", "11:20", "11:26", "11:32", "11:38", "11:44", "11:50", "11:56", "12:02", "12:10", "12:18", "12:26", "12:34", "12:42", "12:50", "12:58", "13:06", "13:14", "13:22", "13:30", "13:38", "13:46", "13:54", "14:02", "14:10", "14:18", "14:26", "14:34", "14:40", "14:46", "14:52", "14:58", "15:04", "15:10", "15:16", "15:22", "15:28", "15:34", "15:40", "15:46", "15:52", "15:58", "16:04", "16:10", "16:15", "16:20", "16:25", "16:30", "16:35", "16:40", "16:45", "16:51", "16:57", "17:03", "17:09", "17:15", "17:21", "17:27", "17:33", "17:39", "17:45", "17:51", "17:57", "18:05", "18:13", "18:21", "18:29", "18:37", "18:45", "18:54", "19:04", "19:14", "19:24", "19:34", "19:44", "19:54", "20:06", "20:18", "20:30"]
+        }
       ]
     },
     {
       "headsign": "Bến xe Miền Đông",
       "stops": [
+        "ben-xe-buyt-hoc-mon",
+        "cong-ty-thoat-nuoc-do-thi-2",
+        "cay-xang-hoang-anh-2-2",
+        "nga-ba-hong-chau-2",
+        "doanh-trai-quan-doi-48-10a-quoc-lo-22",
         "nga-ba-lam-son-2",
         "dan-thang-2",
         "nga-tu-hoc-mon-4",
@@ -93,9 +105,17 @@
         "cay-xang-to-ky",
         "hoa-vien-truc-lam-2",
         "cong-doi-2",
+        "go-tam-chin",
         "cay-kieng-bay-chau",
         "chua-thien-quang-4",
         "truong-trung-hoc-pho-thong-nguyen-huu-cau-2",
+        "truong-dai-hoc-lao-dong-xa-hoi-2",
+        "doanh-trai-quan-doi-2",
+        "cho-tan-chanh-hiep-2",
+        "chiec-non-ky-dieu-2",
+        "dien-luc-hoc-mon-2",
+        "dong-bac-2",
+        "cong-vien-phan-mem-quang-trung-2",
         "cau-vuot-quang-trung-2",
         "cho-cau-3",
         "cho-cau-4",
@@ -133,19 +153,13 @@
         "co-opmart",
         "cong-ra-ben-xe-mien-dong-2",
         "cong-vao-ben-xe-mien-dong",
-        "ben-xe-mien-dong",
-        "truong-dai-hoc-lao-dong-xa-hoi-2",
-        "doanh-trai-quan-doi-2",
-        "cho-tan-chanh-hiep-2",
-        "chiec-non-ky-dieu-2",
-        "dien-luc-hoc-mon-2",
-        "dong-bac-2",
-        "cong-vien-phan-mem-quang-trung-2",
-        "ben-xe-buyt-hoc-mon",
-        "cong-ty-thoat-nuoc-do-thi-2",
-        "cay-xang-hoang-anh-2-2",
-        "nga-ba-hong-chau-2",
-        "doanh-trai-quan-doi-48-10a-quoc-lo-22"
+        "ben-xe-mien-dong"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:00", "04:10", "04:20", "04:28", "04:36", "04:44", "04:52", "05:00", "05:06", "05:12", "05:18", "05:24", "05:30", "05:35", "05:40", "05:45", "05:50", "05:55", "06:00", "06:06", "06:12", "06:18", "06:24", "06:30", "06:36", "06:42", "06:48", "06:54", "07:00", "07:06", "07:12", "07:18", "07:24", "07:30", "07:36", "07:42", "07:48", "07:54", "08:00", "08:06", "08:12", "08:18", "08:24", "08:32", "08:40", "08:48", "08:56", "09:04", "09:12", "09:20", "09:28", "09:36", "09:42", "09:48", "09:54", "10:00", "10:06", "10:12", "10:18", "10:24", "10:30", "10:36", "10:42", "10:50", "10:58", "11:06", "11:14", "11:22", "11:30", "11:38", "11:46", "11:54", "12:02", "12:10", "12:18", "12:26", "12:34", "12:42", "12:50", "12:58", "13:06", "13:14", "13:22", "13:30", "13:38", "13:46", "13:54", "14:02", "14:10", "14:16", "14:22", "14:28", "14:34", "14:40", "14:46", "14:52", "14:58", "15:04", "15:10", "15:16", "15:22", "15:28", "15:34", "15:40", "15:46", "15:52", "15:58", "16:04", "16:10", "16:16", "16:22", "16:28", "16:34", "16:40", "16:46", "16:52", "17:00", "17:08", "17:16", "17:24", "17:32", "17:40", "17:48", "17:56", "18:04", "18:14", "18:24", "18:34", "18:44", "18:54", "19:06", "19:18", "19:30", "19:42", "19:54", "20:06", "20:18", "20:30"]
+        }
       ]
     }
   ]

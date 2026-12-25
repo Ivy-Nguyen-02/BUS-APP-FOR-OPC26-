@@ -1,20 +1,25 @@
 {
   "number": "72-2B",
-  "name": "Cảng tàu khách Vũng Tàu - Sân bay Tân Sơn Nhất",
+  "name": "Thành phố Vũng Tàu - Sân bay Tân Sơn Nhất",
   "operator": "Chi nhánh Công ty liên doanh vận chuyển Quốc tế Hải Vân tại Bà Rịa - Vũng Tàu",
-  "color": "#16a34a",
+  "color": "#FFFFFF",
   "firstDeparture": "02:40",
   "lastDeparture": "23:30",
   "headwayMinutes": [20, 20],
   "fareVnd": 150000,
-  "source": "OpenStreetMap relation 19475088, 19475089 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 403",
   "directions": [
     {
       "headsign": "Sân bay Tân Sơn Nhất",
       "stops": [
         "cang-tau-khach-vung-tau",
+        "duong-dong-van-cong-2",
+        "chung-cu-new-city",
+        "nut-giao-tran-nao-mai-chi-tho-3",
+        "khu-do-thi-sala",
         "trung-tam-quan-ly-dieu-hanh-giao-thong-do-thi",
         "cho-dan-sinh-2",
+        "chung-cu-nguyen-thai-binh",
         "truong-cao-dang-ky-thuat-cao-thang",
         "tram-trung-chuyen-ham-nghi-7",
         "khach-san-new-world-2",
@@ -28,24 +33,28 @@
         "dien-bien-phu-3",
         "vo-thi-sau-2",
         "tran-quoc-toan",
-        "sacombank-head-office",
         "ly-chinh-thang",
         "chua-vinh-nghiem",
         "nga-tu-tran-huy-lieu",
         "trung-tam-van-hoa-quan-phu-nhuan",
-        "cong-xe-lua",
-        "benh-vien-quan-phu-nhuan",
+        "cong-xe-lua-2",
+        "benh-vien-quan-phu-nhuan-2",
         "cay-xang-quan-khu-7",
         "san-van-dong-quan-khu-7",
         "quan-vuon-dua",
         "song-day",
         "parkson-truong-son",
-        "san-bay-quoc-te-tan-son-nhat",
-        "chung-cu-nguyen-thai-binh"
+        "san-bay-quoc-te-tan-son-nhat"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["02:40", "03:00", "03:20", "03:40", "04:00", "04:20", "04:40", "05:00", "05:20", "05:40", "06:00", "06:20", "06:40", "07:00", "07:20", "07:40", "08:00", "08:20", "08:40", "09:00", "09:20", "09:40", "10:00", "10:20", "10:40", "11:00", "11:20", "11:40", "12:00", "12:20", "12:40", "13:00", "13:20", "13:40", "14:00", "14:20", "14:40", "15:00", "15:20", "15:40", "16:00", "16:20", "16:40", "17:00", "17:20", "17:40", "18:00", "18:20", "18:40", "19:00", "19:20", "19:40", "20:00", "20:20", "20:40"]
+        }
       ]
     },
     {
-      "headsign": "Cảng tàu khách Vũng Tàu",
+      "headsign": "Thành phố Vũng Tàu",
       "stops": [
         "san-bay-quoc-te-tan-son-nhat",
         "ga-quoc-noi-san-bay-tan-son-nhat",
@@ -55,13 +64,13 @@
         "vong-xoay-lang-cha-ca",
         "bao-tang-mien-dong",
         "cay-xang-quan-khu-7-2",
-        "benh-vien-quan-phu-nhuan-2",
-        "cong-xe-lua-2",
+        "benh-vien-quan-phu-nhuan",
+        "cong-xe-lua",
         "trung-tam-van-hoa-quan-phu-nhuan-2",
         "nga-tu-tran-huy-lieu-2",
         "chua-vinh-nghiem-2",
         "tran-quoc-toan-2",
-        "vien-pasteur-2",
+        "vien-pasteur",
         "dien-bien-phu-4",
         "co-opmart-nguyen-dinh-chieu",
         "truong-trung-hoc-pho-thong-le-quy-don",
@@ -73,7 +82,7 @@
         "ton-that-tung",
         "nguyen-thi-nghia",
         "truong-ernst-thalmann",
-        "tram-trung-chuyen-ham-nghi-16",
+        "tram-trung-chuyen-tren-duong-ham-nghi",
         "bao-tang-my-thuat",
         "cho-dan-sinh",
         "trung-tam-quan-ly-dieu-hanh-giao-thong-do-thi-2",
@@ -81,6 +90,12 @@
         "chung-cu-new-city-2",
         "duong-dong-van-cong",
         "cang-tau-khach-vung-tau"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:30", "05:50", "06:10", "06:30", "06:50", "07:10", "07:30", "07:50", "08:10", "08:30", "08:50", "09:10", "09:30", "09:50", "10:10", "10:30", "10:50", "11:10", "11:30", "11:50", "12:10", "12:30", "12:50", "13:10", "13:30", "13:50", "14:10", "14:30", "14:50", "15:10", "15:30", "15:50", "16:10", "16:30", "16:50", "17:10", "17:30", "17:50", "18:10", "18:30", "18:50", "19:10", "19:30", "19:50", "20:10", "20:30", "20:50", "21:10", "21:30", "21:50", "22:10", "22:30", "22:50", "23:10", "23:30"]
+        }
       ]
     }
   ]

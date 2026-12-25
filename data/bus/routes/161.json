@@ -1,21 +1,24 @@
 {
   "number": "161",
-  "name": "Bến xe buýt Văn Thánh - Bến xe Ngã tư Ga",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#0d9488",
+  "name": "Bến xe buýt Văn Thánh – Bến xe Ngã tư Ga",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#FF00FF",
   "firstDeparture": "05:00",
   "lastDeparture": "22:05",
   "headwayMinutes": [8, 15],
   "fareVnd": 6000,
-  "source": "OpenStreetMap relation 18445405, 18445406 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 364",
   "directions": [
     {
-      "headsign": "Bến xe Ngã tư Ga",
+      "headsign": "Lượt đi: Bến xe Văn Thánh - Bến xe Ngã tư Ga",
       "stops": [
         "ben-xe-buyt-van-thanh",
+        "cho-van-thanh",
+        "nga-ba-nguyen-van-thuong-ung-van-khiem",
         "chung-cu-the-ky-21",
         "cong-vien-cau-sai-gon",
         "cau-sai-gon",
+        "toa-nha-pearl-plaza-2",
         "khu-du-lich-van-thanh",
         "dai-hoc-hutech",
         "tram-xang-dau-dien-bien-phu",
@@ -37,31 +40,35 @@
         "bai-hau-can-so-1-2",
         "vincom-plaza-phan-van-tri",
         "pccc-quan-go-vap",
+        "coop-mart-2",
+        "vong-xoay-nguyen-huy-dien",
+        "doanh-trai-quan-doi-nhan-dan-vn",
+        "truong-van-thu-luu-tru",
+        "cho-an-nhon",
         "nga-tu-an-nhon",
         "ben-do",
         "cau-an-loc",
         "nha-hang-ben-xua",
         "nga-tu-ga",
         "ngoc-lan",
-        "nga-tu-ga-bus-station",
-        "coop-mart",
-        "vong-xoay-nguyen-huy-dien",
-        "doanh-trai-quan-doi-nhan-dan-vn",
-        "truong-van-thu-luu-tru",
-        "cho-an-nhon",
-        "cho-van-thanh-2",
-        "nga-ba-nguyen-van-thuong-ung-van-khiem"
+        "ben-xe-nga-tu-ga"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:30", "05:40", "05:50", "06:00", "06:10", "06:20", "06:28", "06:36", "06:44", "06:52", "07:02", "07:12", "07:22", "07:32", "07:42", "07:52", "08:02", "08:17", "08:32", "08:47", "09:02", "09:17", "09:32", "09:47", "10:02", "10:12", "10:22", "10:32", "10:42", "10:52", "11:02", "11:12", "11:22", "11:32", "11:42", "11:52", "12:02", "12:12", "12:22", "12:32", "12:42", "12:52", "13:02", "13:17", "13:32", "13:47", "14:02", "14:17", "14:32", "14:47", "15:02", "15:12", "15:22", "15:32", "15:42", "15:52", "16:00", "16:08", "16:16", "16:24", "16:32", "16:40", "16:50", "17:00", "17:10", "17:20", "17:30", "17:40", "17:50", "18:00", "18:10", "18:20", "18:30", "18:40", "18:50", "19:00", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30", "20:45", "21:00", "21:15", "21:30", "21:45", "22:00"]
+        }
       ]
     },
     {
-      "headsign": "Bến xe buýt Văn Thánh",
+      "headsign": "Lượt về: Bến xe Ngã tư Ga - Bến xe Văn Thánh",
       "stops": [
-        "nga-tu-ga-bus-station",
+        "ben-xe-nga-tu-ga",
         "khu-qlgtdt-so-3",
         "to-ngoc-van",
         "cay-xang-thanh-xuan",
         "cau-ca-bon",
-        "ben-xe-nga-tu-ga",
+        "ben-xe-nga-tu-ga-3",
         "nga-tu-ga-2",
         "nha-hang-ben-xua-2",
         "cau-an-loc-2",
@@ -71,10 +78,10 @@
         "truong-van-thu-luu-tru-2",
         "doanh-trai-quan-doi-nhan-dan-vn-2",
         "vong-xoay-nguyen-huy-dien-2",
-        "coop-mart-2",
+        "coop-mart-3",
         "pccc-quan-go-vap-2",
         "vincom-plaza-phan-van-tri-2",
-        "bai-hau-can-so-1-3",
+        "bai-hau-can-so-1-4",
         "chua-giac-quang-2",
         "cho-phan-van-tri-2",
         "nga-nam-binh-hoa-2",
@@ -90,10 +97,18 @@
         "cho-hang-xanh",
         "dai-hoc-hutech-2",
         "khu-du-lich-van-thanh-2",
+        "toa-nha-pearl-plaza",
         "cau-sai-gon-2",
         "cong-vien-cau-sai-gon",
         "cau-sai-gon",
+        "toa-nha-pearl-plaza-2",
         "ben-xe-buyt-van-thanh"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:05", "05:20", "05:35", "05:45", "05:55", "06:05", "06:13", "06:21", "06:29", "06:37", "06:45", "06:55", "07:05", "07:15", "07:25", "07:35", "07:45", "07:55", "08:05", "08:20", "08:35", "08:50", "09:05", "09:20", "09:35", "09:50", "10:05", "10:15", "10:25", "10:35", "10:45", "10:55", "11:05", "11:15", "11:25", "11:35", "11:45", "11:55", "12:05", "12:15", "12:25", "12:35", "12:45", "12:55", "13:05", "13:20", "13:35", "13:50", "14:05", "14:20", "14:35", "14:50", "15:05", "15:15", "15:25", "15:35", "15:45", "15:55", "16:03", "16:11", "16:19", "16:27", "16:35", "16:45", "16:55", "17:05", "17:15", "17:25", "17:35", "17:45", "17:55", "18:05", "18:15", "18:25", "18:35", "18:45", "18:55", "19:05", "19:20", "19:35", "19:50", "20:05", "20:20", "20:35", "20:50", "21:05", "21:20", "21:35", "21:50", "22:05"]
+        }
       ]
     }
   ]

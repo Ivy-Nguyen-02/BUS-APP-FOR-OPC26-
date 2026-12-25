@@ -1,18 +1,18 @@
 {
   "number": "103",
-  "name": "Bến xe Chợ Lớn - Bến xe Ngã tư Ga",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#4f46e5",
+  "name": "Bến xe buýt Chợ Lớn - Bến xe Ngã tư Ga",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#FFB07C",
   "firstDeparture": "05:00",
   "lastDeparture": "20:30",
   "headwayMinutes": [10, 15],
   "fareVnd": 6000,
-  "source": "OpenStreetMap relation 17529265, 17529266 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 14",
   "directions": [
     {
       "headsign": "Bến xe Ngã tư Ga",
       "stops": [
-        "ben-xe-buyt-cho-lon",
+        "ben-xe-buyt-cho-lon-a",
         "nguyen-thi-nho",
         "ben-xe-cho-lon-2",
         "ta-uyen",
@@ -23,7 +23,7 @@
         "dien-luc-phu-tho",
         "phu-tho",
         "trung-vuong",
-        "benh-vien-trung-vuong-3",
+        "benh-vien-trung-vuong-2",
         "dai-hoc-bach-khoa-cong-sau-2",
         "ngan-hang-quan-doi-405-to-hien-thanh",
         "thanh-thai-noi-dai",
@@ -33,7 +33,7 @@
         "cong-vien-le-thi-rieng-2",
         "bac-hai",
         "nga-ba-banh-van-tran",
-        "ong-ta",
+        "ong-ta-2",
         "cu-xa-tu-do",
         "benh-vien-quan-tan-binh",
         "nha-hang-dong-phuong",
@@ -44,7 +44,7 @@
         "ga-quoc-noi-san-bay-tan-son-nhat",
         "doan-tiep-vien-76-78-hong-ha",
         "nga-tu-bach-dang",
-        "nga-tu-kenh-nhat-ban-hong-ha",
+        "nga-ba-kenh-nhat-ban-hong-ha",
         "vong-xoay-nguyen-thai-son",
         "cau-vuot-nguyen-thai-son-nguyen-kiem",
         "nga-ba-pham-ngu-lao",
@@ -60,8 +60,9 @@
         "nga-ba-cay-tram",
         "cau-lac-bo-tennis-322-le-van-tho",
         "nha-hang-tu-tri",
-        "nga-ba-le-duc-tho",
+        "nga-ba-le-duc-tho-2",
         "nha-tho-nu-vuong-hoa-binh",
+        "cau-truong-dai",
         "nga-tu-tan-thoi-hiep",
         "ubnd-quan-12",
         "bai-xe-tri-an",
@@ -69,15 +70,21 @@
         "go-sao",
         "cay-xang-thanh-xuan",
         "cau-ca-bon",
-        "ben-xe-nga-tu-ga",
-        "nga-tu-ga-bus-station",
-        "cau-truong-dai",
-        "ngoc-lan"
+        "ben-xe-nga-tu-ga-3",
+        "ngoc-lan",
+        "ben-xe-nga-tu-ga"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:30", "05:42", "05:54", "06:04", "06:14", "06:24", "06:34", "06:44", "06:54", "07:06", "07:18", "07:30", "07:42", "07:54", "08:09", "08:24", "08:39", "08:54", "09:09", "09:24", "09:39", "09:54", "10:06", "10:18", "10:30", "10:42", "10:54", "11:09", "11:24", "11:39", "11:54", "12:09", "12:24", "12:39", "12:54", "13:09", "13:24", "13:39", "13:54", "14:09", "14:24", "14:39", "14:54", "15:06", "15:18", "15:30", "15:42", "15:54", "16:04", "16:14", "16:24", "16:34", "16:46", "16:58", "17:10", "17:22", "17:34", "17:46", "18:00", "18:15", "18:30", "18:45", "19:00", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30"]
+        }
       ]
     },
     {
-      "headsign": "Bến xe Chợ Lớn",
+      "headsign": "Bến xe buýt Chợ Lớn",
       "stops": [
+        "ben-xe-nga-tu-ga",
         "khu-qlgtdt-so-3",
         "to-ngoc-van",
         "truong-mam-non-ngoi-nha-tre-tho",
@@ -85,8 +92,9 @@
         "da-hoa-cuong-chi-thanh",
         "quan-uy-quan-12",
         "nga-tu-tan-thoi-hiep-2",
+        "cau-truong-dai-2",
         "nha-tho-nu-vuong-hoa-binh-2",
-        "nga-ba-le-duc-tho-2",
+        "nga-ba-le-duc-tho",
         "nha-hang-tu-tri-2",
         "cau-lac-bo-tennis-329-le-van-tho",
         "nga-ba-cay-tram-2",
@@ -117,8 +125,9 @@
         "hoi-cho-trien-lam-tan-binh",
         "truong-pham-ngu-lao",
         "cay-xang-doi-2",
-        "benh-vien-thong-nhat-2",
-        "tram-y-te-phuong-4",
+        "benh-vien-thong-nhat",
+        "bay-hien",
+        "y-te-phuong-4",
         "ho-boi-cong-hoa",
         "nga-ba-banh-van-tran-2",
         "cong-vien-le-thi-rieng-3",
@@ -128,7 +137,7 @@
         "thanh-thai-noi-dai-2",
         "ngan-hang-quan-doi-136-to-hien-thanh",
         "dai-hoc-bach-khoa-cong-sau",
-        "benh-vien-trung-vuong-2",
+        "benh-vien-trung-vuong-3",
         "benh-vien-trung-vuong",
         "dien-luc-phu-tho-2",
         "nha-sach-phuong-nam",
@@ -136,9 +145,13 @@
         "ta-uyen-5",
         "tran-quy-ta-uyen-2",
         "ta-uyen-3",
-        "ben-xe-buyt-cho-lon",
-        "nga-tu-ga-bus-station",
-        "cau-truong-dai-2"
+        "ben-xe-buyt-cho-lon-a"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:30", "05:42", "05:54", "06:04", "06:14", "06:24", "06:36", "06:48", "07:00", "07:12", "07:24", "07:36", "07:48", "08:00", "08:15", "08:30", "08:45", "09:00", "09:15", "09:30", "09:45", "10:00", "10:12", "10:24", "10:36", "10:48", "11:00", "11:15", "11:30", "11:45", "12:00", "12:15", "12:30", "12:45", "13:00", "13:15", "13:30", "13:45", "14:00", "14:15", "14:30", "14:45", "15:00", "15:12", "15:24", "15:36", "15:48", "16:00", "16:10", "16:20", "16:30", "16:40", "16:52", "17:04", "17:16", "17:28", "17:40", "17:52", "18:04", "18:16", "18:30", "18:45", "19:00", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30"]
+        }
       ]
     }
   ]

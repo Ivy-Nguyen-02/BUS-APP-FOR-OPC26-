@@ -14,7 +14,7 @@ import { useStations } from '@/lib/use-stations'
 import { DEFAULT_HELP_MESSAGE } from '@/lib/speech'
 import { cn } from '@/lib/utils'
 import { ExploreTab } from './explore-tab'
-import { PlannerTab } from './planner-tab'
+import { PlannerTab, type ShownPlan } from './planner-tab'
 import { RoutesTab } from './routes-tab'
 import { TrackingPanel, type Tracking } from './tracking-panel'
 
@@ -33,7 +33,10 @@ type RouteDetail = BusRoute & {
   directions: { direction: number; headsign: string; shape: LatLng[] | null; stops: { id: string; name: string; lat: number; lng: number }[] }[]
 }
 
-export function NormalPassenger({ routes }: { routes: BusRoute[] }) {
+/** Where to open the app, from the link that led here (home screen shortcuts). */
+export type PassengerStart = { tab?: Tab; destination?: string; tracking?: Tracking }
+
+export function NormalPassenger({ routes, start }: { routes: BusRoute[]; start?: PassengerStart }) {
   const live = useLiveStatus()
   const waitingKey = NEARBY_STOPS.map((s) => live?.stops[s.id]?.waiting ?? s.waiting).join()
   const nearbyMarkers: MapStop[] = useMemo(
@@ -48,9 +51,11 @@ export function NormalPassenger({ routes }: { routes: BusRoute[] }) {
     [waitingKey],
   )
 
-  const [tab, setTab] = useState<Tab>('explore')
-  const [destination, setDestination] = useState('')
+  const [tab, setTab] = useState<Tab>(start?.tracking ? 'explore' : (start?.tab ?? 'explore'))
+  const [destination, setDestination] = useState(start?.destination ?? '')
   const [selectedRoute, setSelectedRoute] = useState<string | null>(null)
+  // The trip option opened in the planner, drawn on the map while that tab is in front.
+  const [shownPlan, setShownPlan] = useState<ShownPlan | null>(null)
 
   // Shape and stops of the selected route, from /api/routes/<number> (both directions).
   const [routeDetail, setRouteDetail] = useState<RouteDetail | null>(null)
@@ -67,7 +72,8 @@ export function NormalPassenger({ routes }: { routes: BusRoute[] }) {
 
   // Live tracking of one line at one nearby stop.
   const stations = useStations(NEARBY_IDS)
-  const [tracking, setTracking] = useState<Tracking | null>(null)
+  // A stop outside the nearby list cannot be followed here, so such a link just opens the app.
+  const [tracking, setTracking] = useState<Tracking | null>(start?.tracking && NEARBY_IDS.includes(start.tracking.stationId) ? start.tracking : null)
   // Bus markers need a fast tick to move smoothly; the countdowns alone only need one per second.
   const now = useNow(tracking ? 250 : 1000)
   const tracked = tracking ? stations[tracking.stationId] : undefined
@@ -99,6 +105,26 @@ export function NormalPassenger({ routes }: { routes: BusRoute[] }) {
         fitTo: trackingFit,
       }
     }
+    if (tab === 'plan' && shownPlan) {
+      const { option, result } = shownPlan
+      const walk = (positions: LatLng[]): MapSegment => ({ positions, color: '#475569', weight: 5, dashed: true })
+      const first = option.legs[0]
+      const last = option.legs[option.legs.length - 1]
+      const marks: MapStop[] = option.legs.flatMap((leg) => [
+        { id: `on-${leg.from.id}`, name: `Lên xe ${leg.route}: ${leg.from.name}`, position: leg.from.position, badge: leg.route },
+        { id: `off-${leg.to.id}`, name: `Xuống xe ${leg.route}: ${leg.to.name}`, position: leg.to.position, tone: 'muted' as const },
+      ])
+      return {
+        segments: [
+          walk([result.from.position, first.from.position]),
+          ...option.legs.map((leg) => ({ positions: leg.path, color: leg.color ?? MAP_COLORS.passenger, weight: 6 })),
+          ...(option.legs[1] ? [walk([first.to.position, option.legs[1].from.position])] : []),
+          walk([last.to.position, result.to.position]),
+        ],
+        stops: [...marks, { id: 'plan-destination', name: result.to.name, position: result.to.position, tone: 'driver' as const, highlight: true }],
+        fitTo: [result.from.position, ...option.legs.flatMap((leg) => leg.path), result.to.position],
+      }
+    }
     if (!shownRoute || shownRoute.directions.length === 0) return { segments: [] as MapSegment[], stops: nearbyMarkers, fitTo: undefined }
     const color = shownRoute.color ?? MAP_COLORS.passenger
     const line = (d: RouteDetail['directions'][number]): LatLng[] => d.shape ?? d.stops.map((st) => [st.lat, st.lng])
@@ -112,9 +138,11 @@ export function NormalPassenger({ routes }: { routes: BusRoute[] }) {
       stops: outbound.stops.map((st) => ({ id: st.id, name: st.name, position: [st.lat, st.lng] as LatLng })),
       fitTo: [...line(outbound), ...(inbound ? line(inbound) : [])],
     }
-  }, [shownRoute, nearbyMarkers, tracked, trackedLine, trackingFit])
+  }, [shownRoute, nearbyMarkers, tracked, trackedLine, trackingFit, tab, shownPlan])
 
   function plan(value: string) {
+    setTracking(null)
+    setShownPlan(null)
     setDestination(value)
     setTab('plan')
   }
@@ -180,7 +208,7 @@ export function NormalPassenger({ routes }: { routes: BusRoute[] }) {
       <div className="flex flex-1 flex-col lg:min-h-0 lg:flex-row-reverse">
         <div className="relative h-[38dvh] shrink-0 lg:h-auto lg:flex-1">
           <BusMap center={USER_LOCATION} zoom={16} segments={segments} stops={stops} buses={fleet} user={USER_LOCATION} fitTo={fitTo} />
-          {selectedRoute && !tracking && (
+          {selectedRoute && !tracking && !(tab === 'plan' && shownPlan) && (
             <div className="pointer-events-none absolute left-14 top-3 z-[1000] rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow-md">
               Đang xem tuyến <span className="text-passenger">{selectedRoute}</span>
               {shownRoute && shownRoute.directions.length === 0 && ' · chưa có dữ liệu lộ trình'}
@@ -202,7 +230,7 @@ export function NormalPassenger({ routes }: { routes: BusRoute[] }) {
             </div>
           )}
           {tab === 'explore' && <ExploreTab live={live} now={now} stations={stations} onPlan={plan} onTrack={track} />}
-          {tab === 'plan' && <PlannerTab key={destination} initialDestination={destination} />}
+          {tab === 'plan' && <PlannerTab key={destination} initialDestination={destination} onShow={setShownPlan} />}
           {tab === 'routes' && <RoutesTab routes={routes} selectedRoute={selectedRoute} onSelectRoute={setSelectedRoute} />}
           {tab === 'favorites' && (
             <div className="flex flex-col gap-3">

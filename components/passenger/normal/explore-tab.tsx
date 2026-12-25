@@ -10,9 +10,9 @@ import { cn } from '@/lib/utils'
 import { RouteBadge } from './route-badge'
 
 const QUICK_PLACES = [
-  { label: 'Nhà', icon: House, destination: 'Nhà – Bến xe Quận 8' },
-  { label: 'Trường học', icon: GraduationCap, destination: 'ĐH Quốc gia' },
-  { label: 'Công ty', icon: Briefcase, destination: 'Ngã tư Hàng Xanh' },
+  { label: 'Nhà', icon: House, destination: 'Bến xe buýt Quận 8' },
+  { label: 'Trường học', icon: GraduationCap, destination: 'Bến xe buýt Khu A - Đại học Quốc gia' },
+  { label: 'Công ty', icon: Briefcase, destination: 'Ngã ba Hàng Xanh' },
 ]
 
 const CROWD_STYLE: Record<string, string> = {

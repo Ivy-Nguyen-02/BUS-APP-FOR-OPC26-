@@ -102,6 +102,7 @@ export default function LeafletMap({
             color: segment.color,
             weight: segment.weight ?? 7,
             opacity: segment.opacity ?? 0.95,
+            dashArray: segment.dashed ? '2 10' : undefined,
             lineCap: 'round',
             lineJoin: 'round',
           }}

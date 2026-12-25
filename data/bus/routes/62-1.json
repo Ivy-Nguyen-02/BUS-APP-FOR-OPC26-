@@ -1,13 +1,13 @@
 {
   "number": "62-1",
-  "name": "Bến xe Chợ Lớn - Bến xe Tân Trụ",
-  "operator": "Công ty Cổ phần Vận tải Thành phố;Hợp tác xã vận tải liên tỉnh và du lịch Việt Thắng",
-  "color": "#0d9488",
+  "name": "Bến xe buýt Chợ Lớn - Bến xe Tân Trụ",
+  "operator": "Công ty Cổ phần vận tải Thành phố",
+  "color": "#0000FF",
   "firstDeparture": "05:10",
   "lastDeparture": "18:30",
-  "headwayMinutes": [24, 60],
-  "fareVnd": 35000,
-  "source": "OpenStreetMap relation 17445019, 17445020 (© OpenStreetMap contributors, ODbL)",
+  "headwayMinutes": [16, 50],
+  "fareVnd": 10000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 204",
   "directions": [
     {
       "headsign": "Bến xe Tân Trụ",
@@ -45,15 +45,27 @@
         "truong-trung-cap-nghe-tran-dai-nghia",
         "cho-binh-chanh",
         "bo-nha-tho",
+        "binh-truong",
         "ba-lang",
-        "ben-xe-tan-tru"
+        "ben-xe-khach-tan-tru"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T6", "T7", "CN"],
+          "departures": ["05:20", "05:40", "06:00", "06:16", "06:45", "07:13", "07:41", "08:10", "08:35", "08:58", "09:21", "09:45", "10:15", "10:43", "11:11", "11:40", "12:05", "12:28", "12:51", "13:15", "13:45", "14:13", "14:41", "15:10", "15:35", "16:01", "16:27", "16:55", "17:45", "18:30"]
+        },
+        {
+          "days": ["T3", "T4", "T5"],
+          "departures": ["05:20", "05:48", "06:16", "06:45", "07:13", "07:41", "08:10", "08:35", "09:10", "09:45", "10:15", "10:43", "11:11", "11:40", "12:05", "12:40", "13:15", "13:45", "14:13", "14:41", "15:10", "15:39", "16:19", "16:55", "17:45", "18:30"]
+        }
       ]
     },
     {
-      "headsign": "Bến xe Chợ Lớn",
+      "headsign": "Bến xe buýt Chợ Lớn",
       "stops": [
-        "ben-xe-tan-tru",
+        "ben-xe-khach-tan-tru",
         "ba-lang-2",
+        "binh-truong-2",
         "bo-nha-tho-2",
         "cho-binh-chanh-2",
         "truong-trung-cap-nghe-tran-dai-nghia-2",
@@ -83,11 +95,21 @@
         "vong-xoay-phu-lam-2",
         "cau-ong-buong-2",
         "acb-hong-bang",
-        "truong-trung-hoc-co-so-nguyen-duc-canh",
+        "truong-nguyen-duc-canh",
         "chua-nam-pho-da",
         "lo-sieu-2",
         "ben-xe-cho-lon-2",
         "ben-xe-buyt-cho-lon"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T6", "T7", "CN"],
+          "departures": ["05:10", "05:34", "05:58", "06:22", "06:51", "07:14", "07:37", "08:00", "08:35", "09:03", "09:31", "10:00", "10:25", "10:47", "11:09", "11:31", "12:05", "12:33", "13:01", "13:30", "14:04", "14:29", "14:54", "15:24", "16:00", "17:00", "18:00"]
+        },
+        {
+          "days": ["T3", "T4", "T5"],
+          "departures": ["05:10", "05:34", "05:58", "06:22", "06:51", "07:25", "07:58", "08:35", "09:03", "09:31", "10:00", "10:25", "10:58", "11:31", "12:05", "12:33", "13:01", "13:30", "14:08", "14:46", "15:24", "16:00", "17:00", "18:00"]
+        }
       ]
     }
   ]

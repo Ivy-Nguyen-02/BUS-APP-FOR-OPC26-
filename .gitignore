@@ -45,3 +45,4 @@ bus_ai_core/*
 # OpenStreetMap downloads (pnpm bus:osm --cache)
 .osm-cache/
 .idea/
+.city-cache/

@@ -1,47 +1,22 @@
 {
   "number": "61-73",
-  "name": "Bến xe Thành Phố Tân Uyên - SORA Gardens",
-  "operator": "Công ty TNHH Xe Buýt Becamex Tokyu",
-  "color": "#65a30d",
+  "name": "Thành phố mới - Thành phố Tân Uyên",
+  "operator": "Công ty TNHH Xe buýt Becamex Tokyu",
+  "color": "#C0C0C0",
   "firstDeparture": "06:12",
-  "lastDeparture": "06:17",
+  "lastDeparture": "16:20",
+  "headwayMinutes": [20, 20],
   "fareVnd": 15000,
-  "source": "OpenStreetMap relation 18293569, 18293570 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 420",
   "directions": [
     {
-      "headsign": "SORA Gardens",
+      "headsign": "Thành phố Tân Uyên",
       "stops": [
-        "ben-xe-tan-uyen",
-        "truong-trung-hoc-pho-thong-huynh-van-nghe",
-        "ubnd-thanh-pho-tan-uyen",
-        "ben-do-tan-uyen",
-        "nga-ba-dt-747-doan-thi-lien",
-        "nga-ba-phan-dinh-phung-dt-747",
-        "nga-ba-dt-746-nguyen-huu-canh",
-        "cong-an-p-khanh-binh",
-        "ubnd-p-khanh-binh",
-        "vong-xoay-nam-tan-uyen",
-        "khu-cong-nghiep-nam-tan-uyen",
-        "khu-dieu-tri-phong-ben-san",
-        "giao-xu-ben-san",
-        "vong-xoay-tan-hiep",
-        "cong-chao-thanh-pho-tan-uyen",
-        "don-cong-an-kim-huy",
-        "nga-tu-huynh-van-luy-nguyen-van-linh",
-        "chua-long-an",
-        "truong-ngo-thoi-nhiem-2",
-        "pho-thuong-mai-ly-thai-to-2",
-        "wtc-expo-b-2",
-        "tram-trung-chuyen-hikari-5",
-        "khach-san-becamex-thanh-pho-moi",
+        "thanh-pho-moi",
+        "khach-san-becamex-thanh-pho-moi-2",
         "nga-tu-hung-vuong-le-loi",
         "sora-gardens",
-        "tram-trung-chuyen-hikari-5"
-      ]
-    },
-    {
-      "headsign": "Bến xe Thành Phố Tân Uyên",
-      "stops": [
+        "tram-trung-chuyen-hikari-6",
         "wtc-expo-b",
         "pho-thuong-mai-ly-thai-to",
         "truong-ngo-thoi-nhiem",
@@ -62,12 +37,56 @@
         "ben-do-tan-uyen-2",
         "ubnd-thanh-pho-tan-uyen-2",
         "truong-trung-hoc-pho-thong-huynh-van-nghe-2",
-        "ben-xe-tan-uyen",
-        "tram-trung-chuyen-hikari-5",
+        "thanh-pho-tan-uyen"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6"],
+          "departures": ["16:00", "16:20"]
+        },
+        {
+          "days": ["T7"],
+          "departures": ["11:10"]
+        }
+      ]
+    },
+    {
+      "headsign": "Thành phố mới",
+      "stops": [
+        "thanh-pho-tan-uyen",
+        "truong-trung-hoc-pho-thong-huynh-van-nghe",
+        "ubnd-thanh-pho-tan-uyen",
+        "nga-ba-dt-747-doan-thi-lien",
+        "nga-ba-phan-dinh-phung-dt-747",
+        "nga-ba-dt-746-nguyen-huu-canh",
+        "ubnd-p-khanh-binh",
+        "vong-xoay-nam-tan-uyen",
+        "khu-cong-nghiep-nam-tan-uyen",
+        "khu-dieu-tri-phong-ben-san",
+        "giao-xu-ben-san",
+        "vong-xoay-tan-hiep",
+        "cong-chao-thanh-pho-tan-uyen",
+        "don-cong-an-kim-huy",
+        "nga-4-huynh-van-luy-nguyen-van-linh",
+        "chua-long-an",
+        "truong-ngo-thoi-nhiem-3",
+        "pho-thuong-mai-ly-thai-to-2",
+        "wtc-expo-b-2",
+        "tram-trung-chuyen-hikari-6",
+        "khach-san-becamex-thanh-pho-moi-2",
+        "nga-tu-hung-vuong-le-loi",
         "sora-gardens",
-        "nga-tu-hung-vuong-le-loi-2",
-        "tram-trung-chuyen-hikari-5",
-        "khach-san-becamex-thanh-pho-moi"
+        "thanh-pho-moi"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6"],
+          "departures": ["06:12", "06:17"]
+        },
+        {
+          "days": ["T7"],
+          "departures": ["06:17"]
+        }
       ]
     }
   ]

@@ -1,13 +1,13 @@
 {
   "number": "62-7",
-  "name": "Bến xe Chợ Lớn - Bến xe Đức Huệ",
-  "operator": "Hợp tác xã Vận tải Thủy bộ Đông Thành;Hợp tác xã Vận tải Đức Hòa;Hợp tác xã vận tải liên tỉnh và du lịch Việt Thắng;Hợp tác xã Xe khách liên tỉnh Miền Tây;Hợp tác xã xe DL và VT số 4;Hợp Tác Xã Vận Tải Đức Hòa",
-  "color": "#16a34a",
+  "name": "Bến xe buýt Chợ Lớn - Bến xe Đức Huệ",
+  "operator": "Hợp tác xã vận tải liên tỉnh và du lịch Việt Thắng",
+  "color": "#FF028D",
   "firstDeparture": "04:50",
   "lastDeparture": "17:00",
   "headwayMinutes": [20, 60],
-  "fareVnd": 22000,
-  "source": "OpenStreetMap relation 17448144, 17448145 (© OpenStreetMap contributors, ODbL)",
+  "fareVnd": 19000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 98",
   "directions": [
     {
       "headsign": "Bến xe Đức Huệ",
@@ -17,13 +17,13 @@
         "cay-mai",
         "lo-sieu",
         "cay-go",
-        "chua-hue-lam",
         "tan-hoa",
         "cau-ong-buong",
-        "coopmart-phu-lam",
+        "coop-mart-phu-lam",
         "cho-phu-lam-3",
         "y-te-du-phong-100-102-ba-hom",
-        "nga-tu-cay-da-sa",
+        "nga-tu-cay-da-sa-2",
+        "sieu-thi-phu-lam",
         "cho-phu-lam-4",
         "da-sa-moi",
         "kim-ngan",
@@ -31,38 +31,43 @@
         "chua-mai-son",
         "da-sa-moi-2",
         "kim-thanh",
-        "trung-tam-day-nghe-tinh-lo-10",
-        "cho-binh-tri-dong",
+        "trung-tam-day-nghe",
+        "cho-binh-tri-dong-2",
+        "ten-lua-3",
         "khang-my-lac",
         "dat-hoa",
         "nga-tu-ba-hom-2",
         "cho-ba-hom",
         "cong-ty-xnk-tam-phat",
         "vo-van-van",
-        "coopmart-vinh-loc-b",
+        "coop-mart-vinh-loc-b",
         "truong-trung-hoc-co-so-le-minh-xuan",
         "truong-mam-non-hoa-thien-tue",
         "truong-tieu-hoc-pham-van-hai",
         "benh-vien-tam-than-binh-minh-2",
         "ubnd-xa-pham-van-hai",
-        "ubnd-xa-le-minh-xuan",
-        "kenh-a-cafe-94-2a-94-tinh-lo-10",
+        "uy-ban-xa-le-minh-xuan",
+        "kenh-a",
         "hoang-my",
         "thinh-thanh",
         "truong-tieu-hoc-cau-xang",
-        "ben-xe-khach-duc-hue",
-        "sieu-thi-phu-lam",
-        "phong-y-hoc"
+        "ben-xe-duc-hue"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:40", "06:20", "06:40", "07:20", "08:00", "08:20", "09:00", "09:40", "10:00", "10:50", "11:15", "11:40", "12:30", "13:20", "13:45", "14:35", "15:30", "16:00", "17:00"]
+        }
       ]
     },
     {
-      "headsign": "Bến xe Chợ Lớn",
+      "headsign": "Bến xe buýt Chợ Lớn",
       "stops": [
-        "ben-xe-khach-duc-hue",
+        "ben-xe-duc-hue",
         "truong-tieu-hoc-cau-xang-2",
         "da-khoa-sai-gon",
         "hoang-my-2",
-        "kenh-a",
+        "kenh-a-2",
         "ubnd-xa-le-minh-xuan-2",
         "ubnd-xa-pham-van-hai-2",
         "cong-ty-chan-hung",
@@ -76,22 +81,28 @@
         "phong-kham-da-khoa-thanh-an",
         "mam-non-vy-vy",
         "cau-vuot-tan-tao-cho-dem",
-        "nga-tu-ba-hom",
+        "nga-4-ba-hom",
         "tram-34",
         "dai-hoa",
-        "ap-van-hoa",
+        "ap-van-hoa-2",
+        "le-dinh-can",
         "nha-tho-tin-lanh-693-tinh-lo-10",
         "bong-sen-595-tinh-lo-10",
         "tram-cap-nuoc-binh-tri-dong",
-        "nga-tu-cay-da-sa-2",
+        "nga-tu-cay-da-sa-3",
         "cho-phu-lam-5",
         "cau-ong-buong-2",
         "acb-hong-bang",
-        "truong-trung-hoc-co-so-nguyen-duc-canh",
+        "truong-nguyen-duc-canh",
         "chua-nam-pho-da",
         "ben-xe-cho-lon-2",
-        "ben-xe-buyt-cho-lon",
-        "le-dinh-can"
+        "ben-xe-buyt-cho-lon"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:50", "05:30", "06:10", "06:30", "07:10", "07:50", "08:10", "08:50", "09:30", "09:50", "10:40", "11:05", "11:30", "12:20", "13:10", "13:35", "14:25", "15:15", "15:40", "16:30"]
+        }
       ]
     }
   ]

@@ -1,34 +1,33 @@
 {
   "number": "65",
-  "name": "Bến Thành - Cách mạng Tháng 8 - Bến xe An Sương",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#dc2626",
+  "name": "Bến Thành - Cách Mạng Tháng Tám - Bến xe An Sương",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#0343DF",
   "firstDeparture": "04:30",
   "lastDeparture": "22:00",
   "headwayMinutes": [7, 20],
   "fareVnd": 6000,
-  "source": "OpenStreetMap relation 17461756, 17461757 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 102",
   "directions": [
     {
       "headsign": "Bến xe An Sương",
       "stops": [
+        "ben-xe-buyt-sai-gon",
         "ton-that-tung",
         "nguyen-thi-nghia",
         "truong-ernst-thalmann",
         "tram-trung-chuyen-ham-nghi",
+        "truong-cao-dang-ky-thuat-cao-thang",
         "tram-trung-chuyen-ham-nghi-2",
         "khach-san-new-world",
         "vo-van-tan",
         "benh-vien-mat-binh-dan-da-lieu",
-        "cong-truong-dan-chu",
-        "cong-truong-dan-chu-2",
-        "nga-ba-chi-hoa",
         "chua-buu-da",
         "cho-hoa-hung",
         "cong-vien-le-thi-rieng",
         "bac-hai",
         "nga-ba-banh-van-tran",
-        "ong-ta",
+        "ong-ta-2",
         "cu-xa-tu-do",
         "benh-vien-quan-tan-binh",
         "truong-pham-ngu-lao",
@@ -49,11 +48,15 @@
         "chua-vinh-phuoc",
         "chua-lac-quang",
         "biti-s",
-        "ben-xe-an-suong",
+        "ben-xe-an-suong-5",
         "ben-xe-an-suong-2",
-        "ben-xe-an-suong-3",
-        "lan-a-ben-xe-buyt-sai-gon",
-        "truong-cao-dang-ky-thuat-cao-thang"
+        "ben-xe-an-suong-3"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:30", "04:40", "04:50", "05:00", "05:10", "05:20", "05:30", "05:40", "05:50", "06:00", "06:07", "06:14", "06:21", "06:28", "06:35", "06:45", "06:55", "07:05", "07:15", "07:25", "07:35", "07:45", "07:55", "08:05", "08:17", "08:29", "08:41", "08:53", "09:05", "09:17", "09:29", "09:39", "09:49", "09:59", "10:09", "10:19", "10:26", "10:33", "10:40", "10:47", "10:54", "11:01", "11:08", "11:15", "11:22", "11:29", "11:36", "11:46", "11:56", "12:06", "12:16", "12:26", "12:41", "12:56", "13:11", "13:26", "13:41", "13:56", "14:11", "14:26", "14:41", "14:51", "15:01", "15:11", "15:21", "15:31", "15:41", "15:51", "16:01", "16:11", "16:21", "16:31", "16:41", "16:48", "16:55", "17:02", "17:09", "17:16", "17:23", "17:30", "17:40", "17:50", "18:00", "18:10", "18:20", "18:30", "18:40", "18:50", "19:00", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30", "20:45", "21:00", "21:20", "21:40", "22:00"]
+        }
       ]
     },
     {
@@ -64,32 +67,52 @@
         "chua-lac-quang-2",
         "chua-vinh-phuoc-2",
         "cau-tham-luong-sieu-thi-thien-hoa-2",
-        "det-thanh-cong",
-        "khu-cong-nghiep-tan-binh-2",
+        "tram-det-thanh-cong",
+        "tram-kcn-tan-binh",
         "nga-ba-che-lan-vien-2",
         "dai-liet-si-2",
         "sieu-thi-bigc",
         "tan-ky-tan-quy",
         "cho-vo-thanh-trang-2",
         "nga-ba-truong-cong-dinh",
+        "chua-thien-quang-2",
+        "bau-cat-2-2",
+        "nga-tu-nguyen-hong-dao-2",
+        "phuong-nam",
+        "truong-tieu-hoc-tran-quoc-toan",
+        "duong-dong-den",
+        "hoi-chu-thap-do-tan-binh",
         "nga-ba-hoang-hoa-tham-2",
         "nha-tho-dac-lo-2",
         "nga-tu-bay-hien-2",
-        "benh-vien-thong-nhat-2",
-        "tram-y-te-phuong-4",
+        "benh-vien-thong-nhat",
+        "bay-hien",
+        "y-te-phuong-4",
         "ho-boi-cong-hoa",
         "nga-ba-banh-van-tran-2",
         "hoi-thanh-tin-lanh-hoa-hung",
         "nga-ba-to-hien-thanh",
         "chua-buu-da-2",
         "nga-ba-hoa-hung",
-        "cong-truong-dan-chu-3",
-        "cong-an-quan-3",
+        "sieu-thi-maximark-3",
+        "benh-vien-binh-dan-2",
+        "cu-xa-do-thanh",
+        "benh-vien-binh-dan-3",
         "benh-vien-mat-binh-dan-da-lieu-2",
         "vo-van-tan-2",
+        "so-y-te-thanh-pho",
+        "nha-van-hoa-lao-dong-3",
+        "san-van-dong-tao-dan",
+        "thu-khoa-huan",
         "nguyen-trai",
         "ton-that-tung-3",
-        "lan-c-ben-xe-buyt-sai-gon"
+        "ben-xe-buyt-sai-gon"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:30", "04:40", "04:50", "05:00", "05:10", "05:20", "05:30", "05:37", "05:44", "05:51", "05:58", "06:05", "06:12", "06:19", "06:26", "06:33", "06:40", "06:47", "06:57", "07:07", "07:17", "07:27", "07:37", "07:47", "07:57", "08:07", "08:19", "08:31", "08:43", "08:55", "09:07", "09:19", "09:29", "09:39", "09:49", "09:59", "10:09", "10:19", "10:29", "10:39", "10:49", "10:59", "11:09", "11:19", "11:29", "11:39", "11:49", "11:59", "12:09", "12:19", "12:29", "12:39", "12:54", "13:09", "13:24", "13:39", "13:54", "14:09", "14:24", "14:34", "14:44", "14:54", "15:04", "15:14", "15:24", "15:34", "15:44", "15:54", "16:04", "16:14", "16:24", "16:34", "16:44", "16:51", "16:58", "17:05", "17:12", "17:19", "17:26", "17:33", "17:40", "17:50", "18:00", "18:10", "18:20", "18:30", "18:40", "18:50", "19:00", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30", "20:45", "21:00", "21:20", "21:40", "22:00"]
+        }
       ]
     }
   ]

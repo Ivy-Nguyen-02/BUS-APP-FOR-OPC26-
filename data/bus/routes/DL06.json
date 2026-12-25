@@ -1,0 +1,35 @@
+{
+  "number": "DL06",
+  "name": "Bến xe buýt Sài Gòn - Bình Trưng",
+  "operator": "Công ty Cổ Phần Thương Mại Thế Giới Du Lịch",
+  "color": "#FF00FF",
+  "firstDeparture": "08:00",
+  "lastDeparture": "19:00",
+  "headwayMinutes": [110, 220],
+  "fareVnd": 80000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 433",
+  "directions": [
+    {
+      "headsign": "Bình Trưng",
+      "stops": [
+        "ben-xe-buyt-sai-gon",
+        "nguyen-thi-nghia",
+        "ho-tung-mau",
+        "dai-hoc-luat",
+        "ben-bach-dang-2",
+        "khu-do-thi-sala-2",
+        "ubnd-thanh-pho-thu-duc",
+        "diamond-island",
+        "bao-tang-chung-tich-chien-tranh",
+        "nha-tho-duc-ba",
+        "ben-xe-buyt-sai-gon"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["08:00", "09:50", "13:30", "15:20", "19:00"]
+        }
+      ]
+    }
+  ]
+}

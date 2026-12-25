@@ -1,32 +1,30 @@
 {
   "number": "13",
-  "name": "Bến xe Sài Gòn - Bến xe Củ Chi",
-  "operator": "Hợp tác xã vận tải xe buýt và du lịch Quyết Tiến;Hợp tác xã vận tải 19/5",
-  "color": "#2563eb",
+  "name": "Bến xe buýt Sài Gòn - Bến xe Củ Chi",
+  "operator": "Hợp tác xã vận tải xe buýt và du lịch Quyết Tiến",
+  "color": "#06C2AC",
   "firstDeparture": "04:00",
   "lastDeparture": "19:45",
   "headwayMinutes": [17, 22],
-  "fareVnd": 23000,
-  "source": "OpenStreetMap relation 17379409, 17379410 (© OpenStreetMap contributors, ODbL)",
+  "fareVnd": 10000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 24",
   "directions": [
     {
       "headsign": "Bến xe Củ Chi",
       "stops": [
+        "ben-xe-buyt-sai-gon",
         "ton-that-tung",
         "nguyen-thi-nghia",
         "truong-ernst-thalmann",
         "khach-san-new-world",
         "vo-van-tan",
         "benh-vien-mat-binh-dan-da-lieu",
-        "cong-truong-dan-chu",
-        "cong-truong-dan-chu-2",
-        "nga-ba-chi-hoa",
         "chua-buu-da",
         "cho-hoa-hung",
         "cong-vien-le-thi-rieng",
         "bac-hai",
         "nga-ba-banh-van-tran",
-        "ong-ta",
+        "ong-ta-2",
         "cu-xa-tu-do",
         "benh-vien-quan-tan-binh",
         "hoi-cho-trien-lam-tan-binh",
@@ -48,7 +46,7 @@
         "chua-vinh-phuoc",
         "chua-lac-quang",
         "biti-s",
-        "ben-xe-an-suong",
+        "ben-xe-an-suong-4",
         "cay-xang-quan-doi-quoc-lo-22",
         "trung-tam-van-hoa-quan-12",
         "lien-doan-lao-dong-huyen-hoc-mon",
@@ -88,12 +86,17 @@
         "xom-hue",
         "duong-nguyen-giao",
         "cau-vuot-cu-chi",
-        "ben-xe-cu-chi",
-        "lan-b-ben-xe-buyt-sai-gon"
+        "ben-xe-cu-chi"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:30", "05:52", "06:12", "06:32", "06:52", "07:12", "07:32", "07:52", "08:12", "08:32", "08:52", "09:12", "09:32", "09:54", "10:16", "10:38", "11:00", "11:22", "11:44", "12:04", "12:24", "12:44", "13:04", "13:24", "13:44", "14:04", "14:24", "14:44", "15:04", "15:24", "15:44", "16:01", "16:18", "16:35", "16:52", "17:09", "17:26", "17:43", "18:00", "18:17", "18:34", "18:51", "19:08", "19:25", "19:45"]
+        }
       ]
     },
     {
-      "headsign": "Bến xe Sài Gòn",
+      "headsign": "Bến xe buýt Sài Gòn",
       "stops": [
         "ben-xe-cu-chi",
         "cho-cu-chi",
@@ -140,33 +143,53 @@
         "chua-lac-quang-2",
         "chua-vinh-phuoc-2",
         "cau-tham-luong-sieu-thi-thien-hoa-2",
-        "det-thanh-cong",
-        "khu-cong-nghiep-tan-binh-2",
+        "tram-det-thanh-cong",
+        "tram-kcn-tan-binh",
         "nga-ba-che-lan-vien-2",
         "dai-liet-si-2",
         "sieu-thi-bigc",
         "tan-ky-tan-quy",
         "cho-vo-thanh-trang-2",
         "nga-ba-truong-cong-dinh",
+        "chua-thien-quang-2",
+        "bau-cat-2-2",
+        "nga-tu-nguyen-hong-dao-2",
+        "phuong-nam",
+        "truong-tieu-hoc-tran-quoc-toan",
+        "duong-dong-den",
+        "hoi-chu-thap-do-tan-binh",
         "nga-ba-hoang-hoa-tham-2",
         "nha-tho-dac-lo-2",
         "nga-tu-bay-hien-2",
-        "benh-vien-thong-nhat-2",
-        "tram-y-te-phuong-4",
+        "benh-vien-thong-nhat",
+        "bay-hien",
+        "y-te-phuong-4",
         "ho-boi-cong-hoa",
         "nga-ba-banh-van-tran-2",
         "hoi-thanh-tin-lanh-hoa-hung",
         "nga-ba-to-hien-thanh",
         "chua-buu-da-2",
         "nga-ba-hoa-hung",
-        "cong-truong-dan-chu-3",
-        "cong-an-quan-3",
+        "sieu-thi-maximark-3",
+        "benh-vien-binh-dan-2",
+        "cu-xa-do-thanh",
+        "benh-vien-binh-dan-3",
         "benh-vien-mat-binh-dan-da-lieu-2",
         "vo-van-tan-2",
+        "so-y-te-thanh-pho",
+        "nha-van-hoa-lao-dong-3",
+        "san-van-dong-tao-dan",
+        "thu-khoa-huan",
         "nguyen-thi-nghia-2",
         "nguyen-thi-nghia-3",
         "ton-that-tung-2",
-        "lan-c-ben-xe-buyt-sai-gon"
+        "ben-xe-buyt-sai-gon"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:00", "04:22", "04:42", "05:00", "05:18", "05:36", "05:54", "06:12", "06:30", "06:48", "07:06", "07:24", "07:42", "08:00", "08:18", "08:38", "08:58", "09:18", "09:38", "09:58", "10:18", "10:38", "10:58", "11:18", "11:38", "11:58", "12:18", "12:38", "12:58", "13:18", "13:38", "13:58", "14:18", "14:38", "14:58", "15:16", "15:34", "15:52", "16:10", "16:28", "16:46", "17:04", "17:22", "17:40", "18:00"]
+        }
       ]
     }
   ]

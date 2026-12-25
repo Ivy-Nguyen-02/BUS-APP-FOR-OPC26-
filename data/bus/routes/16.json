@@ -1,24 +1,24 @@
 {
   "number": "16",
-  "name": "Bến xe Chợ Lớn - Bến xe Tân Phú",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#7c3aed",
+  "name": "Bến xe buýt Chợ Lớn - Bến xe buýt Tân Phú",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#0504AA",
   "firstDeparture": "05:00",
   "lastDeparture": "19:00",
   "headwayMinutes": [12, 20],
   "fareVnd": 6000,
-  "source": "OpenStreetMap relation 17381084, 17381085 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 38",
   "directions": [
     {
-      "headsign": "Bến xe Tân Phú",
+      "headsign": "Bến xe buýt Tân Phú",
       "stops": [
-        "ben-xe-buyt-cho-lon",
+        "ben-xe-buyt-cho-lon-a",
         "cay-mai",
         "lo-sieu",
         "cay-go",
         "tan-hoa",
         "cau-ong-buong",
-        "co-opmart-phu-lam",
+        "coopmart-phu-lam",
         "cho-phu-lam",
         "truong-tieu-hoc-truong-cong-dinh",
         "cho-tan-hoa-dong",
@@ -38,6 +38,9 @@
         "phong-tiep-dan",
         "cong-ty-dai-cang-phat",
         "nga-ba-ao-doi",
+        "le-van-quoi",
+        "truong-tieu-hoc-le-huu-trac",
+        "truong-tieu-hoc-phu-dong-2",
         "ma-lo",
         "cau-kinh-moi",
         "uy-ban-nhan-dan-phuong-binh-hung-hoa-a",
@@ -53,14 +56,17 @@
         "trung-tam-van-hoa-quan-tan-phu",
         "luu-chi-hieu",
         "truong-chinh",
-        "ben-xe-tan-phu",
-        "le-van-quoi",
-        "truong-tieu-hoc-le-huu-trac",
-        "truong-tieu-hoc-phu-dong"
+        "ben-xe-tan-phu"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:20", "05:40", "05:55", "06:10", "06:22", "06:34", "06:46", "07:01", "07:16", "07:31", "07:46", "08:01", "08:16", "08:31", "08:46", "09:01", "09:16", "09:31", "09:46", "10:01", "10:16", "10:31", "10:46", "11:01", "11:16", "11:36", "11:56", "12:16", "12:36", "12:56", "13:16", "13:36", "13:56", "14:16", "14:36", "14:56", "15:16", "15:36", "15:56", "16:16", "16:36", "16:51", "17:06", "17:21", "17:40", "18:00", "18:20", "18:40", "19:00"]
+        }
       ]
     },
     {
-      "headsign": "Bến xe Chợ Lớn",
+      "headsign": "Bến xe buýt Chợ Lớn",
       "stops": [
         "ben-xe-tan-phu",
         "dai-liet-si-2",
@@ -80,6 +86,9 @@
         "uy-ban-nhan-dan-phuong-binh-hung-hoa-a-2",
         "phong-kham-da-khoa-tan-ky-tan-quy",
         "buu-dien-tan-ky-tan-quy",
+        "truong-tieu-hoc-phu-dong",
+        "truong-tieu-hoc-le-huu-trac-2",
+        "le-van-quoi-2",
         "nga-ba-ao-doi-2",
         "cong-ty-dai-cang-phat-2",
         "phong-tiep-dan-2",
@@ -96,16 +105,19 @@
         "cho-tan-hoa-dong-2",
         "truong-tieu-hoc-truong-cong-dinh-2",
         "cho-phu-lam-2",
-        "co-opmart-phu-lam-2",
+        "co-opmart-phu-lam",
         "cau-ong-buong-2",
         "acb-hong-bang",
-        "truong-trung-hoc-co-so-nguyen-duc-canh",
+        "truong-nguyen-duc-canh",
         "chua-nam-pho-da",
         "lo-sieu-2",
-        "ben-xe-buyt-cho-lon",
-        "truong-tieu-hoc-phu-dong-2",
-        "truong-tieu-hoc-le-huu-trac-2",
-        "le-van-quoi-2"
+        "ben-xe-buyt-cho-lon-a"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:20", "05:40", "05:55", "06:10", "06:22", "06:34", "06:46", "07:01", "07:16", "07:31", "07:46", "08:01", "08:16", "08:31", "08:46", "09:01", "09:16", "09:31", "09:46", "10:01", "10:16", "10:31", "10:46", "11:01", "11:16", "11:36", "11:56", "12:16", "12:36", "12:56", "13:16", "13:36", "13:56", "14:16", "14:36", "14:56", "15:16", "15:36", "15:56", "16:16", "16:36", "16:51", "17:06", "17:21", "17:40", "18:00", "18:20", "18:40", "19:00"]
+        }
       ]
     }
   ]

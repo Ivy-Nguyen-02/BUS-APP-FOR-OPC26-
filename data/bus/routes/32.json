@@ -2,12 +2,12 @@
   "number": "32",
   "name": "Bến xe Miền Tây - Bến xe Ngã tư Ga",
   "operator": "Công ty TNHH Dịch vụ Vận tải sinh thái Vinbus",
-  "color": "#db2777",
+  "color": "#CB416B",
   "firstDeparture": "04:00",
   "lastDeparture": "21:00",
   "headwayMinutes": [8, 10],
-  "fareVnd": 7000,
-  "source": "OpenStreetMap relation 17405784, 17406360 (© OpenStreetMap contributors, ODbL)",
+  "fareVnd": 6000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 53",
   "directions": [
     {
       "headsign": "Bến xe Ngã tư Ga",
@@ -43,9 +43,9 @@
         "showroom-o-to-343-345-tan-ky-tan-quy",
         "tram-xang-295-tan-ky-tan-quy",
         "duong-so-27",
-        "le-trong-tan-4",
+        "cafe-bonjour",
         "dau-le-trong-tan",
-        "truong-dai-hoc-cong-nghiep-thuc-pham",
+        "truong-dai-hoc-cong-nghiep-thuc-pham-2",
         "le-trong-tan",
         "trung-tam-van-hoa-quan-tan-phu",
         "tram-bom-71-duong-d9",
@@ -69,7 +69,7 @@
         "cho-thach-da",
         "nha-tho-thach-da",
         "trung-tam-van-hoa-quan-go-vap",
-        "truong-tieu-hoc-le-thi-hong-gam-1",
+        "truong-le-thi-hong-gam",
         "nha-tho-hop-an",
         "nha-tho-ha-noi",
         "nha-tho-trung-bac",
@@ -82,18 +82,24 @@
         "nha-hang-ben-xua",
         "nga-tu-ga",
         "ngoc-lan",
-        "nga-tu-ga-bus-station"
+        "ben-xe-nga-tu-ga"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:00", "04:10", "04:20", "04:30", "04:40", "04:50", "05:00", "05:09", "05:18", "05:27", "05:36", "05:45", "05:53", "06:01", "06:09", "06:17", "06:25", "06:33", "06:42", "06:51", "07:00", "07:09", "07:18", "07:27", "07:36", "07:45", "07:54", "08:03", "08:12", "08:21", "08:30", "08:39", "08:48", "08:57", "09:06", "09:15", "09:24", "09:33", "09:42", "09:51", "10:00", "10:09", "10:18", "10:27", "10:36", "10:45", "10:54", "11:03", "11:12", "11:21", "11:31", "11:41", "11:51", "12:01", "12:10", "12:19", "12:28", "12:37", "12:46", "12:55", "13:04", "13:13", "13:22", "13:31", "13:40", "13:49", "13:58", "14:07", "14:16", "14:25", "14:34", "14:43", "14:52", "15:01", "15:10", "15:19", "15:28", "15:37", "15:46", "15:55", "16:03", "16:11", "16:19", "16:28", "16:37", "16:46", "16:55", "17:04", "17:13", "17:22", "17:31", "17:40", "17:49", "17:58", "18:07", "18:16", "18:25", "18:34", "18:43", "18:52", "19:01", "19:10", "19:20", "19:30", "19:40", "19:50", "20:00", "20:10", "20:20", "20:30", "20:40", "20:50", "21:00"]
+        }
       ]
     },
     {
       "headsign": "Bến xe Miền Tây",
       "stops": [
-        "nga-tu-ga-bus-station",
+        "ben-xe-nga-tu-ga",
         "khu-qlgtdt-so-3",
         "to-ngoc-van",
         "cay-xang-thanh-xuan",
         "cau-ca-bon",
-        "ben-xe-nga-tu-ga",
+        "ben-xe-nga-tu-ga-3",
         "nga-tu-ga-2",
         "nha-hang-ben-xua-2",
         "cau-an-loc-2",
@@ -121,20 +127,20 @@
         "nha-may-hoa-chat-tan-binh-2",
         "nha-tho-hy-vong-2",
         "cao-oc-phuc-yen",
-        "det-thanh-cong",
+        "tram-det-thanh-cong",
         "cong-khu-cong-nghiep-tan-binh",
         "cay-xang-tay-thanh",
         "tram-dau-d9",
         "tram-cuoi-d9-2",
         "trung-tam-van-hoa-quan-tan-phu-2",
         "le-trong-tan-2",
-        "truong-dai-hoc-cong-nghiep-thuc-pham-2",
+        "truong-dai-hoc-cong-nghiep-thuc-pham",
         "tan-ky-tan-quy-3",
-        "cafe-bonjour",
+        "tram-cafe-bonjour",
         "duong-so-27-2",
         "cay-xang-sai-gon-petro-3",
         "showroom-o-to-51-13-tan-ky-tan-quy",
-        "nha-tho-ho-toc-nguyen-2",
+        "tram-nha-tho-ho-toc-nguyen",
         "dau-tan-quy",
         "ubnd-phuong-tan-quy-2",
         "go-dau",
@@ -142,7 +148,7 @@
         "tram-y-te-phuong-tan-quy-2",
         "cho-tan-huong",
         "truong-cao-dang-giao-thong-van-tai-5",
-        "pham-van-xao-2",
+        "pham-van-xao-5",
         "cho-phuong-18-2",
         "tran-thu-do-2",
         "le-cao-lang-2",
@@ -162,6 +168,12 @@
         "vong-xoay-kinh-duong-vuong",
         "ben-xe-mien-tay",
         "ben-xe-mien-tay-3"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:00", "04:10", "04:20", "04:30", "04:40", "04:50", "05:00", "05:09", "05:18", "05:27", "05:36", "05:45", "05:53", "06:01", "06:09", "06:17", "06:25", "06:33", "06:42", "06:51", "07:00", "07:09", "07:18", "07:27", "07:36", "07:45", "07:54", "08:03", "08:12", "08:21", "08:30", "08:39", "08:48", "08:57", "09:06", "09:15", "09:24", "09:33", "09:42", "09:51", "10:00", "10:09", "10:18", "10:27", "10:36", "10:45", "10:54", "11:03", "11:12", "11:21", "11:31", "11:41", "11:51", "12:01", "12:10", "12:19", "12:28", "12:37", "12:46", "12:55", "13:04", "13:13", "13:22", "13:31", "13:40", "13:49", "13:58", "14:07", "14:16", "14:25", "14:34", "14:43", "14:52", "15:01", "15:10", "15:19", "15:28", "15:37", "15:46", "15:55", "16:03", "16:11", "16:19", "16:28", "16:37", "16:46", "16:55", "17:04", "17:13", "17:22", "17:31", "17:40", "17:49", "17:58", "18:07", "18:16", "18:25", "18:34", "18:43", "18:52", "19:01", "19:10", "19:20", "19:30", "19:40", "19:50", "20:00", "20:10", "20:20", "20:30", "20:40", "20:50", "21:00"]
+        }
       ]
     }
   ]

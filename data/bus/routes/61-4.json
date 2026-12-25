@@ -1,31 +1,27 @@
 {
   "number": "61-4",
   "name": "Thủ Dầu Một - Thanh Tuyền - Dầu Tiếng",
-  "operator": "Công ty CP Ph​ương Trinh",
-  "color": "#4f46e5",
+  "operator": "Công ty Cổ phần Phương Trinh",
+  "color": "#FF0000",
   "firstDeparture": "05:00",
-  "lastDeparture": "18:30",
-  "headwayMinutes": [30, 45],
-  "fareVnd": 75000,
-  "source": "OpenStreetMap relation 18876470, 18876471 (© OpenStreetMap contributors, ODbL)",
+  "lastDeparture": "18:45",
+  "headwayMinutes": [30, 40],
+  "fareVnd": 10000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 419",
   "directions": [
     {
       "headsign": "Dầu Tiếng",
       "stops": [
-        "ben-xe-thu-dau-mot",
-        "dau-tieng",
-        "nga-ba-lo-chen",
-        "doi-dien-nha-sach-binh-minh",
-        "cong-vien-phu-cuong",
-        "chua-ba-thien-hau",
-        "nga-ba-dai-lo-binh-duong-huynh-van-luy",
-        "sieu-thi-big-c-3",
-        "nga-ba-dai-lo-binh-duong-nguyen-duc-thuan",
+        "ben-xe-khach-binh-duong",
         "so-nha-1073",
         "banh-hotdog",
+        "nga-ba-lo-chen-2",
         "me-bau-sieu-thi-toc-sai-gon",
         "quan-an-a-quanh",
         "nha-sach-binh-minh-2",
+        "doi-dien-nha-sach-binh-minh",
+        "cong-vien-phu-cuong",
+        "chua-ba-thien-hau",
         "sieu-thi-citimart",
         "so-y-te-binh-duong",
         "phong-kham-phu-khoa-bs-chi",
@@ -33,10 +29,13 @@
         "benh-vien-dieu-duong-binh-duong",
         "lien-doan-lao-dong-tinh-binh-duong",
         "nha-thuoc-tay-my-kieu",
+        "nga-3-dai-lo-binh-duong-huynh-van-luy",
+        "sieu-thi-big-c-doi-dien",
         "truong-dai-hoc-binh-duong",
         "truong-cao-dang-ky-thuat-binh-duong",
         "cong-ty-tnhh-va-dich-vu-o-to-thien-minh",
         "hoi-dong-nhan-dan-phuong-hiep-thanh",
+        "nga-ba-dai-lo-binh-duong-nguyen-duc-thuan",
         "tram-14210987430",
         "dai-ly-xe-tay-ga-minh-hoang-phuong-hang-xe-yamah",
         "truong-thpt-nguyen-dinh-chieu",
@@ -80,20 +79,20 @@
         "doi-dien-cay-xang-thau-ngan",
         "cong-chao-ap-ben-tranh",
         "bia-chien-thang-suoi-dua",
-        "nha-nghi-minh-duc"
+        "nha-nghi-minh-duc",
+        "ben-xe-dau-tieng"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:30", "06:05", "06:45", "07:25", "08:00", "08:40", "09:20", "10:00", "10:30", "11:00", "11:30", "12:00", "12:35", "13:10", "13:50", "14:30", "15:05", "15:40", "16:15", "16:45", "17:15", "17:45", "18:15", "18:45"]
+        }
       ]
     },
     {
       "headsign": "Thủ Dầu Một",
       "stops": [
-        "dau-tieng",
-        "ben-xe-thu-dau-mot",
-        "nga-ba-dai-lo-binh-duong-nguyen-duc-thuan-2",
-        "nga-ba-dai-lo-binh-duong-huynh-van-luy-2",
-        "chua-ba-thien-hau-2",
-        "doi-dien-cong-vien-phu-cuong",
-        "nha-sach-binh-minh",
-        "nga-ba-lo-chen-2",
+        "ben-xe-dau-tieng",
         "doi-dien-nha-nghi-minh-duc",
         "doi-dien-bia-chien-thang-suoi-dua",
         "cong-chao-ap-ben-tranh-2",
@@ -130,11 +129,13 @@
         "nga-tu-cay-diep-2",
         "nga-ba-suoi-giua",
         "showroom-phuoc-ceramic",
+        "nga-ba-dai-lo-binh-duong-nguyen-duc-thuan-2",
         "so-621-phong-cscd-tinh-binh-duong",
         "truong-trung-hoc-pho-thong-hung-vuong",
         "cua-hang-trang-tri-noi-that-nhu-tuyet",
         "bao-tang-tinh-binh-duong",
         "sieu-thi-big-c-4",
+        "nga-ba-dai-lo-binh-duong-huynh-van-luy-2",
         "cong-ty-tnhh-thanh-le",
         "cong-an-thi-xa-tdm",
         "cong-khu-pho-1-to-6-7-hem-81",
@@ -144,9 +145,21 @@
         "ban-quan-ly-du-an-thi-xa-tdm",
         "phong-canh-sat-hinh-su",
         "phong-canh-sat-giao-thong",
+        "chua-ba-thien-hau-2",
+        "chua-ba-thien-hau-5",
+        "doi-dien-cong-vien-phu-cuong",
+        "nha-sach-binh-minh",
         "dai-liet-si-phuong-chanh-nghia",
+        "nga-ba-lo-chen-5",
         "cua-hang-vi-tinh-chip",
-        "dien-luc-binh-duong"
+        "dien-luc-binh-duong",
+        "ben-xe-khach-binh-duong"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:30", "05:50", "06:30", "07:00", "07:30", "08:00", "08:35", "09:15", "09:55", "10:35", "11:15", "11:55", "12:35", "13:10", "13:50", "14:20", "14:50", "15:20", "15:50", "16:25", "16:55", "17:30", "18:05"]
+        }
       ]
     }
   ]

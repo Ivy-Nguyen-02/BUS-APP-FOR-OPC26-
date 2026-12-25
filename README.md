@@ -15,7 +15,7 @@ pnpm install
 pnpm dev
 ```
 
-Mở http://localhost:3000. Lần chạy đầu, server tự tạo database (PGlite, lưu ở `.data/pglite`) và dữ liệu mẫu.
+Mở http://localhost:3000 (trang giới thiệu); bấm **Vào ứng dụng** để tới trang chủ `/trang-chu`: xe sắp đến trạm gần bạn, lối tắt vào các mục của hành khách và lối vào cho tài xế, điều hành, camera. Lần chạy đầu, server tự tạo database (PGlite, lưu ở `.data/pglite`) và dữ liệu mẫu.
 
 Tài khoản tài xế mẫu (chỉ để chạy thử): `busapp` / `oisp2026` (xe 51B-12345), `taixe2` / `oisp2026` (xe 51B-67890) và `demo` / `oisp2026` (xe demo 4 chỗ).
 
@@ -24,6 +24,23 @@ Tài khoản mẫu khác: hành khách `0900000001` / `oisp2026`, quản trị `
 - **Hành khách** tự đăng ký ở `/hanh-khach/dang-ky`; trong `/hanh-khach/tai-khoan` có liên kết CCCD, xác thực sinh viên, sửa họ tên, đổi mật khẩu, xoá tài khoản. Quên mật khẩu: `/hanh-khach/quen-mat-khau` (mã 6 số qua SMS; khi chạy local mã hiện ngay trên màn hình vì chưa nối dịch vụ SMS).
 - **Quản trị** (`/quan-tri`): duyệt xác thực sinh viên; tạo/khoá tài xế, đặt lại mật khẩu, đổi xe; thêm xe buýt và tạo khoá API cho camera AI trên xe; tạo/khoá quản trị viên. Mật khẩu tạm và khoá camera chỉ hiện một lần.
 - Đổi/đặt lại mật khẩu hoặc khoá tài khoản sẽ đăng xuất tài khoản đó trên mọi thiết bị.
+
+### Tìm đường
+
+Mục **Tìm đường** của hành khách (và "Dẫn đường" bằng giọng nói ở chế độ khiếm thị) tính lộ trình trên tuyến và trạm trong database: đi bộ tới trạm, đi một hoặc hai tuyến, rồi đi bộ tới nơi. Điểm đi và điểm đến là tên trạm (bến xe, trường, bệnh viện, chợ… có trạm mang tên đó), gõ không dấu hoặc viết tắt `đh`, `bv`, `bx` đều được. Chọn một phương án để xem từng bước và vẽ lên bản đồ.
+
+- API: `/api/places?q=<tên>` gợi ý địa điểm, `/api/plan?from=<lat>,<lng>&toq=<tên>` trả các phương án. Mã nguồn: `lib/server/planner.ts`.
+- **Thời gian là ước tính**: xe chạy trung bình 20 km/h theo chuỗi trạm, chờ bằng nửa giãn cách chuyến, đi bộ 75 m/phút; chưa dùng lịch từng chuyến và chưa tính kẹt xe. Giá vé là vé lượt cả tuyến.
+- Vị trí hành khách vẫn là điểm cố định gần ĐH Bách Khoa (`USER_LOCATION`), chưa lấy GPS.
+
+### Chế độ hỗ trợ người khiếm thị
+
+Bật công tắc **Hỗ trợ khiếm thị** ở góc màn hình. Màn hình chính có sáu nút lớn, nút **Nói lệnh** ("về nhà", "xe sắp đến", "đi chợ Bến Thành"…) và ba mức tốc độ đọc.
+
+- **Dẫn suốt chuyến đi** (`journey-guide.tsx`): sau khi chọn một lộ trình, ứng dụng đọc xe còn mấy phút, báo và rung khi xe sắp vào trạm và khi xe đến; bấm **Tôi sẽ lên xe này** thì tài xế được báo và khi xe rời trạm ứng dụng đếm trạm, nhắc trước một trạm và báo khi đến trạm xuống. Lộ trình hai tuyến được dẫn tiếp sang xe thứ hai.
+- **Xe sắp đến**: liệt kê xe sắp tới trạm gần nhất, chạm một xe để được báo khi xe đến.
+- **Dẫn đường** và **Nói lệnh** dùng bộ tìm đường ở trên; lộ trình tìm được có thể **lưu vào yêu thích** (lưu trên thiết bị).
+- Dòng chữ lớn cuối màn hình hiện câu đang đọc. Cần trình duyệt có giọng đọc tiếng Việt; nhận giọng nói chỉ chạy trên trình duyệt hỗ trợ (Chrome, Safari).
 
 ### Bảng điện tử tại trạm
 
@@ -68,7 +85,8 @@ pnpm db:reset      # xoá sạch dữ liệu rồi tạo lại
 pnpm db:generate   # sau khi sửa lib/db/schema.ts: sinh file migration mới trong drizzle/
 pnpm db:studio     # xem/sửa dữ liệu trên trình duyệt (https://local.drizzle.studio)
 pnpm bus:check     # kiểm tra dữ liệu tuyến/trạm trong data/bus/
-pnpm bus:osm --network --cache .osm-cache    # cập nhật toàn bộ tuyến từ OpenStreetMap
+pnpm bus:city --cache .city-cache            # cập nhật toàn bộ tuyến, trạm, lịch chạy từ hệ thống xe buýt TP.HCM
+pnpm bus:osm --network --cache .osm-cache    # nguồn phụ: OpenStreetMap
 pnpm camera:add <mã camera> <bus|station> <mã xe | mã trạm>   # đăng ký camera, in ra API key
 ```
 
@@ -76,7 +94,7 @@ pnpm camera:add <mã camera> <bus|station> <mã xe | mã trạm>   # đăng ký 
 
 Bảng chính (`lib/db/schema.ts`): `routes`, `stops`, `route_directions`, `route_stops`, `vehicles`, `drivers`, `driver_reports`, `cameras`, `telemetry`, `assistance_requests`.
 
-**Tuyến và trạm** không nằm trong code mà ở `data/bus/` (CSV + JSON), được đồng bộ vào database mỗi lần server khởi động. Hiện có toàn bộ 163 tuyến xe buýt TP.HCM (~5.900 trạm, cả lượt đi và lượt về) lấy từ OpenStreetMap (© OpenStreetMap contributors, ODbL); demo tập trung vào tuyến 08 quanh Ngã tư Bảy Hiền. Server chỉ ghi lại dữ liệu vào database khi file trong `data/bus/` thay đổi. Cách thêm/sửa tuyến: xem [`data/bus/README.md`](data/bus/README.md).
+**Tuyến và trạm** không nằm trong code mà ở `data/bus/` (CSV + JSON), được đồng bộ vào database mỗi lần server khởi động. Hiện có 177 tuyến (~5.950 trạm, cả lượt đi và lượt về, kèm giờ xuất bến từng chuyến): 171 tuyến lấy từ hệ thống thông tin xe buýt của Trung tâm Quản lý Giao thông công cộng TP.HCM (`pnpm bus:city`), 6 tuyến còn lại từ OpenStreetMap (© OpenStreetMap contributors, ODbL); demo tập trung vào tuyến 08 quanh Ngã tư Bảy Hiền. Server chỉ ghi lại dữ liệu vào database khi file trong `data/bus/` thay đổi. Cách thêm/sửa tuyến: xem [`data/bus/README.md`](data/bus/README.md).
 
 ## API
 

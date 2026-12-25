@@ -1,18 +1,18 @@
 {
   "number": "58",
   "name": "Bến xe Ngã tư Ga - Khu công nghiệp Đông Nam",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#c026d3",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#F97306",
   "firstDeparture": "04:45",
   "lastDeparture": "21:00",
   "headwayMinutes": [10, 20],
   "fareVnd": 6000,
-  "source": "OpenStreetMap relation 17432874, 17432875 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 78",
   "directions": [
     {
       "headsign": "Khu công nghiệp Đông Nam",
       "stops": [
-        "nga-tu-ga-bus-station",
+        "ben-xe-nga-tu-ga",
         "dinh-than-giao-khau",
         "cay-xang-tai-loc",
         "vuon-kieng-quang-dung",
@@ -32,26 +32,32 @@
         "xa-nhi-binh-2",
         "truong-tieu-hoc-vo-van-thang",
         "nhi-binh-6",
+        "cong-ty-vinh-nam-anh",
         "pha-an-son",
         "cong-ty-quang-nguyet",
         "nga-ba-don",
         "trinh-thi-doi",
-        "nga-tu-dong-thanh-nga-ba-don",
+        "nga-tu-dong-thanh-nga-3-don",
         "nga-ba-trinh-thi-doi",
         "cau-rach-tra",
         "ubnd-xa-binh-my",
-        "cau-chu-cua",
+        "cau-chu-cua-3",
         "cay-xang-phuong-thuy",
         "truong-tieu-hoc-binh-my-2",
         "khu-du-lich-binh-my",
         "truong-trung-hoc-co-so-binh-hoa",
+        "cho-binh-my",
         "nga-ba-binh-my",
         "cong-ty-gum-gard",
         "cau-ba-bep",
         "cong-a-khu-cong-nghiep-dong-nam",
-        "khu-cong-nghiep-dong-nam",
-        "cong-ty-vinh-nam-anh",
-        "cho-binh-my"
+        "khu-cong-nghiep-dong-nam"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:45", "05:00", "05:15", "05:30", "05:45", "05:55", "06:05", "06:15", "06:28", "06:41", "06:54", "07:07", "07:20", "07:33", "07:46", "07:59", "08:12", "08:25", "08:38", "08:51", "09:04", "09:17", "09:30", "09:43", "09:56", "10:09", "10:22", "10:35", "10:45", "10:55", "11:05", "11:20", "11:35", "11:50", "12:05", "12:20", "12:35", "12:50", "13:05", "13:20", "13:35", "13:50", "14:05", "14:18", "14:31", "14:44", "14:57", "15:10", "15:23", "15:36", "15:49", "16:02", "16:15", "16:25", "16:35", "16:45", "17:00", "17:15", "17:30", "17:45", "18:00", "18:20", "18:40", "19:00", "19:20", "19:40", "20:00", "20:20", "20:40", "21:00"]
+        }
       ]
     },
     {
@@ -61,10 +67,12 @@
         "cau-ba-bep-2",
         "cong-ty-gum-gard-2",
         "nga-ba-binh-my-2",
+        "cho-binh-my-2",
         "truong-trung-hoc-co-so-binh-hoa-2",
         "khu-du-lich-binh-my-2",
         "truong-tieu-hoc-binh-my-2-2",
-        "cau-chu-cua-2",
+        "cay-xang-phuong-thuy-2",
+        "cau-chu-cua-4",
         "ubnd-xa-binh-my-2",
         "cau-rach-tra-2",
         "nga-ba-trinh-thi-doi-2",
@@ -72,6 +80,7 @@
         "trinh-thi-doi-2",
         "nga-ba-don-2",
         "cong-ty-quang-nguyet-2",
+        "sala",
         "pha-an-son-2",
         "nhi-binh-6-2",
         "truong-tieu-hoc-vo-van-thang-2",
@@ -85,7 +94,7 @@
         "cau-phu-long-2",
         "cau-ong-dung-2",
         "cay-xang-thanh-binh-2",
-        "truong-mam-non-hoa-do-quyen-2",
+        "truong-nguyen-van-the",
         "truong-cao-dang-dien-luc-2",
         "cho-thanh-xuan-2",
         "gara-thanh-hau-2",
@@ -93,10 +102,13 @@
         "cay-xang-tai-loc-2",
         "dinh-than-giao-khau-2",
         "ben-xe-nga-tu-ga-2",
-        "nga-tu-ga-bus-station",
-        "cay-xang-phuong-thuy-2",
-        "sala",
-        "cho-binh-my-2"
+        "ben-xe-nga-tu-ga"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:45", "05:00", "05:15", "05:30", "05:45", "05:55", "06:05", "06:15", "06:28", "06:41", "06:54", "07:07", "07:20", "07:33", "07:46", "07:59", "08:12", "08:25", "08:38", "08:51", "09:04", "09:17", "09:30", "09:43", "09:56", "10:09", "10:22", "10:35", "10:45", "10:55", "11:05", "11:20", "11:35", "11:50", "12:05", "12:20", "12:35", "12:50", "13:05", "13:20", "13:35", "13:50", "14:05", "14:18", "14:31", "14:44", "14:57", "15:10", "15:23", "15:36", "15:49", "16:02", "16:15", "16:25", "16:35", "16:45", "17:00", "17:15", "17:30", "17:45", "18:00", "18:20", "18:40", "19:00", "19:20", "19:40", "20:00", "20:20", "20:40", "21:00"]
+        }
       ]
     }
   ]

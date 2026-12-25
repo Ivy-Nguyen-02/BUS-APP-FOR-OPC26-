@@ -2,19 +2,19 @@
   "number": "50",
   "name": "Đại học Bách khoa - Đại học Quốc gia",
   "operator": "Công ty Cổ phần Xe khách Sài Gòn",
-  "color": "#7c3aed",
+  "color": "#0504AA",
   "firstDeparture": "05:30",
   "lastDeparture": "18:30",
   "headwayMinutes": [15, 25],
   "fareVnd": 7000,
-  "source": "OpenStreetMap relation 17428226, 17431068 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 70",
   "directions": [
     {
       "headsign": "Đại học Quốc gia",
       "stops": [
         "dai-hoc-bach-khoa-2",
         "dai-hoc-bach-khoa-cong-sau",
-        "benh-vien-trung-vuong-2",
+        "benh-vien-trung-vuong-3",
         "bach-khoa",
         "buu-dien-phu-tho",
         "nga-ba-thanh-thai",
@@ -29,9 +29,10 @@
         "bai-xe-buyt-pho-quang",
         "cay-xang-quan-doi",
         "truong-dai-hoc-ky-thuat-cong-nghe",
-        "cuoi-cong-vien-gia-dinh",
+        "cuoi-cong-vien-gia-dinh-2",
         "nga-ba-dang-van-sam",
         "dau-cong-vien-gia-dinh",
+        "giao-xu-man-coi",
         "le-lai",
         "pham-van-dong",
         "nut-giao-le-quang-dinh",
@@ -53,7 +54,7 @@
         "duong-so-9",
         "nga-tu-binh-duong",
         "nut-giao-kha-van-can-pham-van-dong",
-        "nha-hang-tiec-cuoi-pho-doi",
+        "chung-cu-opal-boulevard",
         "cau-vuot-linh-xuan",
         "vietcombank-quoc-lo-1",
         "nghia-trang-thanh-pho",
@@ -61,24 +62,35 @@
         "cong-ty-dien-tu-samsung",
         "dai-hoc-nong-lam",
         "dai-hoc-nong-lam-2",
-        "thu-vien-trung-tam-dai-hoc-quoc-gia-thanh-pho-ho",
+        "nha-dieu-hanh-dhqg",
         "thu-vien-trung-tam-dai-hoc-quoc-gia-thanh-pho-ho-2",
         "ho-cau-ca",
-        "ben-xe-buyt-khu-a-dai-hoc-quoc-gia-thanh-pho-ho",
+        "nha-van-hoa-sinh-vien",
         "dai-hoc-quoc-te-2",
-        "giao-xu-man-coi",
         "dai-hoc-quoc-te-3",
         "dai-hoc-bach-khoa-dhqg-2",
         "dai-hoc-bach-khoa-dhqg",
         "toa-ah4-ktx-khu-a",
-        "ben-xe-buyt-khu-a"
+        "ben-xe-buyt-khu-a",
+        "ben-xe-buyt-khu-a-dai-hoc-quoc-gia-tp-hcm"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:30", "05:45", "06:00", "06:15", "06:30", "06:45", "07:00", "07:20", "07:40", "08:00", "08:20", "08:40", "09:00", "09:25", "09:50", "10:15", "10:40", "10:55", "11:10", "11:25", "11:40", "12:00", "12:20", "12:40", "13:05", "13:30", "13:55", "14:20", "14:45", "15:10", "15:35", "15:50", "16:05", "16:20", "16:35", "16:50", "17:15", "17:40", "18:05", "18:30"]
+        }
       ]
     },
     {
       "headsign": "Đại học Bách khoa",
       "stops": [
-        "ben-xe-buyt-khu-a-dai-hoc-quoc-gia-thanh-pho-ho",
-        "dai-hoc-quoc-te-4",
+        "ben-xe-buyt-khu-a-dai-hoc-quoc-gia-tp-hcm",
+        "ben-xe-buyt-khu-a-2",
+        "toa-ah4-ktx-khu-a-2",
+        "dai-hoc-quoc-te-cong-le-quy-don",
+        "dai-hoc-quoc-te",
+        "nha-van-hoa-sinh-vien-2",
+        "dai-hoc-khoa-hoc-xa-hoi-va-nhan-van",
         "ho-cau-ca-2",
         "dai-hoc-the-duc-the-thao",
         "khu-cong-nghe-phan-mem-dai-hoc-quoc-gia",
@@ -106,16 +118,18 @@
         "chung-cu-cuu-long-2",
         "cau-rach-lang-2",
         "chua-pho-minh",
-        "nut-giao-le-quang-dinh-2",
+        "vong-xoay-le-quang-dinh",
         "le-loi",
+        "giao-xu-man-coi-2",
         "dau-cong-vien-gia-dinh-2",
-        "cuoi-cong-vien-gia-dinh-2",
+        "cuoi-cong-vien-gia-dinh",
         "truong-dai-hoc-ky-thuat-cong-nghe-2",
         "cay-xang-quan-doi-2",
         "bai-xe-buyt-pho-quang-2",
         "rap-tan-son-nhat-2",
         "quan-vuon-dua",
         "tran-quoc-hoan",
+        "vong-xoay-lang-cha-ca",
         "vong-xoay-lang-cha-ca-2",
         "cong-an-quan-tan-binh",
         "hoi-cho-trien-lam-tan-binh",
@@ -128,16 +142,15 @@
         "truong-trung-hoc-pho-thong-nguyen-thai-binh",
         "buu-dien-phu-tho-2",
         "dai-hoc-bach-khoa",
-        "benh-vien-trung-vuong-3",
+        "benh-vien-trung-vuong-2",
         "dai-hoc-bach-khoa-cong-sau-2",
-        "dai-hoc-bach-khoa-2",
-        "vong-xoay-lang-cha-ca",
-        "dai-hoc-khoa-hoc-xa-hoi-va-nhan-van",
-        "dai-hoc-quoc-te",
-        "nha-van-hoa-sinh-vien-2",
-        "ben-xe-buyt-khu-a-2",
-        "toa-ah4-ktx-khu-a-2",
-        "giao-xu-man-coi-2"
+        "dai-hoc-bach-khoa-2"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:30", "05:45", "06:00", "06:15", "06:30", "06:45", "07:00", "07:20", "07:40", "08:00", "08:20", "08:40", "09:00", "09:25", "09:50", "10:15", "10:40", "10:55", "11:10", "11:25", "11:40", "12:00", "12:20", "12:40", "13:05", "13:30", "13:55", "14:20", "14:45", "15:10", "15:35", "15:50", "16:05", "16:20", "16:35", "16:50", "17:15", "17:40", "18:05", "18:30"]
+        }
       ]
     }
   ]

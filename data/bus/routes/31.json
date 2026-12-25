@@ -1,20 +1,20 @@
 {
   "number": "31",
-  "name": "Đại học Tôn Đức Thắng - Bến Thành - Đại học Văn Lang",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#7c3aed",
+  "name": "Đại Học Tôn Đức Thắng - Bến Thành - Đại học Văn Lang",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#9A0EEA",
   "firstDeparture": "05:00",
   "lastDeparture": "22:00",
   "headwayMinutes": [10, 20],
   "fareVnd": 6000,
-  "source": "OpenStreetMap relation 17403861, 17405782 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 52",
   "directions": [
     {
       "headsign": "Đại học Văn Lang",
       "stops": [
         "dai-hoc-ton-duc-thang",
         "dai-hoc-canh-sat",
-        "lotte-mart-1-nguyen-thi-thap",
+        "lotte-mart",
         "nguyen-thi-thap",
         "khu-dan-cu-tan-quy-dong",
         "duong-so-38",
@@ -36,6 +36,7 @@
         "cau-ong-lanh",
         "nguyen-kim",
         "tram-trung-chuyen-ham-nghi",
+        "nam-ky-khoi-nghia",
         "cho-cu",
         "den-tho-an-giao",
         "le-thanh-ton",
@@ -64,13 +65,19 @@
         "cau-binh-loi-3",
         "trung-tam-y-te-424-binh-loi",
         "trung-tam-bao-tro-xa-hoi-76-binh-loi",
+        "chua-dieu-phap-2",
         "chua-phuoc-thanh",
-        "cong-vien-dang-thuy-tram",
-        "nam-ky-khoi-nghia"
+        "cong-vien-dang-thuy-tram"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:12", "05:24", "05:34", "05:44", "05:54", "06:04", "06:14", "06:24", "06:34", "06:44", "06:56", "07:08", "07:23", "07:38", "07:53", "08:08", "08:23", "08:38", "08:53", "09:08", "09:23", "09:38", "09:50", "10:02", "10:14", "10:26", "10:38", "10:50", "11:02", "11:14", "11:26", "11:38", "11:50", "12:02", "12:17", "12:32", "12:47", "13:02", "13:17", "13:32", "13:47", "14:02", "14:17", "14:32", "14:44", "14:56", "15:08", "15:20", "15:32", "15:44", "15:56", "16:08", "16:20", "16:32", "16:44", "16:56", "17:08", "17:20", "17:32", "17:44", "17:59", "18:14", "18:29", "18:44", "18:59", "19:14", "19:29", "19:44", "20:00", "20:20", "20:40", "21:00", "21:20", "21:40", "22:00"]
+        }
       ]
     },
     {
-      "headsign": "Đại học Tôn Đức Thắng",
+      "headsign": "Đại Học Tôn Đức Thắng",
       "stops": [
         "cong-vien-dang-thuy-tram",
         "chua-phuoc-thanh-2",
@@ -89,7 +96,7 @@
         "lang-ong-ba-chieu-3",
         "benh-vien-binh-thanh",
         "cau-bong-2",
-        "da-kao-30-tran-quang-khai",
+        "da-kao",
         "nguyen-huu-cau",
         "cho-tan-dinh-2",
         "cong-vien-le-van-tam-2",
@@ -116,14 +123,20 @@
         "ubnd-phuong-tan-thuan-tay-2",
         "cau-ly-phuc-man-2",
         "nguyen-thi-thap-2",
-        "nguyen-thi-thap-3",
+        "nguyen-thi-thap-4",
         "lam-van-ben-2",
         "mai-van-vinh-2",
         "duong-so-38-2",
         "khu-dan-cu-tan-quy-dong-2",
-        "lotte-mart",
+        "lotte-mart-7",
         "dai-hoc-canh-sat-2",
         "dai-hoc-ton-duc-thang"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:27", "05:39", "05:51", "06:03", "06:15", "06:27", "06:39", "06:51", "07:03", "07:15", "07:27", "07:39", "07:54", "08:09", "08:24", "08:39", "08:54", "09:09", "09:24", "09:39", "09:54", "10:06", "10:18", "10:30", "10:42", "10:54", "11:06", "11:18", "11:30", "11:42", "11:54", "12:06", "12:18", "12:33", "12:48", "13:03", "13:18", "13:33", "13:48", "14:03", "14:18", "14:33", "14:48", "15:00", "15:12", "15:24", "15:36", "15:48", "16:00", "16:10", "16:20", "16:30", "16:40", "16:50", "17:00", "17:12", "17:24", "17:36", "17:48", "18:00", "18:12", "18:24", "18:39", "18:54", "19:09", "19:24", "19:40", "20:00", "20:20", "20:40", "21:00", "21:20", "21:40", "22:00"]
+        }
       ]
     }
   ]

@@ -162,6 +162,28 @@ export function stationArrivals(lines: PreparedLine[], stopId: string, nowMs: nu
   return lines.flatMap((p) => lineArrivals(p, stopId, nowMs).slice(0, perLine)).sort((a, b) => a.etaSec - b.etaSec)
 }
 
+export type RideStatus = {
+  /** Index in the line's stops of the last stop reached. */
+  at: number
+  /** Stops still to go, counting the one where the rider gets off; 0 on arrival. */
+  remaining: number
+  /** Minutes on the simulated clock until the rider's stop. */
+  minutes: number
+  arrived: boolean
+}
+
+/**
+ * Progress of a ride that left stop `from` at `leftAtMs`, towards stop `to` (indexes in the line's stops).
+ * The bus is taken to pull away DWELL_SEC after reaching a stop, as in liveBuses.
+ */
+export function rideStatus(p: PreparedLine, from: number, to: number, leftAtMs: number, nowMs: number): RideStatus {
+  const t = p.stopT[from] + DWELL_SEC + (nowMs - leftAtMs) / 1000
+  let at = from
+  while (at < to && p.stopT[at + 1] <= t) at++
+  const left = Math.max(0, p.stopT[to] - t)
+  return { at, remaining: to - at, minutes: Math.ceil((left * TIME_SCALE) / 60), arrived: at >= to }
+}
+
 export function etaLabel(a: Arrival) {
   if (a.status === 'at-stop') return 'Đã đến'
   if (a.status === 'approaching') return 'Sắp đến'

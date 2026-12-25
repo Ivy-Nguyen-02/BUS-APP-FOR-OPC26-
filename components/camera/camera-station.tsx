@@ -238,7 +238,7 @@ export function CameraStation({ cameras }: { cameras: CameraOption[] }) {
   return (
     <div className="flex min-h-dvh flex-col bg-neutral-950 text-white">
       <header className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
-        <Link href="/" aria-label="Về trang chủ" className="flex size-10 items-center justify-center rounded-xl hover:bg-white/10">
+        <Link href="/trang-chu" aria-label="Về trang chủ" className="flex size-10 items-center justify-center rounded-xl hover:bg-white/10">
           <ArrowLeft className="size-5" aria-hidden="true" />
         </Link>
         <div className="min-w-0 flex-1 leading-tight">

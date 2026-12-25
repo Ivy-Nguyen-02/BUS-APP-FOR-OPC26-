@@ -2,16 +2,17 @@
   "number": "93",
   "name": "Bến Thành - Bến xe Miền Đông mới",
   "operator": "Công ty TNHH Dịch vụ Vận tải sinh thái Vinbus",
-  "color": "#4f46e5",
+  "color": "#CEB301",
   "firstDeparture": "04:15",
   "lastDeparture": "22:00",
   "headwayMinutes": [10, 20],
   "fareVnd": 7000,
-  "source": "OpenStreetMap relation 17513303, 17513304 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 133",
   "directions": [
     {
       "headsign": "Bến xe Miền Đông mới",
       "stops": [
+        "ben-xe-buyt-sai-gon",
         "ton-that-tung",
         "nguyen-thi-nghia",
         "truong-ernst-thalmann",
@@ -51,7 +52,7 @@
         "phong-kham-da-khoa-a-chau",
         "nga-ba-hoang-dieu-2",
         "ubnd-phuong-linh-trung",
-        "nha-hang-tiec-cuoi-pho-doi",
+        "chung-cu-opal-boulevard",
         "cau-vuot-linh-xuan",
         "vietcombank-quoc-lo-1",
         "nghia-trang-thanh-pho",
@@ -64,8 +65,13 @@
         "nghia-trang-liet-si-thanh-pho-ho-chi-minh-2",
         "nga-ba-lam-vien-1-2",
         "duong-hoang-huu-nam-2",
-        "ben-xe-mien-dong-moi",
-        "lan-a-ben-xe-buyt-sai-gon"
+        "ben-xe-mien-dong-moi"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:30", "04:45", "04:57", "05:09", "05:21", "05:33", "05:45", "05:55", "06:05", "06:15", "06:25", "06:35", "06:47", "06:59", "07:11", "07:23", "07:35", "07:47", "08:02", "08:17", "08:32", "08:47", "09:02", "09:14", "09:26", "09:38", "09:50", "10:02", "10:14", "10:26", "10:38", "10:50", "11:02", "11:20", "11:38", "11:56", "12:14", "12:32", "12:50", "13:08", "13:28", "13:48", "14:08", "14:28", "14:48", "15:03", "15:18", "15:33", "15:48", "16:03", "16:13", "16:23", "16:33", "16:43", "16:53", "17:03", "17:15", "17:27", "17:39", "17:54", "18:09", "18:24", "18:39", "18:54", "19:12", "19:30", "19:48", "20:06", "20:24", "20:42", "21:00", "21:20", "21:40", "22:00"]
+        }
       ]
     },
     {
@@ -78,7 +84,7 @@
         "nghia-trang-liet-si-thanh-pho",
         "dai-hoc-an-ninh-nhan-dan",
         "truong-giao-duc-quoc-phong",
-        "khu-du-lich-suoi-tien",
+        "khu-dl-suoi-tien",
         "thao-nguyen",
         "dai-hoc-nong-lam-3",
         "dai-hoc-nong-lam-4",
@@ -125,7 +131,13 @@
         "khach-san-new-world-2",
         "nguyen-thi-nghia-3",
         "ton-that-tung-2",
-        "lan-c-ben-xe-buyt-sai-gon"
+        "ben-xe-buyt-sai-gon"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:15", "04:30", "04:45", "04:57", "05:09", "05:21", "05:31", "05:41", "05:51", "06:01", "06:11", "06:21", "06:31", "06:41", "06:53", "07:05", "07:17", "07:29", "07:41", "07:53", "08:05", "08:20", "08:35", "08:50", "09:05", "09:20", "09:35", "09:50", "10:02", "10:14", "10:26", "10:38", "10:50", "11:02", "11:14", "11:26", "11:41", "11:56", "12:11", "12:26", "12:44", "13:02", "13:20", "13:38", "13:56", "14:14", "14:32", "14:50", "15:05", "15:20", "15:35", "15:50", "16:05", "16:17", "16:29", "16:41", "16:53", "17:08", "17:23", "17:38", "17:53", "18:08", "18:26", "18:44", "19:02", "19:20", "19:40", "20:00", "20:20", "20:40", "21:00", "21:20", "21:40", "22:00"]
+        }
       ]
     }
   ]

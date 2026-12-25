@@ -1,16 +1,16 @@
 {
   "number": "168",
-  "name": "Đại học Ngân hàng - Ga Thủ Đức - Nhà Thiếu nhi Thành phố Thủ Đức",
-  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
-  "color": "#7c3aed",
+  "name": "Đại học Ngân Hàng - Ga Thủ Đức - Nhà Thiếu nhi Thành phố Thủ Đức",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#FF99CC",
   "firstDeparture": "05:00",
   "lastDeparture": "22:00",
   "headwayMinutes": [10, 15],
   "fareVnd": 5000,
-  "source": "OpenStreetMap relation 18445648, 18445647 (© OpenStreetMap contributors, ODbL)",
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 355, 367",
   "directions": [
     {
-      "headsign": "Đại học Ngân hàng",
+      "headsign": "Nhà Thiếu nhi Thành phố Thủ Đức",
       "stops": [
         "truong-dai-hoc-ngan-hang-co-so-thu-duc",
         "truong-dh-ngan-hang-thanh-pho-ho-chi-minh",
@@ -19,7 +19,7 @@
         "nga-ba-le-van-chi-2",
         "nha-may-nuoc-thu-duc-2",
         "dau-duong-le-van-chi-2",
-        "truong-dai-hoc-cong-nghe-ky-thuat-thanh-pho-2",
+        "truong-dai-hoc-cong-nghe-ky-thuat-tp-hcm",
         "trung-tam-phuc-vu-hanh-chinh-cong-tp-hcm",
         "ga-thu-duc-3",
         "cong-vien-binh-tho",
@@ -29,11 +29,18 @@
         "truong-cao-dang-xay-dung-2",
         "nga-ba-chuong-duong-2",
         "truong-cao-dang-cong-nghe-thu-duc",
-        "ky-tuc-xa-cao-dang-nghe-thanh-pho-ho-chi-minh"
+        "ky-tuc-xa-cao-dang-nghe-thanh-pho-ho-chi-minh",
+        "truong-dai-hoc-ngan-hang-co-so-thu-duc"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:30", "05:45", "06:00", "06:10", "06:20", "06:30", "06:40", "06:50", "07:00", "07:10", "07:20", "07:30", "07:40", "07:50", "08:00", "08:15", "08:30", "08:45", "09:00", "09:15", "09:30", "09:45", "10:00", "10:15", "10:30", "10:45", "11:00", "11:10", "11:20", "11:30", "11:40", "11:50", "12:00", "12:15", "12:30", "12:45", "13:00", "13:15", "13:30", "13:45", "14:00", "14:15", "14:30", "14:45", "15:00", "15:15", "15:30", "15:45", "16:00", "16:10", "16:20", "16:30", "16:40", "16:50", "17:00", "17:10", "17:20", "17:30", "17:40", "17:50", "18:00", "18:15", "18:30", "18:45", "19:00", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30", "20:45", "21:00", "21:15", "21:30", "21:45", "22:00"]
+        }
       ]
     },
     {
-      "headsign": "Đại học Ngân hàng",
+      "headsign": "Ga Thủ Đức",
       "stops": [
         "truong-dai-hoc-ngan-hang-co-so-thu-duc",
         "ky-tuc-xa-cao-dang-nghe-thanh-pho-ho-chi-minh-2",
@@ -44,6 +51,7 @@
         "truong-dai-hoc-cong-nghe-ky-thuat-thanh-pho",
         "duong-chu-manh-trinh",
         "cong-vien-binh-tho-2",
+        "tram-13654284976",
         "duong-nguyen-cong-tru",
         "dau-duong-le-van-chi",
         "nha-may-nuoc-thu-duc",
@@ -51,7 +59,13 @@
         "to-vinh-dien",
         "ubnd-phuong-linh-chieu",
         "truong-dh-ngan-hang-thanh-pho-ho-chi-minh-2",
-        "tram-13654284976"
+        "truong-dai-hoc-ngan-hang-co-so-thu-duc"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:05", "05:20", "05:35", "05:50", "06:05", "06:15", "06:25", "06:35", "06:45", "06:55", "07:05", "07:15", "07:25", "07:35", "07:45", "07:55", "08:05", "08:20", "08:35", "08:50", "09:05", "09:20", "09:35", "09:50", "10:05", "10:20", "10:35", "10:50", "11:05", "11:15", "11:25", "11:35", "11:45", "11:55", "12:05", "12:20", "12:35", "12:50", "13:05", "13:20", "13:35", "13:50", "14:05", "14:20", "14:35", "14:50", "15:05", "15:20", "15:35", "15:50", "16:05", "16:15", "16:25", "16:35", "16:45", "16:55", "17:05", "17:15", "17:25", "17:35", "17:45", "17:55", "18:05", "18:20", "18:35", "18:50", "19:05", "19:20", "19:35", "19:50", "20:05", "20:20", "20:35", "20:50", "21:05", "21:20", "21:35", "21:50", "22:05"]
+        }
       ]
     }
   ]

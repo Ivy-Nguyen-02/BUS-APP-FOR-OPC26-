@@ -1,6 +1,6 @@
 import type { LatLng } from '@/lib/bus-data'
 
-export type MapSegment = { positions: LatLng[]; color: string; weight?: number; opacity?: number }
+export type MapSegment = { positions: LatLng[]; color: string; weight?: number; opacity?: number; /** Dotted, for the parts on foot. */ dashed?: boolean }
 export type MapStop = {
   id: string
   name: string
