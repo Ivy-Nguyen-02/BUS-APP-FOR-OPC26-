@@ -70,8 +70,10 @@ export default function DispatchMap({ network, routes, showStops, buses, stops, 
     <MapContainer center={[10.80, 106.70]} zoom={12} scrollWheelZoom zoomControl={false} className="size-full" preferCanvas>
       <ZoomControl position="bottomright" />
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · tiles <a href="https://www.openstreetmap.fr">OSM France</a>'
+        url="https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png"
+        subdomains="abc"
+        maxZoom={20}
       />
       {lines.map((l) => (
         <Polyline key={l.key} positions={l.path} pathOptions={{ color: ROUTE_COLORS[l.ref], weight: 3.5, opacity: 0.55 }} />
