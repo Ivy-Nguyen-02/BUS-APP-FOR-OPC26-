@@ -9,7 +9,7 @@ import type { StationData, StationLine } from '@/lib/live-arrivals'
 const MAX_LINES = 12
 
 /** A stop with every route direction that calls there (and continues past it), for the station board. */
-export async function getStationData(stopId: string): Promise<StationData | null> {
+export async function getStationData(stopId: string, maxLines = MAX_LINES): Promise<StationData | null> {
   const db = getDb()
   const [stop] = await db.select().from(stops).where(eq(stops.id, stopId)).limit(1)
   if (!stop) return null
@@ -23,7 +23,7 @@ export async function getStationData(stopId: string): Promise<StationData | null
 
   const lines: StationLine[] = []
   for (const call of calls) {
-    if (lines.length >= MAX_LINES) break
+    if (lines.length >= maxLines) break
     const [[direction], [route], lineStops] = await Promise.all([
       db
         .select()

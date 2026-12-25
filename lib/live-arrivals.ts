@@ -2,8 +2,8 @@ import type { LatLng } from './bus-data'
 import { prepareRoute } from './route-geometry'
 
 /**
- * Prototype live feed. Routes, stops and road geometry come from the database, but there is no
- * vehicle GPS yet, so bus positions are derived from the wall clock: every screen (station board,
+ * Buses at a stop. Where the city reports real ones (withCityFeed) those are used, at real speed.
+ * Otherwise positions are simulated from the wall clock on the real routes: every screen (station board,
  * passenger phone) computes the same buses at the same moment. The clock runs TIME_SCALE times
  * faster than real life so a demo shows several arrivals.
  */
@@ -12,8 +12,10 @@ export const TIME_SCALE = 10
 const BUS_SPEED_MPS = 9 * TIME_SCALE
 /** Seconds a bus stands at each stop. */
 const DWELL_SEC = 6
-/** A bus this close (in seconds) is announced as about to arrive. */
-const APPROACH_SEC = 10
+/** A bus is announced as about to arrive one minute away, or this close. */
+const APPROACH_M = 500
+/** That minute on the simulated clock; a simulated bus covers APPROACH_M in less. */
+const APPROACH_SEC = 60 / TIME_SCALE
 const MAX_FLEET = 14
 
 /** One direction of a route calling at a station, as served by /api/stops/<id>. */
@@ -47,6 +49,37 @@ export type PreparedLine = {
   fleet: number
   headway: number
   phase: number
+  /** Set when this line runs on real buses instead of the simulation. */
+  city?: { stopId: string; buses: CityBus[] }
+}
+
+/** A real bus heading for a stop, as reported by the city (lib/server/city-arrivals.ts). */
+export type CityBus = {
+  id: string
+  lineKey: string
+  plate: string
+  /** Distance and predicted time to the stop, when the bus last reported (`at`, ms). */
+  meters: number
+  seconds: number
+  at: number
+}
+/** `now` is the server's clock when the feed was read. */
+export type CityFeed = { now: number; buses: CityBus[] }
+
+const CITY_APPROACH_SEC = 60
+/** Reported this close to the stop, the bus counts as being there. */
+const CITY_AT_STOP_M = 40
+/** A bus predicted to have reached the stop this long ago has left, even if the feed has not caught up. */
+const CITY_GONE_SEC = 60
+
+/**
+ * The lines of a stop, switched to real buses when the city reports at least one of them there.
+ * Never a mix: the simulation runs TIME_SCALE times faster, so its times cannot stand next to real ones.
+ */
+export function withCityFeed(lines: PreparedLine[], stopId: string, feed: CityFeed | null | undefined): { lines: PreparedLine[]; real: boolean } {
+  const known = feed?.buses.filter((b) => lines.some((p) => p.key === b.lineKey)) ?? []
+  if (known.length === 0) return { lines, real: false }
+  return { lines: lines.map((p) => ({ ...p, city: { stopId, buses: known.filter((b) => b.lineKey === p.key) } })), real: true }
 }
 
 function hash(text: string) {
@@ -97,7 +130,50 @@ function plateOf(p: PreparedLine, bus: number) {
 
 export type LiveBus = { id: string; plate: string; position: LatLng; label: string }
 
+/** Metres a reported bus still has to go, moved on from its last report at the predicted pace. */
+function metersLeft(b: CityBus, secondsLeft: number) {
+  return b.seconds > 0 ? b.meters * Math.min(1, Math.max(0, secondsLeft / b.seconds)) : b.meters
+}
+
+/** Where the city's buses are, estimated from their distance to the stop measured back along the road. */
+function cityPositions(p: PreparedLine, { stopId, buses }: NonNullable<PreparedLine['city']>, nowMs: number): LiveBus[] {
+  const k = p.line.stops.findIndex((s) => s.id === stopId)
+  if (k === -1) return []
+  return buses.flatMap((b) => {
+    const left = b.seconds - (nowMs - b.at) / 1000
+    if (left < -CITY_GONE_SEC) return []
+    const toGo = metersLeft(b, left)
+    return [{ id: `${p.key}#${b.id}`, plate: b.plate, position: positionAt(p, p.stopM[k] - toGo), label: p.line.route }]
+  })
+}
+
+function cityArrivals(p: PreparedLine, { buses }: NonNullable<PreparedLine['city']>, nowMs: number): Arrival[] {
+  return buses
+    .flatMap((b): Arrival[] => {
+      const left = b.seconds - (nowMs - b.at) / 1000
+      if (left < -CITY_GONE_SEC) return []
+      const etaSec = Math.max(0, left)
+      const meters = metersLeft(b, left)
+      return [
+        {
+          tripKey: `${p.key}.live-${b.id}`,
+          lineKey: p.key,
+          route: p.line.route,
+          headsign: p.line.headsign,
+          plate: b.plate,
+          busId: `${p.key}#${b.id}`,
+          etaSec,
+          minutes: Math.max(1, Math.ceil(etaSec / 60)),
+          meters,
+          status: b.meters <= CITY_AT_STOP_M ? 'at-stop' : etaSec <= CITY_APPROACH_SEC || meters <= APPROACH_M ? 'approaching' : 'scheduled',
+        },
+      ]
+    })
+    .sort((a, b) => a.etaSec - b.etaSec)
+}
+
 export function liveBuses(p: PreparedLine, nowMs: number): LiveBus[] {
+  if (p.city) return cityPositions(p, p.city, nowMs)
   const lastStop = p.stopT.length - 1
   return Array.from({ length: p.fleet }, (_, j) => {
     const tau = mod(nowMs / 1000 + p.phase + j * p.headway, p.period)
@@ -126,8 +202,10 @@ export type Arrival = {
   /** Matches LiveBus.id. */
   busId: string
   etaSec: number
-  /** Minutes on the simulated clock, as shown to riders. */
+  /** Minutes as shown to riders (on the simulated clock for simulated buses). */
   minutes: number
+  /** Road distance to the stop; null for simulated buses. */
+  meters: number | null
   status: ArrivalStatus
 }
 
@@ -135,6 +213,7 @@ export type Arrival = {
 export function lineArrivals(p: PreparedLine, stopId: string, nowMs: number): Arrival[] {
   const k = p.line.stops.findIndex((s) => s.id === stopId)
   if (k === -1 || k === p.line.stops.length - 1) return []
+  if (p.city) return p.city.stopId === stopId ? cityArrivals(p, p.city, nowMs) : []
   const list: Arrival[] = []
   for (let j = 0; j < p.fleet; j++) {
     const t = nowMs / 1000 + p.phase + j * p.headway
@@ -151,6 +230,7 @@ export function lineArrivals(p: PreparedLine, stopId: string, nowMs: number): Ar
       busId: `${p.key}#${j}`,
       etaSec,
       minutes: Math.max(1, Math.ceil((etaSec * TIME_SCALE) / 60)),
+      meters: null,
       status: atStop ? 'at-stop' : etaSec <= APPROACH_SEC ? 'approaching' : 'scheduled',
     })
   }

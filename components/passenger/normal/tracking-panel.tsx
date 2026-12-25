@@ -107,6 +107,12 @@ export function TrackingPanel({ loaded, lineKey, now, onStop, onViewRoute }: Pro
           <p className="shrink-0 text-right text-3xl font-extrabold text-passenger tabular-nums">{etaLabel(arrival)}</p>
         </div>
 
+        <p className="mt-2 text-xs text-muted-foreground">
+          {loaded.real
+            ? 'Theo hệ thống xe buýt thành phố, có thể trễ 1–2 phút. Vị trí trên bản đồ là ước tính.'
+            : 'Vị trí và giờ đến là mô phỏng.'}
+        </p>
+
         <p className="mt-4 text-sm font-semibold">Bạn có lên xe này không?</p>
         <div className="mt-2 grid grid-cols-2 gap-2">
           <button

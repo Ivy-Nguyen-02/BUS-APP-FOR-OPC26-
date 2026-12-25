@@ -44,11 +44,12 @@ type Props = {
   stations: Record<string, LoadedStation>
   onPlan: (destination: string) => void
   onTrack: (stationId: string, lineKey: string) => void
+  onOpenStop: (stationId: string) => void
 }
 
 const MAX_ARRIVALS = 4
 
-export function ExploreTab({ live, nearby, note, now, stations, onPlan, onTrack }: Props) {
+export function ExploreTab({ live, nearby, note, now, stations, onPlan, onTrack, onOpenStop }: Props) {
   const anyLive = nearby.some((s) => live?.stops[s.id])
   return (
     <div className="flex flex-col gap-6">
@@ -102,7 +103,7 @@ export function ExploreTab({ live, nearby, note, now, stations, onPlan, onTrack 
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-passenger opacity-75" />
               <span className="relative inline-flex size-2 rounded-full bg-passenger" />
             </span>
-            {anyLive ? 'Camera AI · trực tiếp' : 'Số liệu mô phỏng'}
+            {anyLive ? 'Camera AI · trực tiếp' : 'Số người chờ mô phỏng'}
           </span>
         </div>
         {note && (
@@ -111,7 +112,7 @@ export function ExploreTab({ live, nearby, note, now, stations, onPlan, onTrack 
             {note}
           </p>
         )}
-        <p className="mb-3 text-sm text-muted-foreground">Chạm vào một xe để theo dõi vị trí và nhận báo khi xe đến.</p>
+        <p className="mb-3 text-sm text-muted-foreground">Chạm vào trạm để xem mọi tuyến và xe sắp đến, hoặc chạm vào một xe để theo dõi.</p>
         <ul className="flex flex-col gap-3">
           {nearby.map((stop) => {
             const waiting = live?.stops[stop.id]?.waiting ?? stop.waiting
@@ -120,7 +121,7 @@ export function ExploreTab({ live, nearby, note, now, stations, onPlan, onTrack 
             return (
             <li key={stop.id} className="rounded-2xl border bg-white p-4 shadow-sm">
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3">
+                <button type="button" onClick={() => onOpenStop(stop.id)} aria-label={`Xem trạm ${stop.name}`} className="flex items-start gap-3 text-left hover:text-passenger">
                   <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-passenger-soft text-passenger">
                     <MapPin className="size-4" aria-hidden="true" />
                   </span>
@@ -130,7 +131,7 @@ export function ExploreTab({ live, nearby, note, now, stations, onPlan, onTrack 
                       {[stop.street, stop.distance].filter(Boolean).join(' · ')}
                     </p>
                   </div>
-                </div>
+                </button>
                 <span
                   className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground"
                   title="Số người đang chờ (Camera AI)"
@@ -174,6 +175,11 @@ export function ExploreTab({ live, nearby, note, now, stations, onPlan, onTrack 
                     )
                   })}
                 </ul>
+              )}
+              {loaded && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {loaded.real ? 'Giờ đến thật, theo hệ thống xe buýt thành phố.' : 'Giờ đến mô phỏng: chưa có dữ liệu xe thật tại trạm này.'}
+                </p>
               )}
             </li>
             )

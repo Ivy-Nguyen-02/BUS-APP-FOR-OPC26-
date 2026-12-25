@@ -15,6 +15,8 @@ export type BusMapProps = {
   zoom?: number
   segments?: MapSegment[]
   stops?: MapStop[]
+  /** Tapping a stop marker. */
+  onStopClick?: (id: string) => void
   bus?: { position: LatLng; label: string }
   /** Several live buses, for screens that watch a stop instead of riding one bus. */
   buses?: { id: string; position: LatLng; label: string }[]

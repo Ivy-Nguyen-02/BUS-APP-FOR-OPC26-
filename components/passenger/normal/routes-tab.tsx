@@ -19,10 +19,11 @@ type Props = {
   detail: RouteDetail | null
   direction: number
   onDirection: (direction: number) => void
+  onOpenStop: (stationId: string) => void
   onlyFavorites?: boolean
 }
 
-export function RoutesTab({ routes: allRoutes, selectedRoute, onSelectRoute, detail, direction, onDirection, onlyFavorites }: Props) {
+export function RoutesTab({ routes: allRoutes, selectedRoute, onSelectRoute, detail, direction, onDirection, onOpenStop, onlyFavorites }: Props) {
   const [query, setQuery] = useState('')
   const [favorites, setFavorites] = useFavoriteRoutes()
 
@@ -118,7 +119,7 @@ export function RoutesTab({ routes: allRoutes, selectedRoute, onSelectRoute, det
                   </button>
                 </div>
                 {isSelected && detail && detail.directions.length > 0 && (
-                  <DirectionStops detail={detail} direction={direction} onDirection={onDirection} />
+                  <DirectionStops detail={detail} direction={direction} onDirection={onDirection} onOpenStop={onOpenStop} />
                 )}
               </li>
             )
@@ -129,7 +130,7 @@ export function RoutesTab({ routes: allRoutes, selectedRoute, onSelectRoute, det
   )
 }
 
-function DirectionStops({ detail, direction, onDirection }: { detail: RouteDetail; direction: number; onDirection: (direction: number) => void }) {
+function DirectionStops({ detail, direction, onDirection, onOpenStop }: Pick<Props, 'direction' | 'onDirection' | 'onOpenStop'> & { detail: RouteDetail }) {
   const shown = detail.directions[direction] ?? detail.directions[0]
   return (
     <div className="border-t px-4 pb-4 pt-3">
@@ -154,11 +155,13 @@ function DirectionStops({ detail, direction, onDirection }: { detail: RouteDetai
         {shown.stops.map((stop, i) => {
           const terminal = i === 0 || i === shown.stops.length - 1
           return (
-            <li key={`${stop.id}-${i}`} className="flex items-center gap-3 px-3 py-1.5 text-sm">
+            <li key={`${stop.id}-${i}`}>
+              <button type="button" onClick={() => onOpenStop(stop.id)} className="flex min-h-11 w-full items-center gap-3 px-3 py-1.5 text-left text-sm hover:bg-muted">
               <span className="flex w-5 shrink-0 justify-center" aria-hidden="true">
                 {terminal ? <MapPin className="size-4 text-passenger" /> : <span className="size-2 rounded-full border-2 border-passenger bg-white" />}
               </span>
               <span className={cn('min-w-0 flex-1 truncate', terminal && 'font-semibold')}>{stop.name}</span>
+              </button>
             </li>
           )
         })}

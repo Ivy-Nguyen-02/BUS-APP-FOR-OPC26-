@@ -17,6 +17,7 @@ import {
 } from '@/lib/live-arrivals'
 import type { BoardingEntry } from '@/lib/live-types'
 import { useBoarding } from '@/lib/use-boarding'
+import { useCityLines } from '@/lib/use-city-feeds'
 import { speak, stopSpeaking } from '@/lib/speech'
 import { useNow } from '@/lib/use-now'
 import { cn } from '@/lib/utils'
@@ -33,7 +34,8 @@ function Clock({ now }: { now: number | null }) {
 export function StationBoard({ station }: { station: StationData }) {
   const now = useNow(250)
   const boarding = useBoarding(station.id)
-  const lines = useMemo(() => station.lines.map(prepareLine), [station])
+  const prepared = useMemo(() => station.lines.map(prepareLine), [station])
+  const { lines, real } = useCityLines(station.id, prepared)
   const [sound, setSound] = useState(false)
   const announced = useRef(new Set<string>())
 
@@ -153,15 +155,17 @@ export function StationBoard({ station }: { station: StationData }) {
           <BusMap center={station.position} zoom={15} segments={routeLines} stops={mapStops} buses={buses} />
           <p className="pointer-events-none absolute left-3 top-3 z-[400] flex items-center gap-2 rounded-full bg-slate-950/90 px-3 py-1.5 text-sm font-semibold">
             <Satellite className="size-4 text-emerald-400" aria-hidden="true" />
-            Vị trí xe · mô phỏng theo lộ trình thật
+            {real ? 'Xe thật · vị trí ước tính' : 'Vị trí xe · mô phỏng theo lộ trình thật'}
           </p>
         </section>
       </main>
 
       <footer className="border-t border-white/10 px-4 py-2.5 text-center text-sm text-slate-300 sm:px-6">
         Nhấn <span className="font-bold text-emerald-400">Lên xe</span> để báo có khách đón ·{' '}
-        <span className="font-bold text-white">Không lên</span> nếu không ai đi chuyến này · Vị trí xe là mô phỏng, thời
-        gian chạy nhanh ×{TIME_SCALE}
+        <span className="font-bold text-white">Không lên</span> nếu không ai đi chuyến này ·{' '}
+        {real
+          ? 'Giờ đến theo hệ thống xe buýt thành phố, có thể trễ 1–2 phút'
+          : `Vị trí xe là mô phỏng, thời gian chạy nhanh ×${TIME_SCALE}`}
       </footer>
     </div>
   )

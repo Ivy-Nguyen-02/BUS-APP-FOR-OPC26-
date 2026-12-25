@@ -17,7 +17,7 @@ const STOP_IDS = [STOP.id]
  * Each row opens the passenger app already following that bus.
  */
 export function NearbyArrivals({ max = 4, className }: { max?: number; className?: string }) {
-  const stations = useStations(STOP_IDS)
+  const stations = useStations(STOP_IDS, { city: true })
   const now = useNow(1000)
   const loaded = stations[STOP.id]
   const arrivals = loaded && now !== null ? stationArrivals(loaded.lines, STOP.id, now).slice(0, max) : null
@@ -43,7 +43,7 @@ export function NearbyArrivals({ max = 4, className }: { max?: number; className
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-passenger opacity-75" />
             <span className="relative inline-flex size-2 rounded-full bg-passenger" />
           </span>
-          Mô phỏng
+          {loaded?.real ? 'Xe thật' : 'Mô phỏng'}
         </span>
       </div>
 
@@ -75,7 +75,7 @@ export function NearbyArrivals({ max = 4, className }: { max?: number; className
           ))}
         </ul>
       )}
-      <p className="mt-3 text-xs text-muted-foreground">Tuyến và trạm lấy từ dữ liệu xe buýt thành phố. Vị trí xe đang được mô phỏng, chưa phải GPS thật.</p>
+      <p className="mt-3 text-xs text-muted-foreground">Tuyến và trạm lấy từ dữ liệu xe buýt thành phố. {loaded?.real ? 'Giờ đến theo hệ thống xe buýt thành phố.' : 'Giờ đến đang được mô phỏng.'}</p>
     </section>
   )
 }

@@ -7,7 +7,7 @@ import { AccessibilityToggle } from '@/components/accessibility-toggle'
 import { BusMap, type MapSegment, type MapStop } from '@/components/map'
 import { SwitchRoleButton } from '@/components/switch-role-button'
 import { MAP_COLORS, NEARBY_STOPS, type BusRoute, type LatLng } from '@/lib/bus-data'
-import { lineArrivals, liveBuses } from '@/lib/live-arrivals'
+import { lineArrivals, liveBuses, type PreparedLine } from '@/lib/live-arrivals'
 import { useLiveStatus } from '@/lib/use-live-status'
 import { useNearby } from '@/lib/use-nearby'
 import { useNow } from '@/lib/use-now'
@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils'
 import { ExploreTab } from './explore-tab'
 import { PlannerTab, type ShownPlan } from './planner-tab'
 import { RoutesTab, type RouteDetail } from './routes-tab'
+import { StopPanel } from './stop-panel'
 import { TrackingPanel, type Tracking } from './tracking-panel'
 
 type Tab = 'explore' | 'plan' | 'routes' | 'favorites'
@@ -32,6 +33,12 @@ const DEFAULT_IDS = NEARBY_STOPS.map((s) => s.id)
 
 /** Where to open the app, from the link that led here (home screen shortcuts). */
 export type PassengerStart = { tab?: Tab; destination?: string; tracking?: Tracking }
+
+/** The buses still on their way to a stop, not the ones that have passed it. */
+function incomingBuses(p: PreparedLine, stopId: string, now: number) {
+  const coming = new Set(lineArrivals(p, stopId, now).slice(0, 1).map((a) => a.busId))
+  return liveBuses(p, now).filter((b) => coming.has(b.id))
+}
 
 export function NormalPassenger({ routes, start }: { routes: BusRoute[]; start?: PassengerStart }) {
   const live = useLiveStatus()
@@ -80,15 +87,22 @@ export function NormalPassenger({ routes, start }: { routes: BusRoute[]; start?:
 
   // A stop outside the nearby list cannot be followed here, so such a link just opens the app.
   const [tracking, setTracking] = useState<Tracking | null>(start?.tracking && DEFAULT_IDS.includes(start.tracking.stationId) ? start.tracking : null)
-  // Live tracking of one line at one stop; the tracked stop stays loaded if the rider moves away from it.
-  const stationKey = [...new Set([...nearby.map((s) => s.id), ...(tracking ? [tracking.stationId] : [])])].join('|')
+  // The stop opened from the map or a list, shown instead of the tab.
+  const [openStop, setOpenStop] = useState<string | null>(null)
+  const stationKey = nearby.map((s) => s.id).join('|')
   const stationIds = useMemo(() => stationKey.split('|'), [stationKey])
-  const stations = useStations(stationIds)
+  const stations = useStations(stationIds, { city: true })
+  // The stop being looked at or tracked, with all of its routes.
+  const focusId = tracking?.stationId ?? openStop
+  const focusIds = useMemo(() => (focusId ? [focusId] : []), [focusId])
+  const focused = useStations(focusIds, { city: true, all: true })
   // Bus markers need a fast tick to move smoothly; the countdowns alone only need one per second.
-  const now = useNow(tracking ? 250 : 1000)
-  const tracked = tracking ? stations[tracking.stationId] : undefined
+  const now = useNow(focusId ? 250 : 1000)
+  const tracked = tracking ? focused[tracking.stationId] : undefined
+  const opened = openStop && !tracking ? focused[openStop] : undefined
   const trackedLine = tracked?.lines.find((p) => p.key === tracking?.lineKey)
-  const fleet = trackedLine && now !== null ? liveBuses(trackedLine, now) : undefined
+  const fleet =
+    now === null ? undefined : trackedLine ? liveBuses(trackedLine, now) : opened ? opened.lines.flatMap((p) => incomingBuses(p, opened.station.id, now)) : undefined
   const awaited = tracked && trackedLine && now !== null ? lineArrivals(trackedLine, tracked.station.id, now)[0] : undefined
   const awaitedTrip = awaited?.tripKey
 
@@ -98,7 +112,9 @@ export function NormalPassenger({ routes, start }: { routes: BusRoute[]; start?:
     const bus = fleet?.find((b) => b.id === awaited?.busId)
     return [here, tracked.station.position, ...(bus ? [bus.position] : [])]
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tracked, awaitedTrip])
+  }, [tracked?.station.id, awaitedTrip])
+  const openedStation = opened?.station
+  const showStop = openStop !== null && !tracking
 
   const { segments, stops, fitTo } = useMemo(() => {
     if (tracked && trackedLine) {
@@ -113,6 +129,17 @@ export function NormalPassenger({ routes, start }: { routes: BusRoute[]; start?:
         segments: [{ positions: trackedLine.points, color: trackedLine.line.color ?? MAP_COLORS.passenger, weight: 6 }],
         stops: [marker],
         fitTo: trackingFit,
+      }
+    }
+    if (openedStation) {
+      return {
+        segments: [] as MapSegment[],
+        stops: [{ id: openedStation.id, name: `Trạm ${openedStation.name}`, position: openedStation.position, tone: 'driver' as const, highlight: true }],
+        // Two corners about 1 km around the stop.
+        fitTo: [
+          [openedStation.position[0] - 0.006, openedStation.position[1] - 0.006],
+          [openedStation.position[0] + 0.006, openedStation.position[1] + 0.006],
+        ] as LatLng[],
       }
     }
     if (tab === 'plan' && shownPlan) {
@@ -149,9 +176,21 @@ export function NormalPassenger({ routes, start }: { routes: BusRoute[]; start?:
       stops: outbound.stops.map((st) => ({ id: st.id, name: st.name, position: [st.lat, st.lng] as LatLng })),
       fitTo: [...line(outbound), ...(inbound ? line(inbound) : [])],
     }
-  }, [shownRoute, routeDirection, nearbyMarkers, nearbyFit, tracked, trackedLine, trackingFit, tab, shownPlan])
+  }, [shownRoute, routeDirection, nearbyMarkers, nearbyFit, tracked, trackedLine, trackingFit, openedStation, tab, shownPlan])
+
+  function openStopPanel(id: string) {
+    setTracking(null)
+    setOpenStop(id)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function openTab(next: Tab) {
+    setOpenStop(null)
+    setTab(next)
+  }
 
   function plan(value: string) {
+    setOpenStop(null)
     setTracking(null)
     setShownPlan(null)
     setDestination(value)
@@ -170,6 +209,7 @@ export function NormalPassenger({ routes, start }: { routes: BusRoute[]; start?:
   }
 
   function selectRoute(route: string) {
+    setOpenStop(null)
     setTracking(null)
     pickRoute(route)
     setTab('routes')
@@ -182,6 +222,7 @@ export function NormalPassenger({ routes, start }: { routes: BusRoute[]; start?:
     detail: shownRoute,
     direction: routeDirection,
     onDirection: setRouteDirection,
+    onOpenStop: openStopPanel,
   }
 
   return (
@@ -223,7 +264,7 @@ export function NormalPassenger({ routes, start }: { routes: BusRoute[]; start?:
           <ul className="flex gap-1">
             {TABS.map((t) => (
               <li key={t.id}>
-                <TabButton tab={t} active={tab === t.id} onClick={() => setTab(t.id)} layout="top" />
+                <TabButton tab={t} active={tab === t.id} onClick={() => openTab(t.id)} layout="top" />
               </li>
             ))}
           </ul>
@@ -232,8 +273,8 @@ export function NormalPassenger({ routes, start }: { routes: BusRoute[]; start?:
 
       <div className="flex flex-1 flex-col lg:min-h-0 lg:flex-row-reverse">
         <div className="relative h-[38dvh] shrink-0 lg:h-auto lg:flex-1">
-          <BusMap center={here} zoom={16} segments={segments} stops={stops} buses={fleet} user={fromGps ? here : undefined} fitTo={fitTo} />
-          {selectedRoute && !tracking && !(tab === 'plan' && shownPlan) && (
+          <BusMap center={here} zoom={16} segments={segments} stops={stops} onStopClick={openStop || tracking || (tab === 'plan' && shownPlan) ? undefined : openStopPanel} buses={fleet} user={fromGps ? here : undefined} fitTo={fitTo} />
+          {selectedRoute && !tracking && !openStop && !(tab === 'plan' && shownPlan) && (
             <div className="pointer-events-none absolute left-14 top-3 z-[1000] rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow-md">
               Đang xem tuyến <span className="text-passenger">{selectedRoute}</span>
               {shownRoute && shownRoute.directions.length === 0 && ' · chưa có dữ liệu lộ trình'}
@@ -254,10 +295,13 @@ export function NormalPassenger({ routes, start }: { routes: BusRoute[]; start?:
               />
             </div>
           )}
-          {tab === 'explore' && <ExploreTab live={live} nearby={nearby} note={note} now={now} stations={stations} onPlan={plan} onTrack={track} />}
-          {tab === 'plan' && <PlannerTab key={destination} here={here} fromGps={fromGps} live={live} initialDestination={destination} onShow={setShownPlan} />}
-          {tab === 'routes' && <RoutesTab {...routesTab} />}
-          {tab === 'favorites' && (
+          {showStop && (
+            <StopPanel key={openStop} loaded={opened} now={now} onClose={() => setOpenStop(null)} onTrack={track} />
+          )}
+          {!showStop && tab === 'explore' && <ExploreTab live={live} nearby={nearby} note={note} now={now} stations={stations} onPlan={plan} onTrack={track} onOpenStop={openStopPanel} />}
+          {!showStop && tab === 'plan' && <PlannerTab key={destination} here={here} fromGps={fromGps} live={live} initialDestination={destination} onShow={setShownPlan} />}
+          {!showStop && tab === 'routes' && <RoutesTab {...routesTab} />}
+          {!showStop && tab === 'favorites' && (
             <div className="flex flex-col gap-3">
               <h2 className="text-lg font-bold">Tuyến yêu thích</h2>
               <RoutesTab {...routesTab} onlyFavorites />
@@ -273,7 +317,7 @@ export function NormalPassenger({ routes, start }: { routes: BusRoute[]; start?:
         <ul className="grid grid-cols-4">
           {TABS.map((t) => (
             <li key={t.id}>
-              <TabButton tab={t} active={tab === t.id} onClick={() => setTab(t.id)} layout="bottom" />
+              <TabButton tab={t} active={tab === t.id} onClick={() => openTab(t.id)} layout="bottom" />
             </li>
           ))}
         </ul>

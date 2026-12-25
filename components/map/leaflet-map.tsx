@@ -60,6 +60,7 @@ export default function LeafletMap({
   zoom = 15,
   segments = [],
   stops = [],
+  onStopClick,
   bus,
   buses,
   user,
@@ -116,7 +117,7 @@ export default function LeafletMap({
         />
       ) : null}
       {shownStops.map((stop) => (
-        <Marker key={stop.id} position={stop.position} icon={icons.get(stop.id)}>
+        <Marker key={stop.id} position={stop.position} icon={icons.get(stop.id)} eventHandlers={onStopClick ? { click: () => onStopClick(stop.id) } : undefined}>
           <Tooltip direction="top" offset={[0, -12]}>
             {stop.name}
           </Tooltip>

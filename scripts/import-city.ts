@@ -150,6 +150,20 @@ function writeRouteFile(route: RouteFile) {
   writeFileSync(path.join(BUS_DATA_DIR, 'routes', `${route.number}.json`), json + '\n')
 }
 
+/** City ids for live arrivals (lib/server/city-arrivals.ts): our stop id to the city's, and its "route/variant" to our line. */
+function writeCityIds(rows: StopRow[], variants: Record<string, string>, stillUsed: (route: string) => boolean) {
+  const file = path.join(BUS_DATA_DIR, 'city-ids.json')
+  const old: Record<string, string> = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).variants : {}
+  const rewritten = new Set(Object.values(variants).map((key) => key.slice(0, key.lastIndexOf('.'))))
+  const kept = Object.entries(old).filter(([, key]) => {
+    const route = key.slice(0, key.lastIndexOf('.'))
+    return !rewritten.has(route) && stillUsed(route)
+  })
+  const stops = Object.fromEntries(rows.filter((s) => s.cityId).map((s) => [s.id, s.cityId]))
+  const sorted = Object.fromEntries([...kept, ...Object.entries(variants)].sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true })))
+  writeFileSync(file, JSON.stringify({ variants: sorted, stops }, null, 1) + '\n')
+}
+
 function writeShape(key: string, points: Pt[]) {
   writeFileSync(path.join(BUS_DATA_DIR, 'shapes', `${key}.json`), '[\n' + points.map((p) => `  [${p[0]}, ${p[1]}]`).join(',\n') + '\n]\n')
 }
@@ -271,6 +285,7 @@ async function main() {
   const slug = (name: string, cityId: string) => slugify(name) || `tram-${cityId}`
 
   const written: string[] = []
+  const cityVariants: Record<string, string> = {}
   const empty: string[] = []
   const keys = [...groups.keys()].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }))
   let done = 0
@@ -309,6 +324,7 @@ async function main() {
       const ids = data[i].stops.map(stopIdFor).filter((id, k, list) => k === 0 || list[k - 1] !== id)
       if (ids.length < 2) return
       const headsign = clean(side.variant.RouteVarShortName) || clean(side.variant.EndStop) || clean(data[i].stops.at(-1)?.Name)
+      cityVariants[`${side.route.RouteId}/${side.variant.RouteVarId}`] = `${key}.${directions.length}`
       directions.push({ headsign, stops: ids, ...(data[i].timetables.length ? { timetables: data[i].timetables } : {}) })
       shapes.push(data[i].path)
     })
@@ -354,6 +370,7 @@ async function main() {
   const before = stopRows.length
   const finalRows = stopRows.filter((s) => stillUsed.has(s.id))
   writeStopsCsv(finalRows)
+  writeCityIds(finalRows, cityVariants, (route) => existsSync(path.join(BUS_DATA_DIR, 'routes', `${route}.json`)))
 
   const adopted = [...touched].filter((s) => s.osmNode).length
   console.info('Đã ghi vào data/bus/:')
