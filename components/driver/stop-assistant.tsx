@@ -1,6 +1,7 @@
 'use client'
 
-import { Camera, Eye, MapPin, UsersRound } from 'lucide-react'
+import { Camera, Eye, MapPin, TicketCheck, UsersRound } from 'lucide-react'
+import { useBoarding } from '@/lib/boarding'
 import { cn } from '@/lib/utils'
 
 export type DriverStop = {
@@ -26,6 +27,7 @@ function crowdTone(n: number) {
 
 export function StopAssistant({ nextStop, stops }: { nextStop: DriverStop; stops: DriverStop[] }) {
   const upcoming = stops.filter((s) => !s.passed && s.id !== nextStop.id).slice(0, 4)
+  const confirmed = useBoarding().latestFor(nextStop.id)
 
   return (
     <section aria-labelledby="stop-assistant-title" className="flex flex-col gap-3">
@@ -62,6 +64,17 @@ export function StopAssistant({ nextStop, stops }: { nextStop: DriverStop; stops
             >
               <Eye className="size-5 shrink-0" aria-hidden="true" />
               Có hành khách khiếm thị cần hỗ trợ lên xe
+            </p>
+          )}
+          {confirmed && (confirmed.count > 0 || confirmed.skip) && (
+            <p
+              role="status"
+              className="mt-3 flex items-center gap-2 rounded-xl bg-driver-soft px-4 py-3 text-sm font-bold text-driver"
+            >
+              <TicketCheck className="size-5 shrink-0" aria-hidden="true" />
+              {confirmed.count > 0
+                ? `${confirmed.count} khách đã xác nhận lên xe tại trạm`
+                : 'Trạm báo không có khách lên chuyến này'}
             </p>
           )}
           <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">

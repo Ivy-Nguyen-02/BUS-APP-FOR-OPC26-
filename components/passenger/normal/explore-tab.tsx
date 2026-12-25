@@ -1,7 +1,8 @@
 'use client'
 
-import { Briefcase, GraduationCap, House, MapPin, Search, Users } from 'lucide-react'
+import { Briefcase, ChevronRight, GraduationCap, House, MapPin, Search, Users } from 'lucide-react'
 import { NEARBY_STOPS } from '@/lib/bus-data'
+import { etaLabel, liveArrivals } from '@/lib/live-arrivals'
 import { cn } from '@/lib/utils'
 import { RouteBadge } from './route-badge'
 
@@ -18,11 +19,13 @@ const CROWD_STYLE = {
 } as const
 
 type Props = {
+  /** Current time for the live countdown; null before the page has mounted. */
+  now: number | null
   onPlan: (destination: string) => void
-  onSelectRoute: (route: string) => void
+  onTrack: (stationId: string, route: string) => void
 }
 
-export function ExploreTab({ onPlan, onSelectRoute }: Props) {
+export function ExploreTab({ now, onPlan, onTrack }: Props) {
   return (
     <div className="flex flex-col gap-6">
       <form
@@ -57,7 +60,7 @@ export function ExploreTab({ onPlan, onSelectRoute }: Props) {
             key={place.label}
             type="button"
             onClick={() => onPlan(place.destination)}
-            className="inline-flex shrink-0 items-center gap-2 rounded-full border bg-white px-4 py-2 text-sm font-medium hover:border-passenger hover:text-passenger"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border bg-white px-4 py-2 text-sm font-medium hover:border-passenger hover:text-passenger"
           >
             <place.icon className="size-4 text-passenger" aria-hidden="true" />
             {place.label}
@@ -78,6 +81,7 @@ export function ExploreTab({ onPlan, onSelectRoute }: Props) {
             Cập nhật trực tiếp
           </span>
         </div>
+        <p className="mb-3 text-sm text-muted-foreground">Chạm vào một xe để theo dõi vị trí và nhận báo khi xe đến.</p>
         <ul className="flex flex-col gap-3">
           {NEARBY_STOPS.map((stop) => (
             <li key={stop.id} className="rounded-2xl border bg-white p-4 shadow-sm">
@@ -102,12 +106,16 @@ export function ExploreTab({ onPlan, onSelectRoute }: Props) {
                 </span>
               </div>
               <ul className="mt-3 flex flex-col divide-y rounded-xl bg-muted/60">
-                {stop.arrivals.map((arrival) => (
+                {stop.arrivals.map((arrival) => {
+                  const live = now === null ? undefined : liveArrivals(stop.id, now).find((a) => a.route === arrival.route)
+                  const soon = live !== undefined && live.status !== 'scheduled'
+                  return (
                   <li key={arrival.route}>
                     <button
                       type="button"
-                      onClick={() => onSelectRoute(arrival.route)}
-                      className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left hover:bg-muted"
+                      onClick={() => onTrack(stop.id, arrival.route)}
+                      aria-label={`Theo dõi xe ${arrival.route} tại trạm ${stop.name}`}
+                      className="flex min-h-12 w-full items-center justify-between gap-3 px-3 py-2.5 text-left hover:bg-muted"
                     >
                       <span className="flex items-center gap-3">
                         <RouteBadge number={arrival.route} />
@@ -120,13 +128,18 @@ export function ExploreTab({ onPlan, onSelectRoute }: Props) {
                           {arrival.crowd}
                         </span>
                       </span>
-                      <span className="text-right">
-                        <span className="text-lg font-bold text-passenger tabular-nums">{arrival.minutes}</span>
-                        <span className="ml-1 text-sm text-muted-foreground">phút</span>
+                      <span className="flex items-center gap-2 text-right">
+                        <span
+                          className={cn('text-lg font-bold tabular-nums', soon ? 'text-amber-600' : 'text-passenger')}
+                        >
+                          {live ? etaLabel(live) : '…'}
+                        </span>
+                        <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
                       </span>
                     </button>
                   </li>
-                ))}
+                  )
+                })}
               </ul>
             </li>
           ))}

@@ -64,7 +64,8 @@ export const NEARBY_STOPS: NearbyStop[] = [
     name: 'ĐH Bách Khoa',
     street: '268 Lý Thường Kiệt',
     distance: '120 m',
-    position: [10.77254, 106.65765],
+    // Same physical stop as ROUTE_08_STOPS[1], so it must share its coordinates.
+    position: STOP_COORDS[1] as LatLng,
     waiting: 12,
     arrivals: [
       { route: '08', minutes: 3, crowd: 'Vừa' },
@@ -162,6 +163,11 @@ export const HOME_TRIP: Trip = {
 }
 
 const KNOWN_PLACES: { keywords: string[]; trip: Omit<Trip, 'id'> }[] = [
+  // Checked first: "chợ rẫy" also contains the generic keyword "chợ" used for Bến Thành below.
+  {
+    keywords: ['chợ rẫy', 'cho ray', 'bệnh viện'],
+    trip: FAVORITE_TRIPS[2],
+  },
   {
     keywords: ['bến thành', 'ben thanh', 'chợ'],
     trip: FAVORITE_TRIPS[1],
@@ -169,10 +175,6 @@ const KNOWN_PLACES: { keywords: string[]; trip: Omit<Trip, 'id'> }[] = [
   {
     keywords: ['quốc gia', 'làng đại học', 'thủ đức'],
     trip: FAVORITE_TRIPS[0],
-  },
-  {
-    keywords: ['chợ rẫy', 'bệnh viện'],
-    trip: FAVORITE_TRIPS[2],
   },
   {
     keywords: ['miền đông', 'hàng xanh'],

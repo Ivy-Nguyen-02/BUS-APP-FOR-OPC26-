@@ -1,25 +1,19 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { MAP_COLORS, ROUTE_08_SEGMENTS, ROUTE_08_STOPS, SEGMENTS_PER_LEG, type LatLng } from './bus-data'
+import { MAP_COLORS, ROUTE_08_STOPS, SEGMENTS_PER_LEG } from './bus-data'
+import { ROUTE_POINTS, STOP_POINT_INDEX, distanceMeters } from './route-path'
 
 export type TrafficLevel = 'free' | 'busy' | 'jam'
 
 type Chunk = { start: number; end: number; leg: number }
 
-const POINTS: LatLng[] = []
-const STOP_INDEX: number[] = []
-ROUTE_08_SEGMENTS.forEach((leg, legIndex) => {
-  STOP_INDEX[legIndex] = POINTS.length === 0 ? 0 : POINTS.length - 1
-  leg.forEach((p, i) => {
-    if (legIndex > 0 && i === 0) return
-    POINTS.push(p)
-  })
-})
-STOP_INDEX[ROUTE_08_SEGMENTS.length] = POINTS.length - 1
+const POINTS = ROUTE_POINTS
+const STOP_INDEX = STOP_POINT_INDEX
+const LEG_COUNT = STOP_INDEX.length - 1
 
 const CHUNKS: Chunk[] = []
-for (let leg = 0; leg < ROUTE_08_SEGMENTS.length; leg++) {
+for (let leg = 0; leg < LEG_COUNT; leg++) {
   const from = STOP_INDEX[leg]
   const to = STOP_INDEX[leg + 1]
   const size = Math.max(1, Math.ceil((to - from) / SEGMENTS_PER_LEG))
@@ -38,15 +32,6 @@ const START_INDEX = Math.floor(STOP_INDEX[1] * 0.45)
 
 function trafficFor(chunkIndex: number, phase: number): TrafficLevel {
   return TRAFFIC_PATTERN[(chunkIndex + phase) % TRAFFIC_PATTERN.length]
-}
-
-function distanceMeters(a: LatLng, b: LatLng) {
-  const R = 6371000
-  const toRad = (d: number) => (d * Math.PI) / 180
-  const dLat = toRad(b[0] - a[0])
-  const dLng = toRad(b[1] - a[1])
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * Math.sin(dLng / 2) ** 2
-  return 2 * R * Math.asin(Math.sqrt(h))
 }
 
 function pathDistance(from: number, to: number) {

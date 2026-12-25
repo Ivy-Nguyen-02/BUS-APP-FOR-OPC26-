@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { BusFront, ChevronRight, UserRound, Volume2 } from 'lucide-react'
+import { BusFront, ChevronRight, MonitorPlay, UserRound, Volume2 } from 'lucide-react'
 import { AccessibilityToggle } from '@/components/accessibility-toggle'
 import { useAccessibilityMode } from '@/lib/persistent-store'
 import { speak } from '@/lib/speech'
@@ -138,6 +138,17 @@ export function RoleSelect() {
             )
           })}
         </div>
+
+        {!a11y && (
+          <Link
+            href="/tram"
+            className="mx-auto mt-6 inline-flex min-h-12 items-center gap-2.5 rounded-full border bg-white px-5 text-sm font-semibold text-foreground transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-foreground/20"
+          >
+            <MonitorPlay className="size-5" aria-hidden="true" />
+            Mở bảng điện tử tại trạm
+            <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
+          </Link>
+        )}
       </main>
 
       <footer className="pb-6 text-center text-xs text-muted-foreground">

@@ -2,7 +2,7 @@
 
 import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Circle, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap } from 'react-leaflet'
 import type { LatLng } from '@/lib/bus-data'
 
@@ -22,6 +22,10 @@ export type BusMapProps = {
   segments?: MapSegment[]
   stops?: MapStop[]
   bus?: { position: LatLng; label: string }
+  /** Several live buses, for screens that watch a stop instead of riding one bus. */
+  buses?: { id: string; position: LatLng; label: string }[]
+  /** Points the view should contain. Changing the array re-frames the map; clearing it returns to `center`. */
+  fit?: LatLng[]
   user?: LatLng
   radiusMeters?: number
   follow?: LatLng
@@ -73,18 +77,42 @@ function FollowPosition({ position }: { position?: LatLng }) {
   return null
 }
 
+function FrameView({ fit, center, zoom }: { fit?: LatLng[]; center: LatLng; zoom: number }) {
+  const map = useMap()
+  const home = useRef({ center, zoom })
+  const framed = useRef(false)
+  useEffect(() => {
+    if (fit && fit.length > 1) {
+      map.fitBounds(L.latLngBounds(fit), { padding: [36, 36], maxZoom: 16 })
+      framed.current = true
+    } else if (framed.current) {
+      map.setView(home.current.center, home.current.zoom)
+      framed.current = false
+    }
+  }, [map, fit])
+  return null
+}
+
 export default function BusMap({
   center,
   zoom = 15,
   segments = [],
   stops = [],
   bus,
+  buses,
+  fit,
   user,
   radiusMeters,
   follow,
 }: BusMapProps) {
   const icons = useMemo(() => new Map(stops.map((s) => [s.id, stopIcon(s)])), [stops])
-  const currentBusIcon = useMemo(() => (bus ? busIcon(bus.label) : null), [bus])
+  const busLabel = bus?.label
+  const currentBusIcon = useMemo(() => (busLabel ? busIcon(busLabel) : null), [busLabel])
+  const fleetLabels = buses?.map((b) => b.label).join('|') ?? ''
+  const fleetIcons = useMemo(
+    () => new Map([...new Set(fleetLabels.split('|'))].map((label) => [label, busIcon(label)])),
+    [fleetLabels],
+  )
 
   return (
     <MapContainer
@@ -129,7 +157,11 @@ export default function BusMap({
       {bus && currentBusIcon ? (
         <Marker position={bus.position} icon={currentBusIcon} zIndexOffset={1000} />
       ) : null}
+      {buses?.map((b) => (
+        <Marker key={b.id} position={b.position} icon={fleetIcons.get(b.label)} zIndexOffset={1000} />
+      ))}
       <FollowPosition position={follow} />
+      <FrameView fit={fit} center={center} zoom={zoom} />
     </MapContainer>
   )
 }

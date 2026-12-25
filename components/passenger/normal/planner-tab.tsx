@@ -44,7 +44,7 @@ export function PlannerTab({ initialDestination }: { initialDestination: string 
             <span className="h-6 w-px border-l-2 border-dotted border-muted-foreground/40" />
             <MapPin className="size-4 text-passenger" />
           </div>
-          <div className="flex flex-1 flex-col gap-2">
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
             <label className="sr-only" htmlFor="plan-from">
               Điểm đi
             </label>
@@ -52,7 +52,7 @@ export function PlannerTab({ initialDestination }: { initialDestination: string 
               id="plan-from"
               value={from}
               onChange={(e) => setFrom(e.target.value)}
-              className="h-11 rounded-xl bg-muted px-3 text-sm outline-none focus:ring-2 focus:ring-passenger/30"
+              className="h-11 min-w-0 rounded-xl bg-muted px-3 text-base outline-none focus:ring-2 focus:ring-passenger/30"
             />
             <label className="sr-only" htmlFor="plan-to">
               Điểm đến
@@ -62,7 +62,7 @@ export function PlannerTab({ initialDestination }: { initialDestination: string 
               value={to}
               onChange={(e) => setTo(e.target.value)}
               placeholder="Chọn điểm đến"
-              className="h-11 rounded-xl bg-muted px-3 text-sm outline-none focus:ring-2 focus:ring-passenger/30"
+              className="h-11 min-w-0 rounded-xl bg-muted px-3 text-base outline-none focus:ring-2 focus:ring-passenger/30"
             />
           </div>
           <button
@@ -72,7 +72,7 @@ export function PlannerTab({ initialDestination }: { initialDestination: string 
               setFrom(to)
               setTo(from)
             }}
-            className="flex size-10 items-center justify-center rounded-full border hover:border-passenger hover:text-passenger"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full border hover:border-passenger hover:text-passenger"
           >
             <ArrowUpDown className="size-4" aria-hidden="true" />
           </button>

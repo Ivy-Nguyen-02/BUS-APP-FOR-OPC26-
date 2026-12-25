@@ -5,6 +5,7 @@ import { BusFront, Heart, House, Navigation, Phone, Volume2 } from 'lucide-react
 import { AccessibilityToggle } from '@/components/accessibility-toggle'
 import { SwitchRoleButton } from '@/components/switch-role-button'
 import { HOME_TRIP, NEARBY_STOPS, tripToSpeech, type Trip } from '@/lib/bus-data'
+import { liveArrivals } from '@/lib/live-arrivals'
 import { useEmergencyContact } from '@/lib/persistent-store'
 import { DEFAULT_HELP_MESSAGE, repeatLastMessage, speak } from '@/lib/speech'
 import { BigButton } from './big-button'
@@ -40,7 +41,10 @@ export function AccessiblePassenger() {
 
   function announceArrivals() {
     const stop = NEARBY_STOPS[0]
-    const list = stop.arrivals.map((a) => `Xe số ${a.route} đến sau ${a.minutes} phút`).join('. ')
+    const list = liveArrivals(stop.id, Date.now())
+      .slice(0, 3)
+      .map((a) => (a.status === 'at-stop' ? `Xe số ${a.route} đang ở trạm` : `Xe số ${a.route} đến sau ${a.minutes} phút`))
+      .join('. ')
     speak(`Trạm gần nhất là ${stop.name}, cách ${stop.distance}. ${list}.`)
   }
 
