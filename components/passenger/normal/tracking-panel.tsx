@@ -2,16 +2,18 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { BellRing, BusFront, Check, MapPin, X } from 'lucide-react'
-import { useBoarding } from '@/lib/boarding'
-import { arrivalAnnouncement, etaLabel, getStation, liveArrivals } from '@/lib/live-arrivals'
+import { arrivalAnnouncement, etaLabel, lineArrivals } from '@/lib/live-arrivals'
+import { useBoarding } from '@/lib/use-boarding'
+import type { LoadedStation } from '@/lib/use-stations'
 import { speak } from '@/lib/speech'
 import { cn } from '@/lib/utils'
 import { RouteBadge } from './route-badge'
 
-export type Tracking = { stationId: string; route: string }
+export type Tracking = { stationId: string; lineKey: string }
 
 type Props = {
-  tracking: Tracking
+  loaded: LoadedStation
+  lineKey: string
   now: number
   onStop: () => void
   onViewRoute: (route: string) => void
@@ -19,10 +21,11 @@ type Props = {
 
 type Choice = { tripKey: string; value: 'board' | 'skip' }
 
-export function TrackingPanel({ tracking, now, onStop, onViewRoute }: Props) {
-  const station = getStation(tracking.stationId)
-  const arrival = liveArrivals(station.id, now).find((a) => a.route === tracking.route)
-  const boarding = useBoarding()
+export function TrackingPanel({ loaded, lineKey, now, onStop, onViewRoute }: Props) {
+  const { station } = loaded
+  const line = loaded.lines.find((p) => p.key === lineKey)
+  const arrival = line ? lineArrivals(line, station.id, now)[0] : undefined
+  const boarding = useBoarding(station.id)
   const [saved, setSaved] = useState<Choice | null>(null)
   const alerted = useRef(new Set<string>())
 
@@ -41,7 +44,7 @@ export function TrackingPanel({ tracking, now, onStop, onViewRoute }: Props) {
     return (
       <section className="rounded-2xl border bg-white p-4 shadow-sm">
         <p className="text-sm text-muted-foreground">
-          Hiện chưa có xe {tracking.route} đến trạm {station.name}.
+          Hiện chưa có xe {line?.line.route} đón khách tại trạm {station.name}.
         </p>
         <button type="button" onClick={onStop} className="mt-3 h-11 w-full rounded-xl border font-semibold">
           Đóng
@@ -56,8 +59,8 @@ export function TrackingPanel({ tracking, now, onStop, onViewRoute }: Props) {
 
   function choose(value: 'board' | 'skip') {
     if (!arrival || choice === value) return
-    if (value === 'board') boarding.addRiders(station.id, arrival.tripKey, 1)
-    else if (choice === 'board') boarding.addRiders(station.id, arrival.tripKey, -1)
+    if (value === 'board') boarding.send(arrival.route, arrival.tripKey, 'board')
+    else if (choice === 'board') boarding.send(arrival.route, arrival.tripKey, 'unboard')
     setSaved({ tripKey: arrival.tripKey, value })
   }
 
@@ -90,14 +93,14 @@ export function TrackingPanel({ tracking, now, onStop, onViewRoute }: Props) {
               <RouteBadge number={arrival.route} />
               Đang theo dõi xe
             </h2>
-            <p className="mt-2 flex items-center gap-1.5 font-semibold">
-              <MapPin className="size-4 shrink-0 text-passenger" aria-hidden="true" />
-              <span className="truncate">Trạm {station.name}</span>
+            <p className="mt-2 flex items-start gap-1.5 font-semibold">
+              <MapPin className="mt-1 size-4 shrink-0 text-passenger" aria-hidden="true" />
+              <span>Trạm {station.name}</span>
             </p>
             <p className="mt-1 flex items-start gap-1.5 text-sm text-muted-foreground">
               <BusFront className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               <span>
-                {arrival.tracked ? `Xe ${arrival.plate} · GPS trực tiếp` : 'Theo lịch chạy · chưa có GPS'}
+                Xe {arrival.plate} · đi {arrival.headsign}
               </span>
             </p>
           </div>
@@ -134,7 +137,7 @@ export function TrackingPanel({ tracking, now, onStop, onViewRoute }: Props) {
           </button>
         </div>
         <p role="status" className="mt-2 min-h-5 text-sm text-muted-foreground">
-          {choice === 'board' && 'Đã xác nhận: bạn sẽ lên xe này.'}
+          {choice === 'board' && 'Đã báo tài xế: bạn sẽ lên xe này.'}
           {choice === 'skip' && 'Đã xác nhận: bạn không lên xe này.'}
         </p>
 

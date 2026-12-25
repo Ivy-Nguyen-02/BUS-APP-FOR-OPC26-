@@ -1,0 +1,69 @@
+{
+  "number": "61-53",
+  "name": "Tòa nhà Becamex - Trường Ngô Thời Nhiệm",
+  "operator": "Công ty TNHH Xe Buýt Becamex Tokyu",
+  "color": "#0891b2",
+  "fareVnd": 15000,
+  "source": "OpenStreetMap relation 18292564, 18292565 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Trường Ngô Thời Nhiệm",
+      "stops": [
+        "toa-nha-becamex-2",
+        "san-van-dong-go-dau-binh-duong",
+        "ben-xe-khach-tinh-binh-duong-trung-tam-gdtx-binh",
+        "nga-ba-lo-chen",
+        "doi-dien-nha-sach-binh-minh",
+        "cong-vien-phu-cuong",
+        "chua-ba-thien-hau",
+        "benh-vien-phu-san-nhi-binh-duong-2",
+        "cho-cay-dua",
+        "chua-phat-hoc",
+        "nga-ba-dai-lo-binh-duong-nguyen-duc-thuan-2",
+        "thu-vien-tinh-binh-duong",
+        "benh-vien-da-khoa-tinh-binh-duong",
+        "nga-ba-pham-ngoc-thach-nguyen-duc-thuan",
+        "khu-dan-cu-hiep-thanh-iii",
+        "nga-tu-pham-ngoc-thach-my-phuoc-tan-van",
+        "tt-van-hoa-the-thao-tp-thu-dau-mot",
+        "nga-tu-hung-vuong-tran-ngoc-len-2",
+        "hung-vuong-tram-so-1-2",
+        "nga-tu-hung-vuong-vo-van-kiet-2",
+        "sora-gardens-2",
+        "nga-tu-hung-vuong-le-loi-2",
+        "pho-thuong-mai-le-loi-2",
+        "pho-thuong-mai-dong-khoi-2",
+        "truong-ngo-thoi-nhiem"
+      ]
+    },
+    {
+      "headsign": "Tòa nhà Becamex",
+      "stops": [
+        "truong-ngo-thoi-nhiem-2",
+        "pho-thuong-mai-dong-khoi",
+        "pho-thuong-mai-le-loi",
+        "nga-tu-hung-vuong-le-loi",
+        "sora-gardens",
+        "nga-tu-hung-vuong-vo-van-kiet",
+        "hung-vuong-tram-so-1",
+        "nga-tu-hung-vuong-tran-ngoc-len",
+        "nga-tu-pham-ngoc-thach-my-phuoc-tan-van-2",
+        "khu-dan-cu-hiep-thanh-iii-2",
+        "nga-ba-pham-ngoc-thach-nguyen-duc-thuan-2",
+        "benh-vien-da-khoa-tinh-binh-duong-2",
+        "thu-vien-tinh-binh-duong-2",
+        "nga-ba-dai-lo-binh-duong-nguyen-duc-thuan",
+        "truong-trung-tieu-hoc-petrus-ky",
+        "cho-cay-dua-2",
+        "benh-vien-phu-san-nhi-binh-duong",
+        "chua-ba-thien-hau-2",
+        "doi-dien-cong-vien-phu-cuong",
+        "nha-sach-binh-minh",
+        "nga-ba-lo-chen-2",
+        "ben-xe-khach-tinh-binh-duong",
+        "san-van-dong-go-dau-binh-duong-2",
+        "toa-nha-becamex"
+      ]
+    }
+  ]
+}

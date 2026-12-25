@@ -1,169 +1,165 @@
-import { BUS_ROUTES, NEARBY_STOPS, ROUTE_08_STOPS, type LatLng } from './bus-data'
-import { CUMULATIVE_M, STOP_POINT_INDEX, positionAtMeters } from './route-path'
+import type { LatLng } from './bus-data'
+import { prepareRoute } from './use-trip-simulation'
 
 /**
- * Prototype live feed. There is no vehicle backend yet, so bus positions and
- * arrival times are derived from the wall clock: every screen (station board,
- * passenger phone) computes the same buses at the same moment. The clock runs
- * TIME_SCALE times faster than real life so a demo shows several arrivals.
+ * Prototype live feed. Routes, stops and road geometry come from the database, but there is no
+ * vehicle GPS yet, so bus positions are derived from the wall clock: every screen (station board,
+ * passenger phone) computes the same buses at the same moment. The clock runs TIME_SCALE times
+ * faster than real life so a demo shows several arrivals.
  */
 export const TIME_SCALE = 10
-export const TRACKED_ROUTE = '08'
 
 const BUS_SPEED_MPS = 9 * TIME_SCALE
-const DWELL_SEC = 12
-const APPROACH_SEC = 12
-const FLEET = ['51B-268.14', '51B-301.77', '51B-142.60', '51B-229.05', '51B-317.42', '51B-190.88']
+/** Seconds a bus stands at each stop. */
+const DWELL_SEC = 6
+/** A bus this close (in seconds) is announced as about to arrive. */
+const APPROACH_SEC = 10
+const MAX_FLEET = 14
 
-const STOP_M = STOP_POINT_INDEX.map((i) => CUMULATIVE_M[i])
-const STOP_T = STOP_M.map((m, k) => m / BUS_SPEED_MPS + k * DWELL_SEC)
-const LAST_STOP = STOP_T.length - 1
-const PERIOD = STOP_T[LAST_STOP] + DWELL_SEC
-const HEADWAY = PERIOD / FLEET.length
+/** One direction of a route calling at a station, as served by /api/stops/<id>. */
+export type StationLine = {
+  route: string
+  direction: number
+  headsign: string
+  color?: string
+  stops: { id: string; name: string; position: LatLng }[]
+  shape: LatLng[] | null
+}
 
-type Service = { route: string; headwaySec: number; offsetSec: number }
-
-export type Station = {
+export type StationData = {
   id: string
   name: string
-  street?: string
+  street: string | null
   position: LatLng
-  /** Index in ROUTE_08_STOPS when buses of the tracked route call here. */
-  pathStop: number | null
-  /** Routes without GPS tracking: timetable only. */
-  services: Service[]
+  lines: StationLine[]
 }
 
-const TIMETABLE: Record<string, Service[]> = {
-  'bach-khoa': [
-    { route: '10', headwaySec: 110, offsetSec: 30 },
-    { route: '56', headwaySec: 150, offsetSec: 85 },
-  ],
-  'phu-tho': [
-    { route: '08', headwaySec: 95, offsetSec: 40 },
-    { route: '38', headwaySec: 130, offsetSec: 10 },
-  ],
-  'trung-vuong': [
-    { route: '93', headwaySec: 100, offsetSec: 60 },
-    { route: '150', headwaySec: 140, offsetSec: 20 },
-  ],
+export type PreparedLine = {
+  key: string
+  line: StationLine
+  /** The road the buses follow, for drawing on the map. */
+  points: LatLng[]
+  cumulative: number[]
+  stopM: number[]
+  /** Seconds after departure at which a bus reaches each stop. */
+  stopT: number[]
+  period: number
+  fleet: number
+  headway: number
+  phase: number
 }
 
-/** The passenger app's "nearby stop" ids that are the same place as a route stop. */
-const ALIASES: Record<string, string> = { bk: 'bach-khoa' }
-
-export const DEFAULT_STATION_ID = 'bach-khoa'
-
-export const STATIONS: Station[] = [
-  ...ROUTE_08_STOPS.map((stop, i) => ({
-    id: stop.id,
-    name: stop.name,
-    street: NEARBY_STOPS.find((n) => ALIASES[n.id] === stop.id)?.street,
-    position: stop.position,
-    pathStop: i,
-    services: TIMETABLE[stop.id] ?? [],
-  })),
-  ...NEARBY_STOPS.filter((n) => !ALIASES[n.id]).map((n) => ({
-    id: n.id,
-    name: n.name,
-    street: n.street,
-    position: n.position,
-    pathStop: null,
-    services: TIMETABLE[n.id] ?? [],
-  })),
-]
-
-export function getStation(id: string | undefined): Station {
-  const resolved = id ? (ALIASES[id] ?? id) : DEFAULT_STATION_ID
-  return STATIONS.find((s) => s.id === resolved) ?? STATIONS.find((s) => s.id === DEFAULT_STATION_ID)!
+function hash(text: string) {
+  let h = 2166136261
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619)
+  return h >>> 0
 }
 
 function mod(value: number, by: number) {
   return ((value % by) + by) % by
 }
 
-function destinationOf(route: string) {
-  return BUS_ROUTES.find((r) => r.number === route)?.name.split(' – ').at(-1) ?? ''
+/** Everything that depends only on the line; compute once and reuse on every tick. */
+export function prepareLine(line: StationLine): PreparedLine {
+  const key = `${line.route}.${line.direction}`
+  const { points, cumulative, stopIndex } = prepareRoute({ stops: line.stops, shape: line.shape })
+  const stopM = stopIndex.map((i) => cumulative[i])
+  const stopT = stopM.map((m, k) => m / BUS_SPEED_MPS + k * DWELL_SEC)
+  const period = stopT[stopT.length - 1] + DWELL_SEC
+  const seed = hash(key)
+  // Each line gets its own rhythm so buses of different routes do not arrive in lockstep.
+  const fleet = Math.min(MAX_FLEET, Math.max(1, Math.round(period / (70 + (seed % 60)))))
+  return { key, line, points, cumulative, stopM, stopT, period, fleet, headway: period / fleet, phase: seed % 1000 }
+}
+
+function positionAt(p: PreparedLine, meters: number): LatLng {
+  const last = p.points.length - 1
+  if (meters <= 0) return p.points[0]
+  if (meters >= p.cumulative[last]) return p.points[last]
+  let lo = 0
+  let hi = last
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1
+    if (p.cumulative[mid] <= meters) lo = mid
+    else hi = mid
+  }
+  const span = p.cumulative[hi] - p.cumulative[lo]
+  const t = span === 0 ? 0 : (meters - p.cumulative[lo]) / span
+  const a = p.points[lo]
+  const b = p.points[hi]
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+}
+
+function plateOf(p: PreparedLine, bus: number) {
+  const n = hash(`${p.key}#${bus}`)
+  return `51B-${100 + (n % 900)}.${String((n >>> 10) % 100).padStart(2, '0')}`
 }
 
 export type LiveBus = { id: string; plate: string; position: LatLng; label: string }
 
-export function liveBuses(nowMs: number): LiveBus[] {
-  return FLEET.map((plate, j) => {
-    const tau = mod(nowMs / 1000 + j * HEADWAY, PERIOD)
-    let k = LAST_STOP
-    while (k > 0 && STOP_T[k] > tau) k--
-    const moving = tau - STOP_T[k] - DWELL_SEC
-    const meters =
-      moving <= 0 || k === LAST_STOP ? STOP_M[k] : Math.min(STOP_M[k] + moving * BUS_SPEED_MPS, STOP_M[k + 1])
-    return { id: `bus-${j}`, plate, position: positionAtMeters(meters), label: TRACKED_ROUTE }
+export function liveBuses(p: PreparedLine, nowMs: number): LiveBus[] {
+  const lastStop = p.stopT.length - 1
+  return Array.from({ length: p.fleet }, (_, j) => {
+    const tau = mod(nowMs / 1000 + p.phase + j * p.headway, p.period)
+    let lo = 0
+    let hi = lastStop
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1
+      if (p.stopT[mid] <= tau) lo = mid
+      else hi = mid - 1
+    }
+    const moving = tau - p.stopT[lo] - DWELL_SEC
+    const meters = moving <= 0 || lo === lastStop ? p.stopM[lo] : Math.min(p.stopM[lo] + moving * BUS_SPEED_MPS, p.stopM[lo + 1])
+    return { id: `${p.key}#${j}`, plate: plateOf(p, j), position: positionAt(p, meters), label: p.line.route }
   })
 }
 
 export type ArrivalStatus = 'scheduled' | 'approaching' | 'at-stop'
 
 export type Arrival = {
-  /** Identifies one bus calling at one station once; changes when that bus leaves. */
+  /** Identifies one bus calling at one stop once; changes when that bus leaves. */
   tripKey: string
+  lineKey: string
   route: string
-  destination: string
-  plate?: string
-  /** Matches LiveBus.id when the bus is tracked. */
-  busId?: string
-  /** True when the bus has a live position on the map. */
-  tracked: boolean
+  headsign: string
+  plate: string
+  /** Matches LiveBus.id. */
+  busId: string
   etaSec: number
   /** Minutes on the simulated clock, as shown to riders. */
   minutes: number
   status: ArrivalStatus
 }
 
-function arrival(base: Omit<Arrival, 'minutes' | 'status' | 'etaSec'>, etaSec: number, atStop: boolean): Arrival {
-  return {
-    ...base,
-    etaSec,
-    minutes: Math.max(1, Math.ceil((etaSec * TIME_SCALE) / 60)),
-    status: atStop ? 'at-stop' : etaSec <= APPROACH_SEC ? 'approaching' : 'scheduled',
-  }
-}
-
-/** Upcoming buses at a station, soonest first. */
-export function liveArrivals(stationId: string, nowMs: number): Arrival[] {
-  const station = getStation(stationId)
-  const now = nowMs / 1000
+/** Buses of one line heading for a stop, soonest first. Empty when the line does not board there. */
+export function lineArrivals(p: PreparedLine, stopId: string, nowMs: number): Arrival[] {
+  const k = p.line.stops.findIndex((s) => s.id === stopId)
+  if (k === -1 || k === p.line.stops.length - 1) return []
   const list: Arrival[] = []
-
-  if (station.pathStop !== null) {
-    const k = station.pathStop
-    const destination = k === LAST_STOP ? 'Kết thúc tuyến' : destinationOf(TRACKED_ROUTE)
-    FLEET.forEach((plate, j) => {
-      const t = now + j * HEADWAY
-      const rel = mod(t, PERIOD) - STOP_T[k]
-      const loop = Math.floor(t / PERIOD)
-      const atStop = rel >= 0 && rel < DWELL_SEC
-      const trip = rel >= DWELL_SEC ? loop + 1 : loop
-      const etaSec = rel < 0 ? -rel : atStop ? 0 : PERIOD - rel
-      list.push(
-        arrival({ tripKey: `${TRACKED_ROUTE}-${j}-${trip}`, route: TRACKED_ROUTE, destination, plate, busId: `bus-${j}`, tracked: true }, etaSec, atStop),
-      )
+  for (let j = 0; j < p.fleet; j++) {
+    const t = nowMs / 1000 + p.phase + j * p.headway
+    const rel = mod(t, p.period) - p.stopT[k]
+    const loop = Math.floor(t / p.period)
+    const atStop = rel >= 0 && rel < DWELL_SEC
+    const etaSec = rel < 0 ? -rel : atStop ? 0 : p.period - rel
+    list.push({
+      tripKey: `${p.key}.${j}.${rel >= DWELL_SEC ? loop + 1 : loop}`,
+      lineKey: p.key,
+      route: p.line.route,
+      headsign: p.line.headsign,
+      plate: plateOf(p, j),
+      busId: `${p.key}#${j}`,
+      etaSec,
+      minutes: Math.max(1, Math.ceil((etaSec * TIME_SCALE) / 60)),
+      status: atStop ? 'at-stop' : etaSec <= APPROACH_SEC ? 'approaching' : 'scheduled',
     })
   }
-
-  for (const service of station.services) {
-    const t = now + service.offsetSec
-    const rel = mod(t, service.headwaySec)
-    const atStop = rel < DWELL_SEC
-    const trip = Math.floor(t / service.headwaySec) + (atStop ? 0 : 1)
-    list.push(
-      arrival(
-        { tripKey: `${service.route}-${trip}`, route: service.route, destination: destinationOf(service.route), tracked: false },
-        atStop ? 0 : service.headwaySec - rel,
-        atStop,
-      ),
-    )
-  }
-
   return list.sort((a, b) => a.etaSec - b.etaSec)
+}
+
+/** Upcoming buses at a station across its lines, soonest first, at most `perLine` from each line. */
+export function stationArrivals(lines: PreparedLine[], stopId: string, nowMs: number, perLine = 1): Arrival[] {
+  return lines.flatMap((p) => lineArrivals(p, stopId, nowMs).slice(0, perLine)).sort((a, b) => a.etaSec - b.etaSec)
 }
 
 export function etaLabel(a: Arrival) {

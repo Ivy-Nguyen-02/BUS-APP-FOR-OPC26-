@@ -1,0 +1,58 @@
+{
+  "number": "168",
+  "name": "Đại học Ngân hàng - Ga Thủ Đức - Nhà Thiếu nhi Thành phố Thủ Đức",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
+  "color": "#7c3aed",
+  "firstDeparture": "05:00",
+  "lastDeparture": "22:00",
+  "headwayMinutes": [10, 15],
+  "fareVnd": 5000,
+  "source": "OpenStreetMap relation 18445648, 18445647 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Đại học Ngân hàng",
+      "stops": [
+        "truong-dai-hoc-ngan-hang-co-so-thu-duc",
+        "truong-dh-ngan-hang-thanh-pho-ho-chi-minh",
+        "ubnd-phuong-linh-chieu-2",
+        "to-vinh-dien-2",
+        "nga-ba-le-van-chi-2",
+        "nha-may-nuoc-thu-duc-2",
+        "dau-duong-le-van-chi-2",
+        "truong-dai-hoc-cong-nghe-ky-thuat-thanh-pho-2",
+        "trung-tam-phuc-vu-hanh-chinh-cong-tp-hcm",
+        "ga-thu-duc-3",
+        "cong-vien-binh-tho",
+        "duong-nguyen-cong-tru",
+        "sieu-thi-nguyen-kim-2",
+        "nha-thieu-nhi-thu-duc",
+        "truong-cao-dang-xay-dung-2",
+        "nga-ba-chuong-duong-2",
+        "truong-cao-dang-cong-nghe-thu-duc",
+        "ky-tuc-xa-cao-dang-nghe-thanh-pho-ho-chi-minh"
+      ]
+    },
+    {
+      "headsign": "Đại học Ngân hàng",
+      "stops": [
+        "truong-dai-hoc-ngan-hang-co-so-thu-duc",
+        "ky-tuc-xa-cao-dang-nghe-thanh-pho-ho-chi-minh-2",
+        "truong-cao-dang-cong-nghe-thu-duc-2",
+        "nga-ba-chuong-duong",
+        "truong-cao-dang-xay-dung",
+        "sieu-thi-nguyen-kim",
+        "truong-dai-hoc-cong-nghe-ky-thuat-thanh-pho",
+        "duong-chu-manh-trinh",
+        "cong-vien-binh-tho-2",
+        "duong-nguyen-cong-tru",
+        "dau-duong-le-van-chi",
+        "nha-may-nuoc-thu-duc",
+        "nga-ba-le-van-chi",
+        "to-vinh-dien",
+        "ubnd-phuong-linh-chieu",
+        "truong-dh-ngan-hang-thanh-pho-ho-chi-minh-2",
+        "tram-13654284976"
+      ]
+    }
+  ]
+}

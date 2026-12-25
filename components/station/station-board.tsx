@@ -4,23 +4,23 @@ import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeftRight, BellRing, BusFront, Check, MapPin, Satellite, UsersRound, Volume2, VolumeX, X } from 'lucide-react'
 import { BusMap, type MapSegment, type MapStop } from '@/components/map'
-import { useBoarding, type BoardingEntry } from '@/lib/boarding'
-import { MAP_COLORS, ROUTE_08_STOPS } from '@/lib/bus-data'
+import { MAP_COLORS } from '@/lib/bus-data'
 import {
   TIME_SCALE,
   arrivalAnnouncement,
   etaLabel,
-  getStation,
-  liveArrivals,
   liveBuses,
+  prepareLine,
+  stationArrivals,
   type Arrival,
+  type StationData,
 } from '@/lib/live-arrivals'
-import { ROUTE_POINTS } from '@/lib/route-path'
+import type { BoardingEntry } from '@/lib/live-types'
+import { useBoarding } from '@/lib/use-boarding'
 import { speak, stopSpeaking } from '@/lib/speech'
 import { useNow } from '@/lib/use-now'
 import { cn } from '@/lib/utils'
 
-const ROUTE_LINE: MapSegment[] = [{ positions: ROUTE_POINTS, color: MAP_COLORS.passenger, weight: 6 }]
 const MAX_ROWS = 3
 
 function Clock({ now }: { now: number | null }) {
@@ -30,15 +30,17 @@ function Clock({ now }: { now: number | null }) {
   return <span className="font-mono text-3xl font-bold tabular-nums sm:text-4xl">{text}</span>
 }
 
-export function StationBoard({ stationId }: { stationId?: string }) {
-  const station = getStation(stationId)
+export function StationBoard({ station }: { station: StationData }) {
   const now = useNow(250)
-  const boarding = useBoarding()
+  const boarding = useBoarding(station.id)
+  const lines = useMemo(() => station.lines.map(prepareLine), [station])
   const [sound, setSound] = useState(false)
   const announced = useRef(new Set<string>())
 
-  const arrivals = now === null ? [] : liveArrivals(station.id, now).slice(0, MAX_ROWS)
-  const buses = now === null ? [] : liveBuses(now)
+  // With few routes at the stop, show more than one upcoming bus of each.
+  const perLine = Math.max(1, Math.ceil(MAX_ROWS / Math.max(1, lines.length)))
+  const arrivals = now === null ? [] : stationArrivals(lines, station.id, now, perLine).slice(0, MAX_ROWS)
+  const buses = now === null ? [] : lines.flatMap((p) => liveBuses(p, now))
   const alert = arrivals.find((a) => a.status !== 'scheduled')
   const alertKey = alert ? `${alert.tripKey}:${alert.status}` : ''
 
@@ -51,17 +53,14 @@ export function StationBoard({ stationId }: { stationId?: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [alertKey, sound])
 
-  const mapStops: MapStop[] = useMemo(() => {
-    const onRoute = ROUTE_08_STOPS.map((s) => ({
-      id: s.id,
-      name: s.id === station.id ? `${s.name} · bạn đang ở đây` : s.name,
-      position: s.position,
-      tone: s.id === station.id ? ('driver' as const) : ('passenger' as const),
-      highlight: s.id === station.id,
-    }))
-    if (station.pathStop !== null) return onRoute
-    return [...onRoute, { id: station.id, name: `${station.name} · bạn đang ở đây`, position: station.position, tone: 'driver', highlight: true }]
-  }, [station])
+  const mapStops: MapStop[] = useMemo(
+    () => [{ id: station.id, name: `${station.name} · bạn đang ở đây`, position: station.position, tone: 'driver', highlight: true }],
+    [station],
+  )
+  const routeLines: MapSegment[] = useMemo(
+    () => lines.map((p) => ({ positions: p.points, color: p.line.color ?? MAP_COLORS.passenger, weight: 5, opacity: 0.8 })),
+    [lines],
+  )
 
   function toggleSound() {
     if (sound) {
@@ -133,7 +132,7 @@ export function StationBoard({ stationId }: { stationId?: string }) {
           {now === null ? (
             <p className="rounded-3xl border border-white/10 p-6 text-lg text-slate-300">Đang kết nối dữ liệu xe…</p>
           ) : arrivals.length === 0 ? (
-            <p className="rounded-3xl border border-white/10 p-6 text-lg text-slate-300">Chưa có xe nào sắp đến trạm này.</p>
+            <p className="rounded-3xl border border-white/10 p-6 text-lg text-slate-300">Chưa có tuyến nào đón khách tại trạm này.</p>
           ) : (
             <ul className="flex flex-col gap-3">
               {arrivals.map((a, i) => (
@@ -141,9 +140,9 @@ export function StationBoard({ stationId }: { stationId?: string }) {
                   key={a.tripKey}
                   arrival={a}
                   lead={i === 0}
-                  entry={boarding.get(station.id, a.tripKey)}
-                  onBoard={() => boarding.addRiders(station.id, a.tripKey, 1)}
-                  onSkip={() => boarding.markNoRiders(station.id, a.tripKey)}
+                  entry={boarding.get(a.tripKey)}
+                  onBoard={() => boarding.send(a.route, a.tripKey, 'board')}
+                  onSkip={() => boarding.send(a.route, a.tripKey, 'none')}
                 />
               ))}
             </ul>
@@ -151,18 +150,18 @@ export function StationBoard({ stationId }: { stationId?: string }) {
         </section>
 
         <section aria-label="Bản đồ vị trí xe buýt" className="relative h-[45dvh] overflow-hidden rounded-3xl border border-white/10 lg:h-auto lg:flex-1">
-          <BusMap center={station.position} zoom={14} segments={ROUTE_LINE} stops={mapStops} buses={buses} />
+          <BusMap center={station.position} zoom={15} segments={routeLines} stops={mapStops} buses={buses} />
           <p className="pointer-events-none absolute left-3 top-3 z-[400] flex items-center gap-2 rounded-full bg-slate-950/90 px-3 py-1.5 text-sm font-semibold">
             <Satellite className="size-4 text-emerald-400" aria-hidden="true" />
-            Vị trí xe tuyến 08 · trực tiếp
+            Vị trí xe · mô phỏng theo lộ trình thật
           </p>
         </section>
       </main>
 
       <footer className="border-t border-white/10 px-4 py-2.5 text-center text-sm text-slate-300 sm:px-6">
         Nhấn <span className="font-bold text-emerald-400">Lên xe</span> để báo có khách đón ·{' '}
-        <span className="font-bold text-white">Không lên</span> nếu không ai đi chuyến này · Dữ liệu mô phỏng, thời gian
-        chạy nhanh ×{TIME_SCALE}
+        <span className="font-bold text-white">Không lên</span> nếu không ai đi chuyến này · Vị trí xe là mô phỏng, thời
+        gian chạy nhanh ×{TIME_SCALE}
       </footer>
     </div>
   )
@@ -196,10 +195,10 @@ function ArrivalCard({ arrival, lead, entry, onBoard, onSkip }: CardProps) {
           {arrival.route}
         </span>
         <div className="min-w-0 flex-1 leading-tight">
-          <p className={cn('line-clamp-2 font-bold', lead ? 'text-xl sm:text-2xl' : 'text-lg')}>{arrival.destination}</p>
+          <p className={cn('line-clamp-2 font-bold', lead ? 'text-xl sm:text-2xl' : 'text-lg')}>Đi {arrival.headsign}</p>
           <p className="mt-1 flex items-center gap-1.5 truncate text-sm text-slate-300">
             <BusFront className="size-4 shrink-0" aria-hidden="true" />
-            {arrival.tracked ? `Xe ${arrival.plate} · có trên bản đồ` : 'Theo lịch chạy · chưa có GPS'}
+            Xe {arrival.plate}
           </p>
         </div>
         <p
@@ -229,12 +228,12 @@ function ArrivalCard({ arrival, lead, entry, onBoard, onSkip }: CardProps) {
         <button
           type="button"
           onClick={onSkip}
-          aria-pressed={entry.skip}
+          aria-pressed={entry.noRiders}
           aria-label={`Không lên xe ${arrival.route}`}
           className={cn(
             'flex flex-1 items-center justify-center gap-2 rounded-2xl border-2 font-extrabold transition-transform active:scale-[0.97] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40',
             lead ? 'h-16 text-2xl' : 'h-12 text-lg',
-            entry.skip ? 'border-red-400 bg-red-500/25 text-red-100' : 'border-white/40 text-white hover:bg-white/10',
+            entry.noRiders ? 'border-red-400 bg-red-500/25 text-red-100' : 'border-white/40 text-white hover:bg-white/10',
           )}
         >
           <X className={lead ? 'size-7' : 'size-5'} strokeWidth={3} aria-hidden="true" />
@@ -243,13 +242,13 @@ function ArrivalCard({ arrival, lead, entry, onBoard, onSkip }: CardProps) {
       </div>
 
       <p role="status" className={cn('flex items-center gap-2 font-semibold empty:hidden', lead ? 'mt-2 text-base' : 'mt-2 text-sm')}>
-        {entry.count > 0 ? (
+        {entry.riders > 0 ? (
           <>
             <UsersRound className="size-5 shrink-0 text-emerald-400" aria-hidden="true" />
-            <span className="text-emerald-300">Đã ghi nhận {entry.count} khách lên xe {arrival.route}</span>
+            <span className="text-emerald-300">Đã báo tài xế: {entry.riders} khách lên xe {arrival.route}</span>
           </>
-        ) : entry.skip ? (
-          <span className="text-red-200">Đã ghi nhận: không có khách lên chuyến này</span>
+        ) : entry.noRiders ? (
+          <span className="text-red-200">Đã báo tài xế: không có khách lên chuyến này</span>
         ) : lead ? (
           <span className="text-slate-400">Bạn có lên xe này không? Mỗi khách nhấn một lần.</span>
         ) : null}

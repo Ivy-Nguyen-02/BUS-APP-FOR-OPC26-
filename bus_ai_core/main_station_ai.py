@@ -3,6 +3,10 @@ from ultralytics import YOLO
 import time
 import json
 import numpy as np
+from smartbus_client import send_telemetry
+
+# Mã camera trạm, phải trùng với camera đã đăng ký trên server SmartBus
+STATION_ID = "STATION_BKHCMC_01"
 
 # 1. Load mô hình YOLOv8
 model = YOLO("best (1).pt")
@@ -17,7 +21,7 @@ def get_station_density(passenger_count):
     elif 10 < passenger_count <= 20:
         return "MEDIUM", f"({passenger_count} passengers)", (0, 255, 255) # Vàng
     else:
-        return "HIGH", f"({passenger_count} passenngers)", (0, 0, 255) # Đỏ
+        return "HIGH", f"({passenger_count} passengers)", (0, 0, 255) # Đỏ
 
 # Vùng chờ (WAITING ZONE ROI) phủ rộng khu vực trạm (bao gồm cả ghế ngồi và khu vực đứng)
 roi_pts = np.array([[30, 30], [610, 30], [630, 450], [10, 450]], np.int32)
@@ -85,13 +89,14 @@ while cap.isOpened():
     current_time = time.time()
     if current_time - last_json_time >= 2.0:
         telemetry_data = {
-            "station_id": "STATION_BKHCMC_01",
+            "station_id": STATION_ID,
             "passenger_count": int(passenger_count),
             "density_status": density_status,
             "is_camera_blocked": is_camera_blocked,
             "timestamp": int(current_time)
         }
         print(json.dumps(telemetry_data, ensure_ascii=False))
+        send_telemetry(telemetry_data, STATION_ID)
         last_json_time = current_time
 
     cv2.imshow("HCMC Smart Bus Station - Station AI Monitor", frame)

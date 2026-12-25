@@ -5,7 +5,8 @@ import { BusFront, Heart, House, Navigation, Phone, Volume2 } from 'lucide-react
 import { AccessibilityToggle } from '@/components/accessibility-toggle'
 import { SwitchRoleButton } from '@/components/switch-role-button'
 import { HOME_TRIP, NEARBY_STOPS, tripToSpeech, type Trip } from '@/lib/bus-data'
-import { liveArrivals } from '@/lib/live-arrivals'
+import { stationArrivals } from '@/lib/live-arrivals'
+import { useStations } from '@/lib/use-stations'
 import { useEmergencyContact } from '@/lib/persistent-store'
 import { DEFAULT_HELP_MESSAGE, repeatLastMessage, speak } from '@/lib/speech'
 import { BigButton } from './big-button'
@@ -25,9 +26,12 @@ function telHref(phone: string) {
   return `tel:${phone.replace(/[^\d+]/g, '')}`
 }
 
+const NEAREST_STOP_IDS = [NEARBY_STOPS[0].id]
+
 export function AccessiblePassenger() {
   const [view, setView] = useState<View>({ name: 'home' })
   const [contact] = useEmergencyContact()
+  const stations = useStations(NEAREST_STOP_IDS)
 
   function goHome() {
     setView({ name: 'home' })
@@ -41,10 +45,14 @@ export function AccessiblePassenger() {
 
   function announceArrivals() {
     const stop = NEARBY_STOPS[0]
-    const list = liveArrivals(stop.id, Date.now())
-      .slice(0, 3)
-      .map((a) => (a.status === 'at-stop' ? `Xe số ${a.route} đang ở trạm` : `Xe số ${a.route} đến sau ${a.minutes} phút`))
-      .join('. ')
+    const loaded = stations[stop.id]
+    // Routes come from the database; until they have loaded, say so instead of guessing.
+    const list = loaded
+      ? stationArrivals(loaded.lines, stop.id, Date.now())
+          .slice(0, 3)
+          .map((a) => (a.status === 'at-stop' ? `Xe số ${a.route} đang ở trạm` : `Xe số ${a.route} đến sau ${a.minutes} phút`))
+          .join('. ') || 'Hiện chưa có xe nào sắp đến'
+      : 'Đang tải danh sách xe sắp đến, vui lòng nhấn lại sau giây lát'
     speak(`Trạm gần nhất là ${stop.name}, cách ${stop.distance}. ${list}.`)
   }
 

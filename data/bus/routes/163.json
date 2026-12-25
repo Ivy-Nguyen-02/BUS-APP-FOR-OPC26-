@@ -1,0 +1,72 @@
+{
+  "number": "163",
+  "name": "Ga Metro Bình Thái - Trường Trung học cơ sở Phước Bình - Cao đẳng Công Thương",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
+  "color": "#65a30d",
+  "firstDeparture": "05:00",
+  "lastDeparture": "22:00",
+  "headwayMinutes": [10, 15],
+  "fareVnd": 5000,
+  "source": "OpenStreetMap relation 18445412, 18445411 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Cao đẳng Công Thương",
+      "stops": [
+        "ben-xe-buyt-ga-metro-binh-thai",
+        "duong-nam-hoa",
+        "cho-nam-hoa",
+        "duong-122",
+        "truong-mam-non-tho-ngoc",
+        "dai-hoc-van-hoa",
+        "duong-so-3",
+        "truong-trung-hoc-co-so-phuoc-binh",
+        "chua-thien-minh",
+        "truong-trung-hoc-pho-thong-phuoc-long",
+        "duong-359",
+        "chung-cu-khang-dien",
+        "duong-185",
+        "nga-ba-bang-lang",
+        "duong-duong-dinh-hoi",
+        "tram-y-te-phuong-phuoc-long-b",
+        "truong-cao-dang-cong-thuong-2",
+        "duong-61-2",
+        "nga-ba-do-xuan-hop-4",
+        "cho-phuoc-long-b",
+        "duong-98",
+        "ga-metro-binh-thai",
+        "khu-nha-o-cong-nhan-lilama-18",
+        "truong-tieu-hoc-phuoc-binh"
+      ]
+    },
+    {
+      "headsign": "Trường Trung học cơ sở Phước Bình",
+      "stops": [
+        "ben-xe-buyt-ga-metro-binh-thai",
+        "ga-metro-binh-thai-2",
+        "duong-98-2",
+        "cho-phuoc-long-b-2",
+        "nga-ba-do-xuan-hop-3",
+        "duong-61",
+        "truong-cao-dang-cong-thuong",
+        "tram-y-te-phuong-phuoc-long-b-2",
+        "duong-duong-dinh-hoi-2",
+        "nga-ba-bang-lang-2",
+        "duong-185-2",
+        "chung-cu-khang-dien-2",
+        "duong-359-2",
+        "truong-trung-hoc-pho-thong-phuoc-long-2",
+        "chua-thien-minh-2",
+        "truong-mau-giao-phuoc-binh",
+        "duong-so-3-2",
+        "dai-hoc-van-hoa-2",
+        "dai-hoc-van-hoa-co-so-2",
+        "truong-mam-non-tho-ngoc-2",
+        "duong-122-2",
+        "cho-nam-hoa-2",
+        "duong-nam-hoa-2",
+        "khu-nha-o-cong-nhan-lilama-18-2",
+        "truong-tieu-hoc-phuoc-binh-2"
+      ]
+    }
+  ]
+}

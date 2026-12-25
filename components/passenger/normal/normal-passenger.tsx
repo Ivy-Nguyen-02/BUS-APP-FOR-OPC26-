@@ -1,14 +1,16 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { getStation, liveArrivals, liveBuses, TRACKED_ROUTE } from '@/lib/live-arrivals'
-import { ROUTE_POINTS } from '@/lib/route-path'
-import { useNow } from '@/lib/use-now'
-import { BusFront, Compass, Route, Star, type LucideIcon } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
+import { BusFront, Compass, QrCode, Route, Star, UserRound, type LucideIcon } from 'lucide-react'
 import { AccessibilityToggle } from '@/components/accessibility-toggle'
 import { BusMap, type MapSegment, type MapStop } from '@/components/map'
 import { SwitchRoleButton } from '@/components/switch-role-button'
-import { MAP_COLORS, NEARBY_STOPS, ROUTE_08_STOPS, USER_LOCATION } from '@/lib/bus-data'
+import { MAP_COLORS, NEARBY_STOPS, USER_LOCATION, type BusRoute, type LatLng } from '@/lib/bus-data'
+import { lineArrivals, liveBuses } from '@/lib/live-arrivals'
+import { useLiveStatus } from '@/lib/use-live-status'
+import { useNow } from '@/lib/use-now'
+import { useStations } from '@/lib/use-stations'
 import { DEFAULT_HELP_MESSAGE } from '@/lib/speech'
 import { cn } from '@/lib/utils'
 import { ExploreTab } from './explore-tab'
@@ -25,73 +27,102 @@ const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: 'favorites', label: 'Yêu thích', icon: Star },
 ]
 
-const ROUTE_LINE: MapSegment[] = [{ positions: ROUTE_POINTS, color: MAP_COLORS.passenger, weight: 6 }]
+const NEARBY_IDS = NEARBY_STOPS.map((s) => s.id)
 
-const NEARBY_MARKERS: MapStop[] = NEARBY_STOPS.map((s) => ({
-  id: s.id,
-  name: `${s.name} · ${s.waiting} người đang chờ`,
-  position: s.position,
-}))
+type RouteDetail = BusRoute & {
+  directions: { direction: number; headsign: string; shape: LatLng[] | null; stops: { id: string; name: string; lat: number; lng: number }[] }[]
+}
 
-export function NormalPassenger() {
+export function NormalPassenger({ routes }: { routes: BusRoute[] }) {
+  const live = useLiveStatus()
+  const waitingKey = NEARBY_STOPS.map((s) => live?.stops[s.id]?.waiting ?? s.waiting).join()
+  const nearbyMarkers: MapStop[] = useMemo(
+    () =>
+      NEARBY_STOPS.map((s) => ({
+        id: s.id,
+        name: `${s.name} · ${live?.stops[s.id]?.waiting ?? s.waiting} người đang chờ`,
+        position: s.position,
+      })),
+    // Rebuild markers only when a waiting count changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [waitingKey],
+  )
+
   const [tab, setTab] = useState<Tab>('explore')
   const [destination, setDestination] = useState('')
   const [selectedRoute, setSelectedRoute] = useState<string | null>(null)
 
+  // Shape and stops of the selected route, from /api/routes/<number> (both directions).
+  const [routeDetail, setRouteDetail] = useState<RouteDetail | null>(null)
+  useEffect(() => {
+    if (!selectedRoute) return
+    const controller = new AbortController()
+    fetch(`/api/routes/${encodeURIComponent(selectedRoute)}`, { signal: controller.signal })
+      .then((res) => (res.ok ? (res.json() as Promise<RouteDetail>) : null))
+      .then((detail) => setRouteDetail(detail))
+      .catch(() => {})
+    return () => controller.abort()
+  }, [selectedRoute])
+  const shownRoute = routeDetail && routeDetail.number === selectedRoute ? routeDetail : null
+
+  // Live tracking of one line at one nearby stop.
+  const stations = useStations(NEARBY_IDS)
   const [tracking, setTracking] = useState<Tracking | null>(null)
   // Bus markers need a fast tick to move smoothly; the countdowns alone only need one per second.
   const now = useNow(tracking ? 250 : 1000)
-
-  const trackedStation = tracking ? getStation(tracking.stationId) : null
-  const showsLiveBuses = tracking?.route === TRACKED_ROUTE && trackedStation?.pathStop != null
-
-  const fleet = showsLiveBuses && now !== null ? liveBuses(now) : undefined
-  const trackedArrival =
-    tracking && trackedStation && now !== null
-      ? liveArrivals(trackedStation.id, now).find((a) => a.route === tracking.route)
-      : undefined
-  const trackedTrip = trackedArrival?.tripKey
+  const tracked = tracking ? stations[tracking.stationId] : undefined
+  const trackedLine = tracked?.lines.find((p) => p.key === tracking?.lineKey)
+  const fleet = trackedLine && now !== null ? liveBuses(trackedLine, now) : undefined
+  const awaited = tracked && trackedLine && now !== null ? lineArrivals(trackedLine, tracked.station.id, now)[0] : undefined
+  const awaitedTrip = awaited?.tripKey
 
   // Frame the rider, the stop and the awaited bus once per bus, so the map does not jump while it drives.
   const trackingFit = useMemo(() => {
-    if (!trackedStation) return undefined
-    const bus = fleet?.find((b) => b.id === trackedArrival?.busId)
-    return [USER_LOCATION, trackedStation.position, ...(bus ? [bus.position] : [])]
+    if (!tracked) return undefined
+    const bus = fleet?.find((b) => b.id === awaited?.busId)
+    return [USER_LOCATION, tracked.station.position, ...(bus ? [bus.position] : [])]
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trackedStation, trackedTrip, fleet !== undefined])
+  }, [tracked, awaitedTrip])
 
-  const { segments, stops, fit } = useMemo(() => {
-    if (trackedStation) {
+  const { segments, stops, fitTo } = useMemo(() => {
+    if (tracked && trackedLine) {
       const marker: MapStop = {
-        id: trackedStation.id,
-        name: `Trạm ${trackedStation.name}`,
-        position: trackedStation.position,
+        id: tracked.station.id,
+        name: `Trạm ${tracked.station.name}`,
+        position: tracked.station.position,
         tone: 'driver',
         highlight: true,
       }
       return {
-        segments: showsLiveBuses ? ROUTE_LINE : [],
+        segments: [{ positions: trackedLine.points, color: trackedLine.line.color ?? MAP_COLORS.passenger, weight: 6 }],
         stops: [marker],
-        fit: trackingFit,
+        fitTo: trackingFit,
       }
     }
-    if (selectedRoute !== TRACKED_ROUTE) return { segments: [] as MapSegment[], stops: NEARBY_MARKERS, fit: undefined }
+    if (!shownRoute || shownRoute.directions.length === 0) return { segments: [] as MapSegment[], stops: nearbyMarkers, fitTo: undefined }
+    const color = shownRoute.color ?? MAP_COLORS.passenger
+    const line = (d: RouteDetail['directions'][number]): LatLng[] => d.shape ?? d.stops.map((st) => [st.lat, st.lng])
+    // Lượt đi bold, lượt về faint underneath.
+    const [outbound, inbound] = shownRoute.directions
     return {
-      segments: ROUTE_LINE,
-      stops: ROUTE_08_STOPS.map((s) => ({ id: s.id, name: s.name, position: s.position })),
-      fit: ROUTE_POINTS,
+      segments: [
+        ...(inbound ? [{ positions: line(inbound), color, weight: 4, opacity: 0.35 }] : []),
+        { positions: line(outbound), color, weight: 6 },
+      ],
+      stops: outbound.stops.map((st) => ({ id: st.id, name: st.name, position: [st.lat, st.lng] as LatLng })),
+      fitTo: [...line(outbound), ...(inbound ? line(inbound) : [])],
     }
-  }, [selectedRoute, trackedStation, showsLiveBuses, trackingFit])
-
-  function track(stationId: string, route: string) {
-    setTracking({ stationId, route })
-    setTab('explore')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+  }, [shownRoute, nearbyMarkers, tracked, trackedLine, trackingFit])
 
   function plan(value: string) {
     setDestination(value)
     setTab('plan')
+  }
+
+  function track(stationId: string, lineKey: string) {
+    setTracking({ stationId, lineKey })
+    setTab('explore')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   function selectRoute(route: string) {
@@ -108,12 +139,28 @@ export function NormalPassenger() {
             <span className="flex size-9 items-center justify-center rounded-xl bg-passenger text-passenger-foreground">
               <BusFront className="size-5" aria-hidden="true" />
             </span>
-            <div className="leading-tight">
+            {/* The header holds five controls; on narrow phones the logo alone names the app. */}
+            <div className="hidden leading-tight min-[430px]:block">
               <p className="font-extrabold tracking-tight">SmartBus</p>
               <p className="text-xs text-muted-foreground">Xin chào, hành khách</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <Link
+              href="/hanh-khach/ma-qr"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-passenger px-3 text-sm font-semibold text-passenger-foreground hover:bg-passenger/90"
+            >
+              <QrCode className="size-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Mã QR đi xe</span>
+              <span className="sr-only sm:hidden">Mã QR đi xe</span>
+            </Link>
+            <Link
+              href="/hanh-khach/tai-khoan"
+              aria-label="Tài khoản"
+              className="inline-flex size-9 items-center justify-center rounded-xl border text-muted-foreground hover:text-foreground"
+            >
+              <UserRound className="size-4" aria-hidden="true" />
+            </Link>
             <AccessibilityToggle onEnabledMessage={`Đã bật chế độ hỗ trợ khiếm thị. ${DEFAULT_HELP_MESSAGE}`} />
             <SwitchRoleButton tone="passenger" className="hidden sm:inline-flex" />
             <SwitchRoleButton tone="passenger" className="px-3 sm:hidden [&>span]:sr-only" />
@@ -132,36 +179,35 @@ export function NormalPassenger() {
 
       <div className="flex flex-1 flex-col lg:min-h-0 lg:flex-row-reverse">
         <div className="relative h-[38dvh] shrink-0 lg:h-auto lg:flex-1">
-          <BusMap
-            center={USER_LOCATION}
-            zoom={16}
-            segments={segments}
-            stops={stops}
-            buses={fleet}
-            fit={fit}
-            user={USER_LOCATION}
-          />
+          <BusMap center={USER_LOCATION} zoom={16} segments={segments} stops={stops} buses={fleet} user={USER_LOCATION} fitTo={fitTo} />
           {selectedRoute && !tracking && (
             <div className="pointer-events-none absolute left-14 top-3 z-[1000] rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow-md">
               Đang xem tuyến <span className="text-passenger">{selectedRoute}</span>
-              {selectedRoute !== '08' && ' · bản đồ tuyến đang cập nhật'}
+              {shownRoute && shownRoute.directions.length === 0 && ' · chưa có dữ liệu lộ trình'}
+              {shownRoute?.directions[0] && ` · ${shownRoute.directions[0].stops.length} trạm lượt đi`}
             </div>
           )}
         </div>
 
         <main className="flex-1 overflow-y-auto bg-muted/40 px-4 pb-28 pt-5 lg:w-[440px] lg:flex-none lg:border-r lg:pb-8">
-          {tracking && now !== null && (
+          {tracking && tracked && now !== null && (
             <div className="mb-5">
-              <TrackingPanel tracking={tracking} now={now} onStop={() => setTracking(null)} onViewRoute={selectRoute} />
+              <TrackingPanel
+                loaded={tracked}
+                lineKey={tracking.lineKey}
+                now={now}
+                onStop={() => setTracking(null)}
+                onViewRoute={selectRoute}
+              />
             </div>
           )}
-          {tab === 'explore' && <ExploreTab now={now} onPlan={plan} onTrack={track} />}
+          {tab === 'explore' && <ExploreTab live={live} now={now} stations={stations} onPlan={plan} onTrack={track} />}
           {tab === 'plan' && <PlannerTab key={destination} initialDestination={destination} />}
-          {tab === 'routes' && <RoutesTab selectedRoute={selectedRoute} onSelectRoute={setSelectedRoute} />}
+          {tab === 'routes' && <RoutesTab routes={routes} selectedRoute={selectedRoute} onSelectRoute={setSelectedRoute} />}
           {tab === 'favorites' && (
             <div className="flex flex-col gap-3">
               <h2 className="text-lg font-bold">Tuyến yêu thích</h2>
-              <RoutesTab selectedRoute={selectedRoute} onSelectRoute={setSelectedRoute} onlyFavorites />
+              <RoutesTab routes={routes} selectedRoute={selectedRoute} onSelectRoute={setSelectedRoute} onlyFavorites />
             </div>
           )}
         </main>

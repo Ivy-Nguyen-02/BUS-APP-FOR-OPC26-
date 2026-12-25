@@ -1,0 +1,25 @@
+{
+  "number": "160",
+  "name": "Ga Văn Thánh - Vinhomes Central Park",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
+  "color": "#dc2626",
+  "firstDeparture": "05:00",
+  "lastDeparture": "22:00",
+  "headwayMinutes": [15, 20],
+  "fareVnd": 5000,
+  "source": "OpenStreetMap relation 18444376 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Vinhomes Central Park",
+      "stops": [
+        "ga-van-thanh",
+        "ga-van-thanh-2",
+        "cau-sai-gon-2",
+        "vinhomes-central-park-toa-nha-landmark-81",
+        "doi-dien-toa-nha-park-3-vinhomes-central-park",
+        "cong-vien-cau-sai-gon",
+        "cau-sai-gon"
+      ]
+    }
+  ]
+}

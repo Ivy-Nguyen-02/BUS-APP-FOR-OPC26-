@@ -1,0 +1,39 @@
+{
+  "number": "61-67",
+  "name": "SORA Gardens - Nhà ở xã hội Định Hòa",
+  "operator": "Công ty TNHH Xe Buýt Becamex Tokyu",
+  "color": "#dc2626",
+  "fareVnd": 6000,
+  "source": "OpenStreetMap relation 18292570, 18292571 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Nhà ở xã hội Định Hòa",
+      "stops": [
+        "tram-trung-chuyen-hikari-3",
+        "sora-gardens",
+        "nga-tu-hung-vuong-le-loi-2",
+        "tram-trung-chuyen-hikari-3",
+        "bao-hiem-xa-hoi-tinh-binh-duong",
+        "aroma-le-duan",
+        "dai-hoc-quoc-te-mien-dong-tram-so-1",
+        "nha-o-xa-hoi-dinh-hoa"
+      ]
+    },
+    {
+      "headsign": "SORA Gardens",
+      "stops": [
+        "nha-o-xa-hoi-dinh-hoa",
+        "nha-o-xa-hoi-dinh-hoa-2",
+        "dai-hoc-quoc-te-mien-dong-tram-so-3-2",
+        "dai-hoc-quoc-te-mien-dong-tram-so-2-2",
+        "aroma-le-duan-2",
+        "bao-hiem-xa-hoi-tinh-binh-duong-2",
+        "tram-trung-chuyen-hikari-4",
+        "khach-san-becamex-thanh-pho-moi",
+        "nga-tu-hung-vuong-le-loi",
+        "sora-gardens",
+        "tram-trung-chuyen-hikari-4"
+      ]
+    }
+  ]
+}

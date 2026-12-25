@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { BusFront, ChevronRight, MonitorPlay, UserRound, Volume2 } from 'lucide-react'
+import { BusFront, Camera, ChevronRight, MonitorPlay, UserRound, Volume2 } from 'lucide-react'
 import { AccessibilityToggle } from '@/components/accessibility-toggle'
 import { useAccessibilityMode } from '@/lib/persistent-store'
 import { speak } from '@/lib/speech'
@@ -138,20 +138,21 @@ export function RoleSelect() {
             )
           })}
         </div>
-
-        {!a11y && (
-          <Link
-            href="/tram"
-            className="mx-auto mt-6 inline-flex min-h-12 items-center gap-2.5 rounded-full border bg-white px-5 text-sm font-semibold text-foreground transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-foreground/20"
-          >
-            <MonitorPlay className="size-5" aria-hidden="true" />
-            Mở bảng điện tử tại trạm
-            <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
-          </Link>
-        )}
       </main>
 
-      <footer className="pb-6 text-center text-xs text-muted-foreground">
+      <footer className="flex flex-col items-center gap-2 pb-6 text-center text-xs text-muted-foreground">
+        {!a11y && (
+          <div className="flex flex-wrap items-center justify-center gap-2 px-4">
+            <Link href="/tram" className="inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1.5 font-semibold text-foreground hover:border-passenger hover:text-passenger">
+              <MonitorPlay className="size-3.5" aria-hidden="true" />
+              Mở bảng điện tử tại trạm
+            </Link>
+            <Link href="/camera" className="inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1.5 font-semibold text-foreground hover:border-passenger hover:text-passenger">
+              <Camera className="size-3.5" aria-hidden="true" />
+              Dùng thiết bị này làm Camera AI tại trạm
+            </Link>
+          </div>
+        )}
         Dự án cải tiến công nghệ xe buýt · OISP 2026
       </footer>
     </div>

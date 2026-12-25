@@ -1,65 +1,74 @@
 import 'server-only'
 
-import { createHmac, timingSafeEqual } from 'node:crypto'
-import { cookies } from 'next/headers'
+import { and, eq, type SQL } from 'drizzle-orm'
+import { createLoginLimiter } from '@/lib/auth/login-limiter'
+import { verifyPassword } from '@/lib/auth/password'
+import { createSessionCookie } from '@/lib/auth/session'
+import { getDb } from '@/lib/db'
+import { drivers, vehicles } from '@/lib/db/schema'
 
-// Prototype account requested for the pilot phase; replace with a real user store later.
-const DRIVER_ACCOUNT = {
-  username: 'busapp',
-  password: 'oisp2026',
-  displayName: 'Tài xế OPCD',
-  route: '08',
-  vehicle: '51B-12345',
+export type DriverProfile = {
+  id: number
+  username: string
+  displayName: string
+  route: string
+  /** License plate, shown in the UI. */
+  vehicle: string
+  vehicleId: string
 }
 
-export type DriverProfile = Omit<typeof DRIVER_ACCOUNT, 'password'>
+const session = createSessionCookie('smartbus_driver', 60 * 60 * 12)
+const limiter = createLoginLimiter()
 
-const COOKIE_NAME = 'smartbus_driver'
-const SESSION_SECONDS = 60 * 60 * 12
-const SECRET = process.env.DRIVER_SESSION_SECRET ?? 'smartbus-oisp-2026-prototype-secret'
-
-function sign(payload: string) {
-  return createHmac('sha256', SECRET).update(payload).digest('base64url')
+/** Minutes until this username may try again, or 0. */
+export function loginLockedMinutes(username: string) {
+  return limiter.lockedMinutes(username)
 }
 
-function safeEqual(a: string, b: string) {
-  const ab = Buffer.from(a)
-  const bb = Buffer.from(b)
-  return ab.length === bb.length && timingSafeEqual(ab, bb)
+async function loadProfile(where: SQL): Promise<(DriverProfile & { passwordHash: string; sessionVersion: number }) | null> {
+  const [row] = await getDb()
+    .select({
+      id: drivers.id,
+      username: drivers.username,
+      displayName: drivers.displayName,
+      passwordHash: drivers.passwordHash,
+      sessionVersion: drivers.sessionVersion,
+      route: vehicles.routeNumber,
+      vehicle: vehicles.plate,
+      vehicleId: vehicles.id,
+    })
+    .from(drivers)
+    .innerJoin(vehicles, eq(vehicles.id, drivers.vehicleId))
+    .where(and(where, eq(drivers.active, true)))
+    .limit(1)
+  return row ?? null
 }
 
-export function verifyCredentials(username: string, password: string) {
-  return safeEqual(username.trim(), DRIVER_ACCOUNT.username) && safeEqual(password, DRIVER_ACCOUNT.password)
+/** Returns the driver on success, null on a wrong username or password. */
+export async function verifyCredentials(username: string, password: string): Promise<(DriverProfile & { sessionVersion: number }) | null> {
+  const row = await loadProfile(eq(drivers.username, username.trim().toLowerCase()))
+  if (!row || !(await verifyPassword(password, row.passwordHash))) {
+    limiter.fail(username)
+    return null
+  }
+  limiter.succeed(username)
+  const { passwordHash: _hash, ...profile } = row
+  return profile
 }
 
-export async function createDriverSession() {
-  const expires = Date.now() + SESSION_SECONDS * 1000
-  const payload = `${DRIVER_ACCOUNT.username}.${expires}`
-  const store = await cookies()
-  store.set(COOKIE_NAME, `${payload}.${sign(payload)}`, {
-    httpOnly: true,
-    secure: true,
-    sameSite: 'none',
-    path: '/',
-    maxAge: SESSION_SECONDS,
-  })
+export async function createDriverSession(driverId: number, sessionVersion: number) {
+  await session.create(driverId, sessionVersion)
 }
 
 export async function clearDriverSession() {
-  const store = await cookies()
-  store.set(COOKIE_NAME, '', { httpOnly: true, secure: true, sameSite: 'none', path: '/', maxAge: 0 })
+  await session.clear()
 }
 
 export async function getDriverSession(): Promise<DriverProfile | null> {
-  const store = await cookies()
-  const raw = store.get(COOKIE_NAME)?.value
-  if (!raw) return null
-  const lastDot = raw.lastIndexOf('.')
-  const payload = raw.slice(0, lastDot)
-  const signature = raw.slice(lastDot + 1)
-  if (!safeEqual(signature, sign(payload))) return null
-  const [username, expires] = payload.split('.')
-  if (username !== DRIVER_ACCOUNT.username || Number(expires) < Date.now()) return null
-  const { password: _password, ...profile } = DRIVER_ACCOUNT
+  const cookie = await session.read()
+  if (!cookie) return null
+  const row = await loadProfile(eq(drivers.id, cookie.id))
+  if (!row || row.sessionVersion !== cookie.version) return null
+  const { passwordHash: _hash, sessionVersion: _version, ...profile } = row
   return profile
 }

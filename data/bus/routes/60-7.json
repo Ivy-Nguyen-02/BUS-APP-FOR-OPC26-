@@ -1,0 +1,41 @@
+{
+  "number": "60-7",
+  "name": "Bến xe Miền Đông mới - Bến xe Biên Hoà",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
+  "color": "#dc2626",
+  "firstDeparture": "04:30",
+  "lastDeparture": "20:30",
+  "headwayMinutes": [30, 35],
+  "fareVnd": 25000,
+  "source": "OpenStreetMap relation 18708631, 18708632 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Bến xe Biên Hoà",
+      "stops": [
+        "cong-ty-nam-han",
+        "khu-tuong-niem-cac-vua-hung",
+        "tram-xang-hiep-phu",
+        "nga-ba-tan-van",
+        "ben-xe-bien-hoa",
+        "ben-xe-nga-tu-vung-tau-2",
+        "ben-xe-mien-dong-moi"
+      ]
+    },
+    {
+      "headsign": "Bến xe Miền Đông mới",
+      "stops": [
+        "ben-xe-bien-hoa",
+        "chung-cu-samsora-riverside",
+        "cong-ty-tnhh-thuan-thanh-tam",
+        "cong-ty-dosan",
+        "ben-xe-nga-tu-vung-tau-2",
+        "ben-xe-mien-dong-moi",
+        "dai-hoc-an-ninh-nhan-dan",
+        "truong-giao-duc-quoc-phong",
+        "khu-du-lich-suoi-tien",
+        "suoi-tien",
+        "nghia-trang-liet-si-thanh-pho"
+      ]
+    }
+  ]
+}

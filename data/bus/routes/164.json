@@ -1,0 +1,60 @@
+{
+  "number": "164",
+  "name": "Đại học Nông Lâm - Ga Metro Khu Công nghệ cao - Chung cư Topaz",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
+  "color": "#c026d3",
+  "firstDeparture": "05:00",
+  "lastDeparture": "22:00",
+  "headwayMinutes": [10, 15],
+  "fareVnd": 5000,
+  "source": "OpenStreetMap relation 18445414, 18445415 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Chung cư Topaz",
+      "stops": [
+        "dai-hoc-nong-lam-5",
+        "dai-hoc-nong-lam-2",
+        "khu-cong-nghe-cao-quan-9",
+        "cau-vuot-tram-2",
+        "suoi-tien",
+        "nha-tho-giao-xu-minh-duc",
+        "chung-cu-topaz",
+        "hoc-vien-thanh-thieu-nien-viet-nam-2",
+        "cau-xay-2",
+        "hoa-canh-sai-gon",
+        "duong-so-100",
+        "tram-cuoi-duong-cau-xay",
+        "tram-dau-nam-cao",
+        "truong-trung-hoc-co-so-tan-phu",
+        "tram-y-te-phuong-tan-phu",
+        "dai-hoc-nong-lam-3",
+        "ga-metro-khu-cong-nghe-cao",
+        "truong-mam-non-tan-phu"
+      ]
+    },
+    {
+      "headsign": "Ga Metro Khu Công nghệ cao",
+      "stops": [
+        "dai-hoc-nong-lam-5",
+        "dai-hoc-nong-lam-2",
+        "tram-y-te-phuong-tan-phu-2",
+        "truong-trung-hoc-co-so-tan-phu-2",
+        "tram-dau-nam-cao-2",
+        "tram-cuoi-duong-cau-xay-2",
+        "duong-so-100-2",
+        "hoa-canh-sai-gon-2",
+        "cau-xay",
+        "hoc-vien-thanh-thieu-nien-viet-nam",
+        "nghia-trang-liet-si-thanh-pho",
+        "dai-hoc-an-ninh-nhan-dan",
+        "truong-giao-duc-quoc-phong",
+        "ga-metro-dai-hoc-quoc-gia",
+        "thao-nguyen",
+        "dai-hoc-nong-lam-3",
+        "truong-mam-non-tan-phu-2",
+        "chung-cu-topaz-2",
+        "truong-mam-non-mai-hoa"
+      ]
+    }
+  ]
+}

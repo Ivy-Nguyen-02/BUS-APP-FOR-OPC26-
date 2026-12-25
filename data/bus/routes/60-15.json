@@ -1,0 +1,52 @@
+{
+  "number": "60-15",
+  "name": "Thủ Dầu Một - Đồng Xoài",
+  "operator": "Công ty TNHH Phúc Gia Khang",
+  "color": "#db2777",
+  "firstDeparture": "05:00",
+  "lastDeparture": "17:30",
+  "headwayMinutes": [45, 60],
+  "fareVnd": 70000,
+  "source": "OpenStreetMap relation 20042789, 20042790 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Đồng Xoài",
+      "stops": [
+        "ben-xe-thu-dau-mot",
+        "kcn-tan-thanh",
+        "san-van-dong-go-dau-binh-duong-2",
+        "nga-tu-tan-lap-1",
+        "cong-ty-becamex-idc",
+        "chi-cuc-thue-nha-nuoc-tinh-binh-duong",
+        "nga-ba-dai-lo-binh-duong-huynh-van-luy",
+        "sieu-thi-big-c-3",
+        "truong-dai-hoc-binh-duong",
+        "truong-cao-dang-ky-thuat-binh-duong",
+        "cong-ty-tnhh-va-dich-vu-o-to-thien-minh",
+        "hoi-dong-nhan-dan-phuong-hiep-thanh",
+        "nga-ba-dai-lo-binh-duong-nguyen-duc-thuan",
+        "dai-ly-xe-tay-ga-minh-hoang-phuong-hang-xe-yamah",
+        "truong-thpt-nguyen-dinh-chieu",
+        "kho-bac-nha-nuoc-binh-duong"
+      ]
+    },
+    {
+      "headsign": "Thủ Dầu Một",
+      "stops": [
+        "kcn-tan-thanh",
+        "nga-ba-dai-lo-binh-duong-nguyen-duc-thuan-2",
+        "so-621-phong-cscd-tinh-binh-duong",
+        "truong-trung-hoc-pho-thong-hung-vuong",
+        "bao-tang-tinh-binh-duong",
+        "sieu-thi-big-c-4",
+        "nga-ba-dai-lo-binh-duong-huynh-van-luy-2",
+        "lien-doan-ld-tinh",
+        "so-noi-vu-binh-duong",
+        "nga-tu-tan-lap-2",
+        "san-van-dong-go-dau-binh-duong",
+        "ben-xe-thu-dau-mot",
+        "o-to-quang-cong-cua-hang-vi-tinh-hieu-nghia"
+      ]
+    }
+  ]
+}

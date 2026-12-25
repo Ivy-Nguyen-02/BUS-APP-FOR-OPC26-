@@ -1,0 +1,66 @@
+{
+  "number": "70-2",
+  "name": "Bến xe Củ Chi - Tòa Thánh - Khu du lịch Núi Bà Đen",
+  "operator": "Hợp tác xã vận tải 19/5",
+  "color": "#2563eb",
+  "firstDeparture": "02:55",
+  "lastDeparture": "19:00",
+  "headwayMinutes": [20, 30],
+  "fareVnd": 50000,
+  "source": "OpenStreetMap relation 17462754, 17462755 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Khu du lịch Núi Bà Đen",
+      "stops": [
+        "ben-xe-cu-chi",
+        "ben-xe-cu-chi-2",
+        "benh-vien-cu-chi",
+        "tram-xang-86-quoc-lo-22",
+        "cong-ty-phan-bon-sinh-hoa-cu-chi",
+        "tram-xang-phuoc-hiep-1",
+        "doi-dien-truong-tieu-hoc-phuoc-hiep",
+        "cay-xang-phuoc-thanh",
+        "ubnd-xa-phuoc-thanh",
+        "nga-tu-phuoc-thanh",
+        "quan-com-nam-hoang",
+        "duong-so-606",
+        "doi-dien-ubnd-xa-phuoc-hiep",
+        "duong-622",
+        "khu-du-lich-nui-ba-den",
+        "tram-13092896382",
+        "tram-13092896388",
+        "tram-13092896389",
+        "tram-12625123702",
+        "tram-13092896390"
+      ]
+    },
+    {
+      "headsign": "Bến xe Củ Chi",
+      "stops": [
+        "nga-tu-phuoc-thanh-2",
+        "ap-cay-trom",
+        "truong-tieu-hoc-phuoc-hiep",
+        "ubnd-xa-phuoc-hiep",
+        "cay-xang-tai-loc-3-2",
+        "cong-ty-phan-bon-sinh-hoa-co-khi",
+        "nga-ba-nguyen-thi-ranh-3",
+        "ben-xe-cu-chi-3",
+        "ben-xe-cu-chi",
+        "khu-du-lich-nui-ba-den",
+        "ubnd-xa-phuoc-thanh-2",
+        "duong-622-2",
+        "cay-xang-phuoc-thanh-2",
+        "cay-xang-phuoc-thanh-3",
+        "duong-so-606-2",
+        "quan-com-nam-hoang-2",
+        "cho-cu-chi",
+        "tram-13092896383",
+        "tram-13092896384",
+        "tram-13092896385",
+        "tram-13092896386",
+        "tram-13092896387",
+        "benh-vien-da-khoa-khu-vuc-cu-chi"
+      ]
+    }
+  ]
+}

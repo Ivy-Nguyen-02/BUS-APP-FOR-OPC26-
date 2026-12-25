@@ -1,0 +1,67 @@
+{
+  "number": "156",
+  "name": "Bến Thành - Ga Hòa Hưng - Bệnh viện Mắt Thành phố Hồ Chí Minh",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
+  "color": "#7c3aed",
+  "firstDeparture": "05:05",
+  "lastDeparture": "22:05",
+  "headwayMinutes": [15, 20],
+  "fareVnd": 5000,
+  "source": "OpenStreetMap relation 18444368, 18444369 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Bệnh viện Mắt Thành phố Hồ Chí Minh",
+      "stops": [
+        "truong-bui-thi-xuan",
+        "cao-thang-3",
+        "benh-vien-binh-dan",
+        "sieu-thi-maximark",
+        "ga-hoa-hung",
+        "benh-vien-mat-thanh-pho-2",
+        "ho-xuan-huong",
+        "vo-van-tan-3",
+        "nha-van-hoa-lao-dong-3",
+        "san-van-dong-tao-dan",
+        "thu-khoa-huan",
+        "vong-xoay-dan-chu",
+        "nguyen-thong",
+        "ga-ben-thanh",
+        "ton-that-tung-2",
+        "nguyen-thi-nghia-3",
+        "nguyen-dinh-chieu-5",
+        "dien-bien-phu-6",
+        "chua-ong",
+        "cho-ben-thanh",
+        "hoi-truong-thanh-uy",
+        "thu-vien-khoa-hoc-tong-hop"
+      ]
+    },
+    {
+      "headsign": "Ga Hoà Hưng",
+      "stops": [
+        "chua-ba-an",
+        "nha-tho-dong-chua-cuu-the-2",
+        "nguyen-thong-2",
+        "ga-hoa-hung",
+        "ga-hoa-hung-2",
+        "rach-bung-binh",
+        "vong-xoay-dan-chu-2",
+        "sieu-thi-maximark-2",
+        "benh-vien-binh-dan-2",
+        "cho-thai-binh-2",
+        "nguyen-thi-dieu",
+        "truong-nguyen-thi-minh-khai",
+        "dien-bien-phu-7",
+        "so-xay-dung",
+        "dien-bien-phu-8",
+        "nguyen-dinh-chieu-6",
+        "cong-vien-tao-dan",
+        "ton-that-tung",
+        "nguyen-thi-nghia",
+        "truong-ernst-thalmann",
+        "ga-ben-thanh",
+        "ga-ben-thanh-2"
+      ]
+    }
+  ]
+}

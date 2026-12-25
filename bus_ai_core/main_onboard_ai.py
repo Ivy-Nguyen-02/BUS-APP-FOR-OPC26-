@@ -4,6 +4,7 @@ from ultralytics import YOLO
 import time
 import json
 import numpy as np
+from smartbus_client import send_telemetry
 
 # Cố định Bus ID của chuyến xe đang chạy 
 CURRENT_BUS_ID = "BUS_01" 
@@ -82,10 +83,11 @@ while cap.isOpened():
             "bus_id": CURRENT_BUS_ID,
             "passenger_count": int(passenger_count),
             "density_status": density_status,
+            "is_camera_blocked": is_camera_blocked,
             "timestamp": int(current_time)
         }
         print(json.dumps(telemetry_data, ensure_ascii=False))
-        # (Sau này nhóm có thể thêm đoạn: requests.post("URL_SERVER", json=telemetry_data))
+        send_telemetry(telemetry_data, CURRENT_BUS_ID)
         last_json_time = current_time
 
     cv2.imshow("HCMC Smart Bus - Onboard AI Monitor", frame)

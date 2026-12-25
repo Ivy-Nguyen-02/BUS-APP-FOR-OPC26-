@@ -65,3 +65,17 @@ export const useFavoriteRoutes = createPersistentStore<string[]>(
   'smartbus:favorite-routes',
   DEFAULT_FAVORITE_ROUTES,
 )
+
+/** The boarding-help request this device sent, kept so it survives reloads. */
+export type AssistanceRequestRef = {
+  id: number
+  token: string
+  stopId: string
+  stopName: string
+  routeNumber: string
+  createdAt: string
+}
+export const useAssistanceRequest = createPersistentStore<AssistanceRequestRef | null>(
+  'smartbus:assistance-request',
+  null,
+)

@@ -1,0 +1,39 @@
+{
+  "number": "158",
+  "name": "Bến xe buýt Văn Thánh - Cư xá Thanh Đa",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang - FUTA Bus Lines",
+  "color": "#0891b2",
+  "firstDeparture": "05:00",
+  "lastDeparture": "22:00",
+  "headwayMinutes": [10, 15],
+  "fareVnd": 5000,
+  "source": "OpenStreetMap relation 18444374 (© OpenStreetMap contributors, ODbL)",
+  "directions": [
+    {
+      "headsign": "Cư xá Thanh Đa",
+      "stops": [
+        "ben-xe-buyt-van-thanh",
+        "cho-van-thanh-2",
+        "nga-ba-nguyen-van-thuong-ung-van-khiem",
+        "chung-cu-the-ky-21",
+        "cong-vien-cau-sai-gon",
+        "cau-sai-gon",
+        "khu-du-lich-van-thanh",
+        "hem-36-nguyen-gia-tri",
+        "duong-vo-oanh",
+        "dai-hoc-ngoai-thuong-co-so-2",
+        "dai-liet-si",
+        "chua-buu-lien",
+        "ubnd-phuong-27",
+        "cu-xa-thanh-da-lo-p",
+        "cho-thanh-da",
+        "coopmart-cau-kinh-2",
+        "chua-buu-lien-2",
+        "cho-phuong-25",
+        "truong-dai-hoc-giao-thong-van-tai",
+        "dai-hoc-ngoai-thuong",
+        "truong-dai-hoc-giao-thong-van-tai-thanh-pho-ho-c"
+      ]
+    }
+  ]
+}
