@@ -1,0 +1,89 @@
+{
+  "number": "109",
+  "name": "Bến xe buýt Sài Gòn - Sân bay Tân Sơn Nhất",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#0000FF",
+  "firstDeparture": "05:30",
+  "lastDeparture": "22:15",
+  "headwayMinutes": [40, 45],
+  "fareVnd": 15000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 199",
+  "directions": [
+    {
+      "headsign": "Sân bay Tân Sơn Nhất",
+      "stops": [
+        "ben-xe-buyt-sai-gon",
+        "ton-that-tung",
+        "nguyen-thi-nghia",
+        "truong-ernst-thalmann",
+        "tram-trung-chuyen-ham-nghi-3",
+        "nam-ky-khoi-nghia",
+        "cho-cu",
+        "den-tho-an-giao",
+        "le-thanh-ton",
+        "ly-tu-trong",
+        "le-duan",
+        "nguyen-thi-minh-khai",
+        "dai-hoc-kien-truc",
+        "dien-bien-phu-3",
+        "vo-thi-sau-2",
+        "nha-thieu-nhi-thanh-pho",
+        "vien-pasteur-2",
+        "tran-quoc-toan",
+        "ly-chinh-thang",
+        "chua-vinh-nghiem",
+        "nga-tu-tran-huy-lieu",
+        "trung-tam-van-hoa-quan-phu-nhuan",
+        "cong-xe-lua-2",
+        "benh-vien-quan-phu-nhuan-2",
+        "cay-xang-quan-khu-7",
+        "san-van-dong-quan-khu-7",
+        "nha-ga-t3-2"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:45", "06:30", "07:10", "07:50", "08:30", "09:15", "10:00", "10:40", "11:25", "12:10", "12:55", "13:40", "14:25", "15:05", "15:50", "16:35", "17:15", "17:55", "18:40", "19:25", "20:05", "20:50", "21:35", "22:15"]
+        }
+      ]
+    },
+    {
+      "headsign": "Bến xe buýt Sài Gòn",
+      "stops": [
+        "nha-ga-t3-2",
+        "nha-ga-t3",
+        "chung-cu-carillon-3",
+        "cong-ty-lo-hoi",
+        "pico-plaza",
+        "nga-ba-ut-tich",
+        "maximark-cong-hoa",
+        "bao-tang-mien-dong",
+        "cay-xang-quan-khu-7-2",
+        "benh-vien-quan-phu-nhuan",
+        "cong-xe-lua",
+        "trung-tam-van-hoa-quan-phu-nhuan-2",
+        "nga-tu-tran-huy-lieu-2",
+        "chua-vinh-nghiem-2",
+        "tran-quoc-toan-2",
+        "vien-pasteur",
+        "dien-bien-phu-4",
+        "co-opmart-nguyen-dinh-chieu",
+        "truong-trung-hoc-pho-thong-le-quy-don",
+        "toa-an-nhan-dan-thanh-pho",
+        "chua-ong",
+        "truong-cao-dang-ky-thuat-cao-thang-2",
+        "tram-trung-chuyen-tren-duong-ham-nghi-2",
+        "khach-san-new-world-2",
+        "nguyen-thi-nghia-3",
+        "ton-that-tung-2",
+        "ben-xe-buyt-sai-gon"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:30", "06:10", "06:50", "07:30", "08:10", "08:55", "09:35", "10:20", "11:05", "11:45", "12:30", "13:15", "14:00", "14:45", "15:30", "16:10", "16:50", "17:35", "18:20", "19:00", "19:45", "20:30", "21:15", "22:00"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "number": "60-5",
+  "name": "Bến xe buýt Đại học Quốc Gia – Bến xe Biên Hòa",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#FF00FF",
+  "firstDeparture": "05:00",
+  "lastDeparture": "18:05",
+  "headwayMinutes": [45, 60],
+  "fareVnd": 6000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 381",
+  "directions": [
+    {
+      "headsign": "Lượt đi: KTX Khu B ĐHQG TP.HCM - Bến xe Biên Hòa",
+      "stops": [
+        "ben-xe-buyt-khu-b-dai-hoc-quoc-gia-tp-hcm",
+        "ki-tuc-xa-khu-b-dai-hoc-quoc-gia-4",
+        "ki-tuc-xa-khu-b-dai-hoc-quoc-gia-3",
+        "vien-tai-nguyen-va-moi-truong-2",
+        "nha-khach-dai-hoc-quoc-gia-2",
+        "ho-da-2",
+        "dai-hoc-quoc-te-cong-le-quy-don",
+        "dai-hoc-quoc-te",
+        "nha-van-hoa-sinh-vien-2",
+        "dai-hoc-khoa-hoc-xa-hoi-va-nhan-van",
+        "ky-tuc-xa-khu-a-dai-hoc-quoc-gia-thanh-pho",
+        "ktx-khu-a-dhqg-2",
+        "dai-hoc-bach-khoa-dhqg",
+        "ben-xe-bien-hoa"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:50", "06:40", "07:25", "08:10", "09:05", "10:05", "11:05", "12:05", "13:05", "14:05", "15:05", "16:05", "17:05", "18:05"]
+        }
+      ]
+    },
+    {
+      "headsign": "Lượt về: Bến xe Biên Hòa - KTX Khu B ĐHQG TP.HCM",
+      "stops": [
+        "ben-xe-bien-hoa",
+        "dai-hoc-bach-khoa-dhqg-2",
+        "ktx-khu-a-dhqg",
+        "dai-hoc-quoc-te-3",
+        "ho-da",
+        "nha-khach-dai-hoc-quoc-gia",
+        "vien-tai-nguyen-va-moi-truong",
+        "ktx-khu-b-dhqg",
+        "ki-tuc-xa-khu-b-dai-hoc-quoc-gia-2",
+        "ben-xe-buyt-khu-b-dai-hoc-quoc-gia-tp-hcm"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:50", "06:20", "07:05", "08:05", "09:05", "10:05", "11:05", "12:05", "13:05", "14:05", "15:05", "16:05", "17:05", "18:05"]
+        }
+      ]
+    }
+  ]
+}

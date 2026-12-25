@@ -1,0 +1,107 @@
+{
+  "number": "61-53",
+  "name": "Becamex Tower - Trường Ngô Thời Nhiệm",
+  "operator": "Công ty TNHH Xe buýt Becamex Tokyu",
+  "color": "#C0C0C0",
+  "firstDeparture": "06:25",
+  "lastDeparture": "16:05",
+  "headwayMinutes": [1, 1],
+  "fareVnd": 15000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 414",
+  "directions": [
+    {
+      "headsign": "Trường Ngô Thời Nhiệm",
+      "stops": [
+        "toa-nha-becamex-2",
+        "san-van-dong-go-dau-binh-duong",
+        "ben-xe-khach-tinh-binh-duong-trung-tam-gdtx-binh",
+        "so-nha-1073",
+        "banh-hotdog",
+        "nga-ba-lo-chen-2",
+        "quan-an-a-quanh",
+        "nha-sach-binh-minh-2",
+        "doi-dien-nha-sach-binh-minh",
+        "cong-vien-phu-cuong",
+        "chua-ba-thien-hau",
+        "benh-vien-phu-san-nhi-binh-duong-ngan-hang-sacom",
+        "bao-hanh-sony",
+        "cho-cay-dua",
+        "truong-trung-tieu-hoc-petrus-ky",
+        "truong-tieu-hoc-nguyen-du-truong-tieu-hoc-hiep-t",
+        "nga-ba-dai-lo-binh-duong-nguyen-duc-thuan-2",
+        "so-621-phong-cscd-tinh-binh-duong",
+        "thu-vien-tinh-binh-duong",
+        "benh-vien-da-khoa-tinh-binh-duong",
+        "nga-ba-pham-ngoc-thach-nguyen-duc-thuan",
+        "khu-dan-cu-hiep-thanh-iii",
+        "nga-tu-pham-ngoc-thach-my-phuoc-tan-van",
+        "tt-van-hoa-the-thao-tp-thu-dau-mot",
+        "nga-tu-hung-vuong-tran-ngoc-len-2",
+        "hung-vuong-tram-so-1-2",
+        "nga-tu-hung-vuong-vo-van-kiet-2",
+        "sora-gardens-2",
+        "pho-thuong-mai-le-loi-2",
+        "pho-thuong-mai-dong-khoi-2",
+        "truong-ngo-thoi-nhiem-2"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6"],
+          "departures": ["06:25"]
+        },
+        {
+          "days": ["T7"],
+          "departures": ["06:25"]
+        }
+      ]
+    },
+    {
+      "headsign": "Becamex Tower",
+      "stops": [
+        "truong-ngo-thoi-nhiem-2",
+        "pho-thuong-mai-dong-khoi",
+        "nga-tu-hung-vuong-le-loi",
+        "sora-gardens",
+        "sora-gardens-4",
+        "nga-tu-hung-vuong-vo-van-kiet",
+        "hung-vuong-tram-so-1",
+        "nga-tu-hung-vuong-tran-ngoc-len",
+        "tt-van-hoa-the-thao-tp-thu-dau-mot-2",
+        "nga-tu-pham-ngoc-thach-my-phuoc-tan-van-2",
+        "khu-dan-cu-hiep-thanh-iii-2",
+        "nga-ba-pham-ngoc-thach-nguyen-duc-thuan-2",
+        "benh-vien-da-khoa-tinh-binh-duong-2",
+        "thu-vien-tinh-binh-duong-2",
+        "nga-ba-dai-lo-binh-duong-nguyen-duc-thuan",
+        "tram-14210987430",
+        "cat-toc-queen",
+        "truong-trung-tieu-hoc-petrus-ky-2",
+        "cho-cay-dua-3",
+        "cho-cay-dua-2",
+        "benh-vien-phu-san-nhi-binh-duong",
+        "chua-ba-thien-hau-2",
+        "chua-ba-thien-hau-5",
+        "doi-dien-cong-vien-phu-cuong",
+        "nha-sach-binh-minh",
+        "dai-liet-si-phuong-chanh-nghia",
+        "nga-ba-lo-chen-5",
+        "cua-hang-vi-tinh-chip",
+        "dien-luc-binh-duong",
+        "ben-xe-khach-tinh-binh-duong",
+        "san-van-dong-go-dau-binh-duong-2",
+        "san-van-dong-binh-duong-trung-tam-huan-luyen-va",
+        "toa-nha-becamex-2"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6"],
+          "departures": ["16:05"]
+        },
+        {
+          "days": ["T7"],
+          "departures": ["11:15"]
+        }
+      ]
+    }
+  ]
+}

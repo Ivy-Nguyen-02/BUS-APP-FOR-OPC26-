@@ -1,10 +1,13 @@
 'use client'
 
-import { ArrowLeftRight, BusFront, Footprints, MapPinCheck, type LucideIcon } from 'lucide-react'
+import { ArrowLeftRight, BusFront, Footprints, Heart, MapPinCheck, type LucideIcon } from 'lucide-react'
 import { tripToSpeech, type GuideStep, type Trip } from '@/lib/bus-data'
-import { speak } from '@/lib/speech'
+import { useSavedTrips } from '@/lib/persistent-store'
+import { buzz, speak } from '@/lib/speech'
 import { cn } from '@/lib/utils'
+import { AssistanceRequest } from './assistance-request'
 import { BackBar } from './back-bar'
+import { JourneyGuide } from './journey-guide'
 import { A11Y_COLORS, type A11yColor } from './big-button'
 
 const STEP_STYLE: Record<GuideStep['kind'], { icon: LucideIcon; color: A11yColor }> = {
@@ -14,7 +17,28 @@ const STEP_STYLE: Record<GuideStep['kind'], { icon: LucideIcon; color: A11yColor
   arrive: { icon: MapPinCheck, color: 'red' },
 }
 
+const sameTrip = (a: Trip, b: Trip) => a.name === b.name && a.route === b.route && a.fromStopId === b.fromStopId
+const MAX_SAVED = 7
+
 export function TripView({ trip, onBack }: { trip: Trip; onBack: () => void }) {
+  const [saved, setSaved] = useSavedTrips()
+  const isSaved = saved.some((t) => sameTrip(t, trip))
+  // Trips found by voice can be kept; the built-in favourites and "wait for this bus" cannot.
+  const canSave = trip.id === -1 && Boolean(trip.legs?.[0]?.toStopId)
+
+  function toggleSaved() {
+    buzz()
+    if (isSaved) {
+      setSaved(saved.filter((t) => !sameTrip(t, trip)))
+      speak('Đã bỏ lộ trình này khỏi yêu thích.')
+    } else if (saved.length >= MAX_SAVED) {
+      speak(`Bạn đã lưu ${MAX_SAVED} lộ trình. Hãy bỏ bớt một lộ trình trước khi lưu thêm.`)
+    } else {
+      setSaved([...saved, trip])
+      speak(`Đã lưu ${trip.name} vào lộ trình yêu thích.`)
+    }
+  }
+
   return (
     <div className="flex flex-1 flex-col">
       <BackBar title={trip.name} onBack={onBack} onRepeat={() => speak(tripToSpeech(trip))} />
@@ -28,6 +52,18 @@ export function TripView({ trip, onBack }: { trip: Trip; onBack: () => void }) {
           <p className="text-3xl font-extrabold">{trip.duration}</p>
         </div>
       </div>
+
+      {trip.legs?.length ? (
+        <div className="mb-4">
+          <JourneyGuide key={`${trip.name}.${trip.fromStopId}`} trip={trip} />
+        </div>
+      ) : null}
+
+      <div className="mb-4">
+        <AssistanceRequest trip={trip} />
+      </div>
+
+      <h2 className="mb-3 text-2xl font-extrabold">Các bước</h2>
 
       <ol className="flex flex-col gap-3">
         {trip.steps.map((step, i) => {
@@ -52,6 +88,21 @@ export function TripView({ trip, onBack }: { trip: Trip; onBack: () => void }) {
           )
         })}
       </ol>
+
+      {canSave && (
+        <button
+          type="button"
+          onClick={toggleSaved}
+          aria-pressed={isSaved}
+          className={cn(
+            'mt-4 flex w-full items-center gap-4 rounded-3xl border-4 border-foreground p-4 text-left focus-visible:outline-none focus-visible:ring-8 focus-visible:ring-foreground/30',
+            isSaved ? 'bg-a11y-yellow text-foreground' : 'bg-white',
+          )}
+        >
+          <Heart className="size-12 shrink-0" strokeWidth={2.4} fill={isSaved ? 'currentColor' : 'none'} aria-hidden="true" />
+          <span className="text-2xl font-extrabold leading-tight">{isSaved ? 'Đã lưu. Chạm để bỏ khỏi yêu thích' : 'Lưu vào yêu thích'}</span>
+        </button>
+      )}
     </div>
   )
 }

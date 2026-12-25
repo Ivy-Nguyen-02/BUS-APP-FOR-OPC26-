@@ -1,0 +1,40 @@
+import type { ExpoConfig } from 'expo/config'
+
+// Bản phát hành lên cửa hàng chỉ nói chuyện với server qua https. Các bản thử (dev, preview) cho phép
+// http để điện thoại gọi được server chạy trên máy tính cùng Wi-Fi.
+const isProduction = process.env.EAS_BUILD_PROFILE === 'production'
+
+const config: ExpoConfig = {
+  name: 'SmartBus',
+  slug: 'smartbus',
+  version: '0.1.0',
+  platforms: ['android'],
+  orientation: 'portrait',
+  userInterfaceStyle: 'light',
+  scheme: 'smartbus',
+  icon: './assets/icon.png',
+  android: {
+    // Không đổi được nữa sau khi đã đưa lên Google Play.
+    package: 'com.smartbus.passenger',
+    adaptiveIcon: {
+      backgroundColor: '#008c45',
+      foregroundImage: './assets/adaptive-foreground.png',
+      monochromeImage: './assets/adaptive-foreground.png',
+    },
+    permissions: ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'RECORD_AUDIO', 'VIBRATE'],
+    // Tránh khóa bàn phím che ô nhập.
+    softwareKeyboardLayoutMode: 'resize',
+  },
+  plugins: [
+    'expo-font',
+    'expo-status-bar',
+    'expo-asset',
+    ['expo-splash-screen', { backgroundColor: '#008c45', image: './assets/splash.png', imageWidth: 160 }],
+    ['expo-build-properties', { android: { usesCleartextTraffic: !isProduction } }],
+    ['expo-location', { locationWhenInUsePermission: 'SmartBus dùng vị trí để tìm trạm xe buýt gần bạn.' }],
+    ['expo-speech-recognition', { microphonePermission: 'SmartBus dùng micro để nghe lệnh của bạn.', speechRecognitionPermission: 'SmartBus nhận giọng nói để tìm đường.' }],
+    '@maplibre/maplibre-react-native',
+  ],
+}
+
+export default config

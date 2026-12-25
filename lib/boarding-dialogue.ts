@@ -1,0 +1,125 @@
+import { TIME_SCALE, type Arrival } from './live-arrivals'
+
+// Asks a visually impaired rider, hands-free, whether they board the bus that is coming.
+// No browser or phone API here: the web and the Android app each pass in their own voice.
+
+/** Real seconds the whole dialogue may take, with one retry. */
+const DIALOGUE_SEC = 30
+/** Asked two minutes ahead; on the sped-up demo clock that is too short to answer, so never later than DIALOGUE_SEC. */
+const ASK_AHEAD_SEC = Math.max(120 / TIME_SCALE, DIALOGUE_SEC)
+export const LISTEN_MS = 5000
+/** The tone that says "speak now". */
+export const CUE = { hz: 880, ms: 150 }
+
+export const VIBRATE_YES = [100, 50, 100]
+export const VIBRATE_NO = 200
+
+export function shouldAsk(a: Arrival) {
+  return a.status === 'at-stop' || a.etaSec <= ASK_AHEAD_SEC
+}
+
+export type Answer = 'yes' | 'no'
+
+/** What the rider answered, or null when it is not clear enough to act on. */
+export function interpretAnswer(spoken: string): Answer | null {
+  const text = ` ${spoken.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `
+  const has = (...phrases: string[]) => phrases.some((p) => text.includes(` ${p} `))
+  if (has('không biết', 'không nghe', 'chưa nghe', 'không rõ', 'chưa rõ')) return null
+  const no = has('không', 'hủy', 'huỷ', 'bỏ qua', 'bỏ', 'khỏi', 'thôi', 'chưa', 'đừng')
+  const yes = has('có', 'xác nhận', 'lên xe', 'đúng rồi', 'đúng', 'đồng ý')
+  if (no) {
+    // "không lên xe", "hủy xác nhận" are a no; "có… không…" could be either, so ask again.
+    const negated = /^ (dạ |ừ |vâng |tôi |mình |em )*(không|hủy|huỷ|bỏ|khỏi|thôi|chưa|đừng) /.test(text) || /(không|chưa|đừng|khỏi) (muốn |đi )*(lên|có|đúng|xác nhận|đồng ý) /.test(text)
+    return negated || !yes ? 'no' : null
+  }
+  return yes || has('ừ', 'vâng', 'dạ', 'ok', 'được') ? 'yes' : null
+}
+
+export type DialogueVoice = {
+  /** False when speech cannot be recognised here; the rider then answers with the two buttons. */
+  canListen: () => boolean
+  /** Until released, nothing but this dialogue speaks, so the microphone never hears another message. */
+  hold: () => void
+  release: () => void
+  /** Resolves once the sentence has been read to the end. */
+  say: (text: string) => Promise<void>
+  cue: () => Promise<void>
+  /** What was heard ('' for nothing), or null when the microphone cannot be used. */
+  listen: (timeoutMs: number) => Promise<string | null>
+  stopListening: () => void
+}
+
+export type DialogueStage = 'asking' | 'listening' | 'buttons'
+
+type Options = {
+  route: string
+  atStop: boolean
+  voice: DialogueVoice
+  onStage: (stage: DialogueStage) => void
+  onAnswer: (answer: Answer, method: 'voice' | 'button') => void
+  /** The last sentence has been read; other announcements may go on. */
+  onEnd: () => void
+}
+
+/** Runs the dialogue. `answer` is for the two buttons, `cancel` for when the bus has left or the screen closes. */
+export function startBoardingDialogue({ route, atStop, voice, onStage, onAnswer, onEnd }: Options) {
+  let over = false
+
+  async function settle(answer: Answer, method: 'voice' | 'button') {
+    if (over) return
+    over = true
+    voice.hold()
+    voice.stopListening()
+    onAnswer(answer, method)
+    await voice.say(answer === 'yes' ? `Đã xác nhận lên tuyến ${route}.` : 'Đã bỏ qua chuyến này.')
+    voice.release()
+    onEnd()
+  }
+
+  async function run() {
+    voice.hold()
+    const ask = `Tuyến số ${route} ${atStop ? 'đã tới' : 'sắp tới'} trạm. Bạn có muốn lên chuyến này không?`
+    const useButtons = 'Chạm nửa trên màn hình để xác nhận, nửa dưới để bỏ qua.'
+    let fallback = `${ask} ${useButtons}`
+    if (voice.canListen()) {
+      onStage('asking')
+      await voice.say(`${ask} Hãy nói "Có" để xác nhận, hoặc "Hủy" để bỏ qua.`)
+      for (let attempt = 1; attempt <= 2 && !over; attempt++) {
+        await voice.cue()
+        if (over) return
+        onStage('listening')
+        const heard = await voice.listen(LISTEN_MS)
+        if (over) return
+        if (heard === null) {
+          fallback = `Chưa dùng được micro. ${useButtons}`
+          break
+        }
+        const answer = interpretAnswer(heard)
+        if (answer) return settle(answer, 'voice')
+        fallback = `Mình vẫn chưa nghe rõ. ${useButtons}`
+        if (attempt === 1) {
+          onStage('asking')
+          await voice.say('Mình chưa nghe rõ, bạn nói lại "Có" hoặc "Không" nhé.')
+        }
+      }
+    }
+    if (over) return
+    onStage('buttons')
+    await voice.say(fallback)
+    if (!over) voice.release()
+  }
+
+  void run()
+  return {
+    answer: (answer: Answer) => void settle(answer, 'button'),
+    cancel() {
+      if (over) return
+      over = true
+      voice.stopListening()
+      voice.release()
+    },
+  }
+}
+
+/** Longest a sentence can take to read; some browsers never report that one has ended. */
+export const longestReadingMs = (text: string) => 3000 + text.length * 150

@@ -1,0 +1,95 @@
+{
+  "number": "107",
+  "name": "Bến xe Củ Chi - Bố Heo",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#89FE05",
+  "firstDeparture": "04:45",
+  "lastDeparture": "20:00",
+  "headwayMinutes": [15, 30],
+  "fareVnd": 6000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 16",
+  "directions": [
+    {
+      "headsign": "Bố Heo",
+      "stops": [
+        "ben-xe-cu-chi",
+        "ben-xe-cu-chi-2",
+        "benh-vien-cu-chi",
+        "tram-xang-86-quoc-lo-22",
+        "cong-ty-phan-bon-sinh-hoa-cu-chi",
+        "quan-com-nam-hoang",
+        "tram-xang-phuoc-hiep-1",
+        "duong-so-606",
+        "doi-dien-ubnd-xa-phuoc-hiep",
+        "doi-dien-truong-tieu-hoc-phuoc-hiep",
+        "cay-xang-phuoc-thanh",
+        "duong-622",
+        "ubnd-xa-phuoc-thanh",
+        "nga-tu-phuoc-thanh",
+        "truong-tieu-hoc-an-phuoc",
+        "ap-phuoc-hung",
+        "mieu-tho-ho-ngo",
+        "bau-dieu",
+        "duong-703",
+        "tinh-lo-2-5",
+        "tinh-lo-7-3",
+        "truong-tieu-hoc-lien-trung",
+        "kenh-dong",
+        "nha-may-bich-lieu",
+        "van-phong-ap-trung-hung",
+        "cay-xang-song-chau",
+        "bo-heo-2",
+        "bo-heo"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:30", "06:00", "06:20", "06:35", "06:50", "07:05", "07:25", "07:45", "08:10", "08:35", "09:00", "09:25", "09:45", "10:05", "10:25", "10:45", "11:05", "11:25", "11:45", "12:05", "12:25", "12:45", "13:05", "13:25", "13:45", "14:05", "14:25", "14:45", "15:05", "15:25", "15:45", "16:00", "16:15", "16:30", "16:55", "17:20", "17:45", "18:10", "18:35", "19:00", "19:30", "20:00"]
+        }
+      ]
+    },
+    {
+      "headsign": "Bến xe Củ Chi",
+      "stops": [
+        "bo-heo",
+        "bo-heo-3",
+        "cay-xang-song-chau-2",
+        "van-phong-ap-trung-hung-2",
+        "nha-may-bich-lieu-2",
+        "kenh-dong-2",
+        "truong-tieu-hoc-lien-trung-2",
+        "tinh-lo-7-4",
+        "tinh-lo-2-6",
+        "duong-703-2",
+        "bau-dieu-2",
+        "mieu-tho-ho-ngo-2",
+        "ap-phuoc-hung-2",
+        "truong-tieu-hoc-an-phuoc-2",
+        "nga-tu-phuoc-thanh-2",
+        "ubnd-xa-phuoc-thanh-2",
+        "duong-622-2",
+        "cay-xang-phuoc-thanh-2",
+        "ap-cay-trom",
+        "truong-tieu-hoc-phuoc-hiep",
+        "ubnd-xa-phuoc-hiep",
+        "cay-xang-phuoc-thanh-3",
+        "duong-so-606-2",
+        "cay-xang-tai-loc-3-2",
+        "quan-com-nam-hoang-2",
+        "cong-ty-phan-bon-sinh-hoa-co-khi",
+        "nga-ba-nguyen-thi-ranh-3",
+        "benh-vien-cu-chi-2",
+        "benh-vien-da-khoa-khu-vuc-cu-chi",
+        "ben-xe-cu-chi-3",
+        "cho-cu-chi",
+        "ben-xe-cu-chi"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:45", "05:15", "05:45", "06:05", "06:25", "06:45", "07:05", "07:25", "07:45", "08:05", "08:25", "08:45", "09:05", "09:25", "09:45", "10:05", "10:25", "10:45", "11:10", "11:35", "12:00", "12:30", "13:00", "13:30", "13:50", "14:10", "14:30", "14:50", "15:05", "15:20", "15:35", "15:50", "16:10", "16:30", "16:50", "17:10", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00"]
+        }
+      ]
+    }
+  ]
+}

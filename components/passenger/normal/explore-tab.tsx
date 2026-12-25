@@ -1,28 +1,56 @@
 'use client'
 
-import { Briefcase, GraduationCap, House, MapPin, Search, Users } from 'lucide-react'
-import { NEARBY_STOPS } from '@/lib/bus-data'
+import { Briefcase, ChevronRight, GraduationCap, House, LocateOff, MapPin, Search, Users } from 'lucide-react'
+import type { NearbyStop } from '@/lib/bus-data'
+import { CROWD_LABEL } from '@/lib/crowd'
+import { etaLabel, stationArrivals } from '@/lib/live-arrivals'
+import type { LiveSnapshot } from '@/lib/live-types'
+import type { LoadedStation } from '@/lib/use-stations'
 import { cn } from '@/lib/utils'
 import { RouteBadge } from './route-badge'
 
 const QUICK_PLACES = [
-  { label: 'Nhà', icon: House, destination: 'Nhà – Bến xe Quận 8' },
-  { label: 'Trường học', icon: GraduationCap, destination: 'ĐH Quốc gia' },
-  { label: 'Công ty', icon: Briefcase, destination: 'Ngã tư Hàng Xanh' },
+  { label: 'Nhà', icon: House, destination: 'Bến xe buýt Quận 8' },
+  { label: 'Trường học', icon: GraduationCap, destination: 'Bến xe buýt Khu A - Đại học Quốc gia' },
+  { label: 'Công ty', icon: Briefcase, destination: 'Ngã ba Hàng Xanh' },
 ]
 
-const CROWD_STYLE = {
+const CROWD_STYLE: Record<string, string> = {
   Vắng: 'bg-passenger-soft text-passenger',
   Vừa: 'bg-amber-50 text-amber-700',
   Đông: 'bg-red-50 text-red-700',
-} as const
-
-type Props = {
-  onPlan: (destination: string) => void
-  onSelectRoute: (route: string) => void
+  'Quá tải': 'bg-red-600 text-white',
 }
 
-export function ExploreTab({ onPlan, onSelectRoute }: Props) {
+/** Crowd on a route from its onboard cameras: the emptiest bus currently reporting, if any. */
+function liveRouteCrowd(live: LiveSnapshot | null, route: string) {
+  const order = ['low', 'medium', 'high', 'overload'] as const
+  const levels = Object.values(live?.vehicles ?? {})
+    .filter((v) => v.routeNumber === route)
+    .map((v) => v.level)
+    .sort((a, b) => order.indexOf(a) - order.indexOf(b))
+  return levels.length > 0 ? CROWD_LABEL[levels[0]] : null
+}
+
+type Props = {
+  live: LiveSnapshot | null
+  /** Stops around the rider, nearest first. */
+  nearby: NearbyStop[]
+  /** Why the list is not around the rider's own position, if it is not. */
+  note: string | null
+  /** Current time for the arrival countdown; null before the page has mounted. */
+  now: number | null
+  /** Nearby stops with the routes calling there, once loaded from the database. */
+  stations: Record<string, LoadedStation>
+  onPlan: (destination: string) => void
+  onTrack: (stationId: string, lineKey: string) => void
+  onOpenStop: (stationId: string) => void
+}
+
+const MAX_ARRIVALS = 4
+
+export function ExploreTab({ live, nearby, note, now, stations, onPlan, onTrack, onOpenStop }: Props) {
+  const anyLive = nearby.some((s) => live?.stops[s.id])
   return (
     <div className="flex flex-col gap-6">
       <form
@@ -57,7 +85,7 @@ export function ExploreTab({ onPlan, onSelectRoute }: Props) {
             key={place.label}
             type="button"
             onClick={() => onPlan(place.destination)}
-            className="inline-flex shrink-0 items-center gap-2 rounded-full border bg-white px-4 py-2 text-sm font-medium hover:border-passenger hover:text-passenger"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border bg-white px-4 py-2 text-sm font-medium hover:border-passenger hover:text-passenger"
           >
             <place.icon className="size-4 text-passenger" aria-hidden="true" />
             {place.label}
@@ -75,61 +103,87 @@ export function ExploreTab({ onPlan, onSelectRoute }: Props) {
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-passenger opacity-75" />
               <span className="relative inline-flex size-2 rounded-full bg-passenger" />
             </span>
-            Cập nhật trực tiếp
+            {anyLive ? 'Camera AI · trực tiếp' : 'Số người chờ mô phỏng'}
           </span>
         </div>
+        {note && (
+          <p className="mb-3 flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">
+            <LocateOff className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            {note}
+          </p>
+        )}
+        <p className="mb-3 text-sm text-muted-foreground">Chạm vào trạm để xem mọi tuyến và xe sắp đến, hoặc chạm vào một xe để theo dõi.</p>
         <ul className="flex flex-col gap-3">
-          {NEARBY_STOPS.map((stop) => (
+          {nearby.map((stop) => {
+            const waiting = live?.stops[stop.id]?.waiting ?? stop.waiting
+            const loaded = stations[stop.id]
+            const arrivals = loaded && now !== null ? stationArrivals(loaded.lines, stop.id, now).slice(0, MAX_ARRIVALS) : null
+            return (
             <li key={stop.id} className="rounded-2xl border bg-white p-4 shadow-sm">
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3">
+                <button type="button" onClick={() => onOpenStop(stop.id)} aria-label={`Xem trạm ${stop.name}`} className="flex items-start gap-3 text-left hover:text-passenger">
                   <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-passenger-soft text-passenger">
                     <MapPin className="size-4" aria-hidden="true" />
                   </span>
                   <div>
                     <h3 className="font-semibold">{stop.name}</h3>
                     <p className="text-sm text-muted-foreground">
-                      {stop.street} · {stop.distance}
+                      {[stop.street, stop.distance].filter(Boolean).join(' · ')}
                     </p>
                   </div>
-                </div>
+                </button>
                 <span
                   className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground"
                   title="Số người đang chờ (Camera AI)"
                 >
                   <Users className="size-3.5" aria-hidden="true" />
-                  {stop.waiting} đang chờ
+                  {waiting} đang chờ
                 </span>
               </div>
-              <ul className="mt-3 flex flex-col divide-y rounded-xl bg-muted/60">
-                {stop.arrivals.map((arrival) => (
-                  <li key={arrival.route}>
-                    <button
-                      type="button"
-                      onClick={() => onSelectRoute(arrival.route)}
-                      className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left hover:bg-muted"
-                    >
-                      <span className="flex items-center gap-3">
-                        <RouteBadge number={arrival.route} />
-                        <span
-                          className={cn(
-                            'rounded-full px-2 py-0.5 text-xs font-medium',
-                            CROWD_STYLE[arrival.crowd],
-                          )}
+              {arrivals === null ? (
+                <p className="mt-3 rounded-xl bg-muted/60 px-3 py-3 text-sm text-muted-foreground">Đang tải xe sắp đến…</p>
+              ) : arrivals.length === 0 ? (
+                <p className="mt-3 rounded-xl bg-muted/60 px-3 py-3 text-sm text-muted-foreground">Chưa có tuyến nào đón khách tại trạm này.</p>
+              ) : (
+                <ul className="mt-3 flex flex-col divide-y rounded-xl bg-muted/60">
+                  {arrivals.map((arrival) => {
+                    const crowd = liveRouteCrowd(live, arrival.route)
+                    const soon = arrival.status !== 'scheduled'
+                    return (
+                      <li key={arrival.lineKey}>
+                        <button
+                          type="button"
+                          onClick={() => onTrack(stop.id, arrival.lineKey)}
+                          aria-label={`Theo dõi xe ${arrival.route} đi ${arrival.headsign} tại trạm ${stop.name}`}
+                          className="flex min-h-12 w-full items-center justify-between gap-3 px-3 py-2.5 text-left hover:bg-muted"
                         >
-                          {arrival.crowd}
-                        </span>
-                      </span>
-                      <span className="text-right">
-                        <span className="text-lg font-bold text-passenger tabular-nums">{arrival.minutes}</span>
-                        <span className="ml-1 text-sm text-muted-foreground">phút</span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
+                          <span className="flex min-w-0 items-center gap-3">
+                            <RouteBadge number={arrival.route} />
+                            <span className="min-w-0 truncate text-sm text-muted-foreground">Đi {arrival.headsign}</span>
+                            {crowd && (
+                              <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-xs font-medium', CROWD_STYLE[crowd])}>{crowd}</span>
+                            )}
+                          </span>
+                          <span className="flex shrink-0 items-center gap-2">
+                            <span className={cn('text-lg font-bold tabular-nums', soon ? 'text-amber-600' : 'text-passenger')}>
+                              {etaLabel(arrival)}
+                            </span>
+                            <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
+                          </span>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+              {loaded && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {loaded.real ? 'Giờ đến thật, theo hệ thống xe buýt thành phố.' : 'Giờ đến mô phỏng: chưa có dữ liệu xe thật tại trạm này.'}
+                </p>
+              )}
             </li>
-          ))}
+            )
+          })}
         </ul>
       </section>
     </div>

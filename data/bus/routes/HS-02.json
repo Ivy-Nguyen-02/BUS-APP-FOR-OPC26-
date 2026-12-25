@@ -1,0 +1,38 @@
+{
+  "number": "HS-02",
+  "name": "Bà Xán - Trường THCS Bình Khánh",
+  "operator": "Hợp tác xã Tân Tiến",
+  "color": "#FF9900",
+  "firstDeparture": "05:55",
+  "lastDeparture": "17:25",
+  "headwayMinutes": [2, 378],
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 304",
+  "directions": [
+    {
+      "headsign": "Trường THCS Bình Khánh",
+      "stops": [
+        "ba-xan",
+        "truong-thcs-binh-khanh"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:55", "05:57", "12:15", "12:17"]
+        }
+      ]
+    },
+    {
+      "headsign": "Bà Xán",
+      "stops": [
+        "truong-thcs-binh-khanh",
+        "ba-xan"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["09:10", "09:11", "09:30", "09:31", "11:10", "11:11", "11:20", "11:21", "11:26", "11:27", "15:05", "16:30", "17:00", "17:01", "17:16", "17:25"]
+        }
+      ]
+    }
+  ]
+}

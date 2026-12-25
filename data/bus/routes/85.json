@@ -1,0 +1,102 @@
+{
+  "number": "85",
+  "name": "Bến xe An Sương - Khu công nghiệp Nhị Xuân",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#FF796C",
+  "firstDeparture": "04:35",
+  "lastDeparture": "20:30",
+  "headwayMinutes": [10, 20],
+  "fareVnd": 5000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 125",
+  "directions": [
+    {
+      "headsign": "Khu công nghiệp Nhị Xuân",
+      "stops": [
+        "ben-xe-an-suong-3",
+        "ben-xe-an-suong-4",
+        "cay-xang-quan-doi-quoc-lo-22",
+        "trung-tam-van-hoa-quan-12",
+        "trung-tam-van-hoa-quan-12-2",
+        "truong-cao-dang-giao-thong-van-tai-2",
+        "giao-xu-trung-chanh",
+        "trung-my-tan-xuan",
+        "truong-trung-hoc-pho-thong-nguyen-huu-cau",
+        "nghia-trang-liet-si-trung-chanh",
+        "chua-thien-quang-3",
+        "thep-dang-khoa",
+        "cay-bang",
+        "cong-doi",
+        "hoa-vien-truc-lam",
+        "son-thanh-phong",
+        "nga-ba-chua",
+        "cho-hoc-mon",
+        "ngan-hang-nong-nghiep",
+        "ngan-hang-bidv",
+        "nga-tu-hoc-mon-3",
+        "nga-tu-hoc-mon-5",
+        "cho-xuan-thoi-son",
+        "nguyen-thi-thu",
+        "cong-ty-cap-vinh-thinh",
+        "san-banh-doi-dien-14-7-28a-nguyen-van-bua",
+        "duong-cong-khi-3",
+        "nga-ba-giong-3",
+        "truong-trung-hoc-pho-thong-nguyen-van-cu",
+        "thai-son",
+        "lo-muoi",
+        "truong-tieu-hoc-nhi-xuan-2",
+        "ben-xe-cau-lon"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:00", "05:15", "05:30", "05:45", "06:00", "06:10", "06:20", "06:30", "06:40", "06:50", "07:00", "07:15", "07:30", "07:45", "08:00", "08:15", "08:30", "08:45", "09:00", "09:15", "09:30", "09:45", "10:00", "10:15", "10:30", "10:45", "11:00", "11:15", "11:30", "11:45", "12:00", "12:15", "12:30", "12:45", "13:00", "13:15", "13:30", "13:45", "14:00", "14:15", "14:30", "14:45", "15:00", "15:15", "15:30", "15:45", "16:00", "16:12", "16:24", "16:36", "16:48", "17:00", "17:15", "17:30", "17:45", "18:00", "18:15", "18:30", "18:50", "19:10", "19:30", "19:50", "20:10", "20:30"]
+        }
+      ]
+    },
+    {
+      "headsign": "Bến xe An Sương",
+      "stops": [
+        "ben-xe-cau-lon",
+        "truong-trung-hoc-co-so-nguyen-van-bua",
+        "truong-nhi-xuan",
+        "lo-muoi-2",
+        "thai-son-2",
+        "truong-trung-hoc-pho-thong-nguyen-van-cu-2",
+        "nga-ba-giong-4",
+        "duong-cong-khi-4",
+        "san-banh-doi-dien-34a-nguyen-van-bua",
+        "cong-ty-cap-vinh-thinh-2",
+        "nguyen-thi-thu-2",
+        "cho-xuan-thoi-son-2",
+        "nga-tu-hoc-mon-6",
+        "nga-tu-hoc-mon-4",
+        "bidv-ly-thuong-kiet",
+        "agribank-ly-thuong-kiet",
+        "cong-an-huyen-hoc-mon",
+        "nga-ba-chua-2",
+        "cay-xang-to-ky",
+        "hoa-vien-truc-lam-2",
+        "cong-doi-2",
+        "go-tam-chin",
+        "cay-kieng-bay-chau",
+        "chua-thien-quang-4",
+        "truong-trung-hoc-pho-thong-nguyen-huu-cau-2",
+        "truong-trung-hoc-co-so-ha-huy-tap",
+        "trung-my-tan-xuan-2",
+        "giao-xu-trung-chanh-2",
+        "truong-cao-dang-giao-thong-van-tai-3",
+        "trung-tam-van-hoa-quan-12-3",
+        "nga-tu-trung-chanh",
+        "cu-xa-ba-diem",
+        "ben-xe-an-suong-2",
+        "ben-xe-an-suong-3"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:35", "04:55", "05:15", "05:35", "05:55", "06:10", "06:20", "06:30", "06:40", "06:50", "07:00", "07:15", "07:30", "07:45", "08:00", "08:15", "08:30", "08:45", "09:00", "09:15", "09:30", "09:45", "10:00", "10:15", "10:30", "10:45", "11:00", "11:15", "11:30", "11:45", "12:00", "12:15", "12:30", "12:45", "13:00", "13:15", "13:30", "13:45", "14:00", "14:15", "14:30", "14:45", "15:00", "15:15", "15:30", "15:42", "15:54", "16:06", "16:18", "16:30", "16:42", "16:54", "17:06", "17:18", "17:30", "17:45", "18:00", "18:15", "18:30", "18:45", "19:00", "19:15", "19:30", "19:50"]
+        }
+      ]
+    }
+  ]
+}

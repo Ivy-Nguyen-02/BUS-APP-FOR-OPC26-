@@ -5,38 +5,10 @@ import L from 'leaflet'
 import { useEffect, useMemo } from 'react'
 import { Circle, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap } from 'react-leaflet'
 import type { LatLng } from '@/lib/bus-data'
-
-export type MapSegment = { positions: LatLng[]; color: string; weight?: number; opacity?: number }
-export type MapStop = {
-  id: string
-  name: string
-  position: LatLng
-  badge?: string
-  tone?: 'passenger' | 'driver' | 'muted'
-  highlight?: boolean
-}
-
-export type BusMapProps = {
-  center: LatLng
-  zoom?: number
-  segments?: MapSegment[]
-  stops?: MapStop[]
-  bus?: { position: LatLng; label: string }
-  user?: LatLng
-  radiusMeters?: number
-  follow?: LatLng
-}
-
-const BUS_SVG =
-  '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg>'
+import { BUS_SVG, stopToneClass, type BusMapProps, type MapStop } from './types'
 
 function stopIcon(stop: MapStop) {
-  const toneClass =
-    stop.tone === 'driver'
-      ? 'bg-driver text-driver-foreground'
-      : stop.tone === 'muted'
-        ? 'bg-muted-foreground text-white'
-        : 'bg-passenger text-passenger-foreground'
+  const toneClass = stopToneClass(stop)
   const ring = stop.highlight ? 'ring-4 ring-traffic-busy' : 'ring-2 ring-white'
   const content = stop.badge
     ? `<span class="text-[11px] font-bold leading-none">${stop.badge}</span>`
@@ -73,18 +45,39 @@ function FollowPosition({ position }: { position?: LatLng }) {
   return null
 }
 
-export default function BusMap({
+/** Zooms to show all of `points` whenever a different set is passed. */
+function FitTo({ points }: { points?: LatLng[] }) {
+  const map = useMap()
+  useEffect(() => {
+    if (points && points.length >= 2) map.flyToBounds(points, { padding: [32, 32], duration: 0.8, maxZoom: 16 })
+  }, [map, points])
+  return null
+}
+
+/** Map with OpenStreetMap data (OSM France tiles), drawn with Leaflet. */
+export default function LeafletMap({
   center,
   zoom = 15,
   segments = [],
   stops = [],
+  onStopClick,
   bus,
+  buses,
   user,
   radiusMeters,
   follow,
+  fitTo,
 }: BusMapProps) {
-  const icons = useMemo(() => new Map(stops.map((s) => [s.id, stopIcon(s)])), [stops])
-  const currentBusIcon = useMemo(() => (bus ? busIcon(bus.label) : null), [bus])
+  // A loop route passes the same stop twice; one marker per stop is enough.
+  const shownStops = useMemo(() => stops.filter((s, i) => stops.findIndex((o) => o.id === s.id) === i), [stops])
+  const icons = useMemo(() => new Map(shownStops.map((s) => [s.id, stopIcon(s)])), [shownStops])
+  const busLabel = bus?.label
+  const currentBusIcon = useMemo(() => (busLabel ? busIcon(busLabel) : null), [busLabel])
+  const fleetLabels = buses?.map((b) => b.label).join('|') ?? ''
+  const fleetIcons = useMemo(
+    () => new Map([...new Set(fleetLabels.split('|'))].map((label) => [label, busIcon(label)])),
+    [fleetLabels],
+  )
 
   return (
     <MapContainer
@@ -94,9 +87,13 @@ export default function BusMap({
       className="size-full"
       attributionControl
     >
+      {/* OpenStreetMap France tile server: free, no key. tile.openstreetmap.org is not used because
+          some Vietnamese networks block its DNS, which leaves the map blank. */}
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · tiles <a href="https://www.openstreetmap.fr">OSM France</a>'
+        url="https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png"
+        subdomains="abc"
+        maxZoom={20}
       />
       {segments.map((segment, i) => (
         <Polyline
@@ -106,6 +103,7 @@ export default function BusMap({
             color: segment.color,
             weight: segment.weight ?? 7,
             opacity: segment.opacity ?? 0.95,
+            dashArray: segment.dashed ? '2 10' : undefined,
             lineCap: 'round',
             lineJoin: 'round',
           }}
@@ -118,8 +116,8 @@ export default function BusMap({
           pathOptions={{ color: '#1d4ed8', weight: 1.5, dashArray: '6 6', fillOpacity: 0.04 }}
         />
       ) : null}
-      {stops.map((stop) => (
-        <Marker key={stop.id} position={stop.position} icon={icons.get(stop.id)}>
+      {shownStops.map((stop) => (
+        <Marker key={stop.id} position={stop.position} icon={icons.get(stop.id)} eventHandlers={onStopClick ? { click: () => onStopClick(stop.id) } : undefined}>
           <Tooltip direction="top" offset={[0, -12]}>
             {stop.name}
           </Tooltip>
@@ -129,7 +127,11 @@ export default function BusMap({
       {bus && currentBusIcon ? (
         <Marker position={bus.position} icon={currentBusIcon} zIndexOffset={1000} />
       ) : null}
+      {buses?.map((b) => (
+        <Marker key={b.id} position={b.position} icon={fleetIcons.get(b.label)} zIndexOffset={1000} />
+      ))}
       <FollowPosition position={follow} />
+      <FitTo points={fitTo} />
     </MapContainer>
   )
 }

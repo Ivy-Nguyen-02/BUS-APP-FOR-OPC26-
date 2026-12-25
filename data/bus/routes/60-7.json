@@ -1,0 +1,53 @@
+{
+  "number": "60-7",
+  "name": "Bến xe Miền Đông mới - Bến xe Biên Hòa",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#0000FF",
+  "firstDeparture": "04:30",
+  "lastDeparture": "20:30",
+  "headwayMinutes": [30, 35],
+  "fareVnd": 6000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 382",
+  "directions": [
+    {
+      "headsign": "Bến xe Biên Hòa",
+      "stops": [
+        "ben-xe-mien-dong-moi",
+        "ben-xe-mien-dong-moi-2",
+        "cong-ty-nam-han",
+        "khu-tuong-niem-cac-vua-hung",
+        "tram-xang-hiep-phu",
+        "nga-ba-tan-van",
+        "ben-xe-bien-hoa"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["05:40", "06:10", "06:40", "07:10", "07:40", "08:10", "08:40", "09:10", "09:40", "10:10", "10:40", "11:10", "11:45", "12:20", "12:55", "13:25", "13:55", "14:25", "14:55", "15:25", "15:55", "16:25", "16:55", "17:25", "17:55", "18:25", "18:55", "19:25", "19:55", "20:30"]
+        }
+      ]
+    },
+    {
+      "headsign": "Bến xe Miền Đông mới",
+      "stops": [
+        "ben-xe-bien-hoa",
+        "chung-cu-samsora-riverside",
+        "cong-ty-tnhh-thuan-thanh-tam",
+        "cong-ty-dosan",
+        "cong-ty-co-phan-duc-khai",
+        "dai-hoc-an-ninh-nhan-dan",
+        "truong-giao-duc-quoc-phong",
+        "khu-dl-suoi-tien",
+        "suoi-tien",
+        "nghia-trang-liet-si-thanh-pho",
+        "ben-xe-mien-dong-moi"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:30", "05:00", "05:30", "06:00", "06:30", "07:00", "07:30", "08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:05", "12:40", "13:10", "13:40", "14:10", "14:40", "15:10", "15:40", "16:10", "16:40", "17:10", "17:45", "18:20", "18:55", "19:30"]
+        }
+      ]
+    }
+  ]
+}

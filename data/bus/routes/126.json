@@ -1,0 +1,113 @@
+{
+  "number": "126",
+  "name": "Bến xe Củ Chi - Bình Mỹ",
+  "operator": "Công ty Cổ phần Xe khách Phương Trang FutaBusLines",
+  "color": "#13EAC9",
+  "firstDeparture": "04:45",
+  "lastDeparture": "20:00",
+  "headwayMinutes": [8, 15],
+  "fareVnd": 6000,
+  "source": "Hệ thống thông tin xe buýt TP.HCM (apicms.ebms.vn), route id 23",
+  "directions": [
+    {
+      "headsign": "Bình Mỹ",
+      "stops": [
+        "ben-xe-cu-chi",
+        "cho-cu-chi",
+        "trung-tam-van-hoa-cu-chi",
+        "truong-trung-cap-nghe-cu-chi",
+        "uy-ban-nhan-dan-xa-tan-an-hoi",
+        "cong-an-xa-tan-an-hoi",
+        "can-truong",
+        "tinh-lo-2-8",
+        "cay-xang-hoang-son",
+        "tran-van-cham",
+        "truong-tieu-hoc-phuoc-vinh-an",
+        "cay-bai",
+        "ap-6",
+        "cong-vien-nuoc-cu-chi",
+        "cay-xang-petrolimex-58",
+        "ap-5-thanh-dat",
+        "dong-ma-voi",
+        "truong-tieu-hoc-tan-thanh-tay",
+        "ubnd-xa-tan-thanh-tay",
+        "cong-ty-thai-ha",
+        "nguyen-kim-cuong",
+        "nga-tu-tan-quy-4",
+        "truong-ptth-trung-phu",
+        "cong-ty-samho",
+        "cong-ty-saehwavina",
+        "nga-ba-trung-an",
+        "cay-xang-hoang-phi",
+        "khu-cong-nghiep-co-khi-o-to",
+        "truong-trung-hoc-co-so-hoa-phu",
+        "chua-phuoc-hoa",
+        "cho-hoa-phu",
+        "nga-ba-lo-chen-3",
+        "cong-a-khu-cong-nghiep-dong-nam-2",
+        "cau-ba-bep-2",
+        "cong-ty-gum-gard-2",
+        "nga-ba-binh-my-2",
+        "nga-ba-ben-do",
+        "cau-phu-cuong",
+        "ben-xe-binh-my"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:45", "04:57", "05:09", "05:21", "05:33", "05:43", "05:53", "06:03", "06:13", "06:23", "06:33", "06:43", "06:53", "07:03", "07:13", "07:23", "07:33", "07:43", "07:53", "08:03", "08:13", "08:23", "08:33", "08:43", "08:53", "09:03", "09:13", "09:23", "09:33", "09:43", "09:53", "10:03", "10:13", "10:23", "10:33", "10:43", "10:53", "11:01", "11:09", "11:19", "11:29", "11:39", "11:49", "11:59", "12:09", "12:19", "12:29", "12:39", "12:49", "12:59", "13:11", "13:23", "13:35", "13:47", "13:59", "14:09", "14:19", "14:29", "14:39", "14:49", "14:59", "15:09", "15:19", "15:29", "15:39", "15:49", "15:59", "16:07", "16:15", "16:23", "16:33", "16:43", "16:53", "17:03", "17:13", "17:23", "17:33", "17:43", "17:53", "18:03", "18:13", "18:23", "18:33", "18:43", "18:53", "19:03", "19:15", "19:30", "19:45", "20:00"]
+        }
+      ]
+    },
+    {
+      "headsign": "Bến xe Củ Chi",
+      "stops": [
+        "ben-xe-binh-my",
+        "cau-phu-cuong-2",
+        "nga-ba-ben-do-2",
+        "nga-ba-binh-my",
+        "cong-ty-gum-gard",
+        "cau-ba-bep",
+        "cong-a-khu-cong-nghiep-dong-nam",
+        "nga-ba-lo-chen-4",
+        "cho-hoa-phu-2",
+        "ubnd-xa-hoa-phu",
+        "chua-phuoc-hoa-2",
+        "truong-trung-hoc-co-so-hoa-phu-2",
+        "khu-cong-nghiep-co-khi-o-to-2",
+        "van-phong-ap-4",
+        "nga-ba-trung-an-2",
+        "cong-ty-saehwavina-2",
+        "cong-ty-samho-2",
+        "trung-tam-thuong-mai-satra-mall",
+        "nga-tu-tan-quy-5",
+        "nguyen-kim-cuong-2",
+        "cong-ty-thai-ha-2",
+        "tram-y-te-tan-thanh-tay",
+        "truong-tieu-hoc-tan-thanh-tay-2",
+        "dong-ma-voi-2",
+        "ap-5-3",
+        "cay-xang-petrolimex-58-2",
+        "cong-vien-nuoc-cu-chi-2",
+        "ap-6-2",
+        "cay-bai-2",
+        "truong-tieu-hoc-phuoc-vinh-an-2",
+        "tran-van-cham-2",
+        "cay-xang-hoang-son-2",
+        "tinh-lo-2-7",
+        "can-truong-2",
+        "cong-an-xa-tan-an-hoi-2",
+        "uy-ban-nhan-dan-xa-tan-an-hoi-2",
+        "truong-mam-non-thi-tran-3",
+        "trung-tam-van-hoa-cu-chi-2",
+        "ben-xe-cu-chi"
+      ],
+      "timetables": [
+        {
+          "days": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+          "departures": ["04:45", "05:00", "05:12", "05:24", "05:34", "05:44", "05:54", "06:04", "06:14", "06:24", "06:34", "06:44", "06:54", "07:04", "07:14", "07:24", "07:34", "07:44", "07:54", "08:04", "08:14", "08:24", "08:34", "08:44", "08:54", "09:04", "09:14", "09:24", "09:34", "09:44", "09:54", "10:04", "10:14", "10:24", "10:34", "10:44", "10:54", "11:04", "11:14", "11:24", "11:34", "11:44", "11:54", "12:04", "12:14", "12:24", "12:34", "12:44", "12:54", "13:04", "13:16", "13:28", "13:40", "13:52", "14:04", "14:14", "14:24", "14:34", "14:44", "14:54", "15:04", "15:14", "15:22", "15:30", "15:38", "15:46", "15:56", "16:06", "16:16", "16:26", "16:36", "16:46", "16:56", "17:06", "17:16", "17:26", "17:36", "17:46", "17:56", "18:06", "18:16", "18:26", "18:36", "18:48", "19:00", "19:12", "19:24", "19:36", "19:48", "20:00"]
+        }
+      ]
+    }
+  ]
+}
