@@ -217,6 +217,10 @@ export const boardingConfirmations = pgTable(
     riders: integer('riders').notNull().default(0),
     /** True when the stop reported that nobody boards this bus. */
     noRiders: boolean('no_riders').notNull().default(false),
+    /** Of `riders`, those who confirmed from the mode for visually impaired riders. */
+    assisted: integer('assisted').notNull().default(0),
+    /** When this bus leaves the stop; known for confirmations sent to /api/boarding/confirm. */
+    departsAt: timestamp('departs_at', { withTimezone: true }),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [

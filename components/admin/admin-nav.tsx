@@ -2,11 +2,12 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { BusFront, GraduationCap, ShieldCheck, UserRound } from 'lucide-react'
+import { BusFront, Eye, GraduationCap, ShieldCheck, UserRound } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const ITEMS = [
   { href: '/quan-tri', label: 'Xác thực sinh viên', icon: GraduationCap },
+  { href: '/quan-tri/khach-cho', label: 'Khách khiếm thị đang chờ', icon: Eye },
   { href: '/quan-tri/tai-xe', label: 'Tài xế', icon: UserRound },
   { href: '/quan-tri/xe', label: 'Xe buýt', icon: BusFront },
   { href: '/quan-tri/quan-tri-vien', label: 'Quản trị viên', icon: ShieldCheck },

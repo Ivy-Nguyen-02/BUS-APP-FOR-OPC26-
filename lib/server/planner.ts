@@ -4,7 +4,7 @@ import { asc, eq } from 'drizzle-orm'
 import type { LatLng } from '@/lib/bus-data'
 import { getDb } from '@/lib/db'
 import { routeDirections, routeStops, routes, stops } from '@/lib/db/schema'
-import type { Place, PlanLeg, PlanOption, PlanResult, PlanStop } from '@/lib/plan-types'
+import type { NearStop, Place, PlanLeg, PlanOption, PlanResult, PlanStop } from '@/lib/plan-types'
 
 /**
  * Trip planner over the routes and stops in the database: walk to a stop, ride one bus or two, walk on.
@@ -45,6 +45,17 @@ function meters(aLat: number, aLng: number, bLat: number, bLng: number) {
   const toRad = Math.PI / 180
   const h = Math.sin(((bLat - aLat) * toRad) / 2) ** 2 + Math.cos(aLat * toRad) * Math.cos(bLat * toRad) * Math.sin(((bLng - aLng) * toRad) / 2) ** 2
   return 2 * 6371000 * Math.asin(Math.sqrt(h))
+}
+
+/** Stops around a point where a bus can be boarded, nearest first. Distances are straight lines, in metres. */
+export async function nearestStops(lat: number, lng: number, limit = 3, radius = 2000): Promise<NearStop[]> {
+  const network = await getNetwork()
+  const boardable = new Set(network.directions.flatMap((d) => d.stops.slice(0, -1)))
+  return [...near(network, lat, lng, radius)]
+    .filter(([s]) => boardable.has(s))
+    .sort((a, b) => a[1] - b[1])
+    .slice(0, limit)
+    .map(([s, m]) => ({ id: s.id, name: s.name, street: s.street, position: [s.lat, s.lng], meters: Math.round(m) }))
 }
 
 /** "Đại học Bách Khoa" → "dai hoc bach khoa" */

@@ -6,4 +6,6 @@ export async function register() {
   const { getDbHandle } = await import('./lib/db')
   await ensureDbReady()
   console.info(`[db] ready (${getDbHandle().kind === 'pglite' ? 'PGlite in .data/pglite' : 'Postgres via DATABASE_URL'})`)
+  const { startWaitingSocket } = await import('./lib/server/waiting-socket')
+  startWaitingSocket()
 }

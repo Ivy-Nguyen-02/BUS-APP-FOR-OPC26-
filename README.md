@@ -37,10 +37,40 @@ Mục **Tìm đường** của hành khách (và "Dẫn đường" bằng giọn
 
 Bật công tắc **Hỗ trợ khiếm thị** ở góc màn hình. Màn hình chính có sáu nút lớn, nút **Nói lệnh** ("về nhà", "xe sắp đến", "đi chợ Bến Thành"…) và ba mức tốc độ đọc.
 
-- **Dẫn suốt chuyến đi** (`journey-guide.tsx`): sau khi chọn một lộ trình, ứng dụng đọc xe còn mấy phút, báo và rung khi xe sắp vào trạm và khi xe đến; bấm **Tôi sẽ lên xe này** thì tài xế được báo và khi xe rời trạm ứng dụng đếm trạm, nhắc trước một trạm và báo khi đến trạm xuống. Lộ trình hai tuyến được dẫn tiếp sang xe thứ hai.
+- **Dẫn suốt chuyến đi** (`journey-guide.tsx`): sau khi chọn một lộ trình, ứng dụng đọc xe còn mấy phút, báo và rung khi xe sắp vào trạm và khi xe đến; khi hành khách xác nhận lên xe thì tài xế được báo và khi xe rời trạm ứng dụng đếm trạm, nhắc trước một trạm và báo khi đến trạm xuống. Lộ trình hai tuyến được dẫn tiếp sang xe thứ hai.
+- **Xác nhận lên xe bằng giọng nói** (`lib/boarding-dialogue.ts`, dùng chung với app Android): khi xe sắp tới, ứng dụng hỏi "Bạn có muốn lên chuyến này không?", phát tiếng bíp 880 Hz rồi nghe tối đa 5 giây. Nói "Có", "Xác nhận", "Lên xe", "Đúng rồi" để lên; "Không", "Hủy", "Bỏ qua" để chờ chuyến sau. Nghe không rõ thì hỏi lại một lần, sau đó chuyển sang hai nút nửa màn hình (hai nút này bấm được bất cứ lúc nào).
+  - Hỏi trước khi xe đến 2 phút. Vì giờ mô phỏng chạy nhanh gấp 10, bản demo hỏi trước 30 giây thật (màn hình ghi khoảng 5 phút) để đủ thời gian trả lời.
+  - Trong lúc hỏi và nghe, mọi thông báo khác phải chờ để micro không thu nhầm tiếng loa.
 - **Xe sắp đến**: liệt kê xe sắp tới trạm gần nhất, chạm một xe để được báo khi xe đến.
 - **Dẫn đường** và **Nói lệnh** dùng bộ tìm đường ở trên; lộ trình tìm được có thể **lưu vào yêu thích** (lưu trên thiết bị).
 - Dòng chữ lớn cuối màn hình hiện câu đang đọc. Cần trình duyệt có giọng đọc tiếng Việt; nhận giọng nói chỉ chạy trên trình duyệt hỗ trợ (Chrome, Safari).
+
+### Báo khách chờ theo thời gian thực (`/ws`)
+
+Mỗi xác nhận từ chế độ khiếm thị được gửi tới `POST /api/boarding/confirm`:
+
+```json
+{ "station_id": "bach-khoa", "route_id": "08", "bus_id": "08.0.3.1234", "confirmed": true, "method": "voice", "timestamp": "2026-12-06T14:55:00Z" }
+```
+
+`station_id` là id trong `data/bus/stops.csv`; `bus_id` là `tripKey` của `lib/live-arrivals.ts` (một xe ghé một trạm một lần); `method` là `voice` hoặc `button`; `confirmed: false` rút lại xác nhận trước đó. Xe đã rời trạm thì trả 409.
+
+Server báo ngay qua `ws://<server>:3001/ws` (đổi cổng bằng biến môi trường `SMARTBUS_WS_PORT`):
+
+- **Trang quản trị** `/quan-tri/khach-cho`: số khách khiếm thị đang chờ ở từng trạm. Không nối được `/ws` thì trang tự hỏi lại mỗi 3 giây.
+- **Thiết bị tại trạm (ESP32)**: nối `ws://<server>:3001/ws?key=<API key camera của trạm>`, chỉ nhận tin của trạm đó. Khi chạy local, key mẫu của trạm ĐH Bách Khoa là `dev-key-STATION_BKHCMC_01`.
+
+```json
+{ "type": "station", "station": { "station_id": "bach-khoa", "name": "Đại học Bách Khoa", "waiting": 1, "buses": [{ "bus_id": "08.0.3.1234", "route_id": "08", "riders": 1, "departs_at": "2026-12-06T14:56:10.000Z" }] } }
+```
+
+Bật đèn và loa khi `waiting` lớn hơn 0, tắt khi về 0. Tin này được gửi khi vừa kết nối, khi có khách xác nhận hoặc huỷ, và khi xe rời trạm. Repo chưa có firmware cho ESP32.
+
+Cổng `/ws` cần server chạy liên tục (`pnpm start`), không chạy trên Vercel. Trang mở bằng HTTPS cần proxy cấp `wss` cho cổng này; nếu không, trang quản trị dùng cách hỏi lại mỗi 3 giây. Khi chạy nhiều server cùng lúc, mỗi server chỉ báo cho các thiết bị nối vào chính nó.
+
+### App Android
+
+App hành khách bằng React Native (Expo) nằm trong [`mobile/`](mobile/README.md), dùng API của web này và chung logic trong `lib/`. `GET /api/stops?near=<lat>,<lng>` trả các trạm gần nhất cho app.
 
 ### Bảng điện tử tại trạm
 
@@ -104,6 +134,8 @@ Bảng chính (`lib/db/schema.ts`): `routes`, `stops`, `route_directions`, `rout
 | GET | `/api/live` | Mọi người | Số người chờ ở từng trạm và số khách trên từng xe (camera trong 60 giây gần nhất) |
 | GET | `/api/driver/live` | Tài xế đã đăng nhập | Như trên, kèm yêu cầu hỗ trợ trên tuyến của tài xế |
 | GET | `/api/routes`, `/api/routes/:number` | Mọi người | Tuyến, lịch chạy; với `:number` thêm lượt đi/lượt về, trạm theo thứ tự và đường đi |
+| POST | `/api/boarding/confirm` | Hành khách khiếm thị (web, app) | Xác nhận lên một chuyến xe, xem mục `/ws` ở trên |
+| GET | `/api/admin/waiting` | Quản trị đã đăng nhập | Khách khiếm thị đang chờ ở từng trạm |
 | POST | `/api/assistance` | Hành khách | `{ "stopId", "routeNumber" }` → trả `id` và `token` |
 | GET / DELETE | `/api/assistance/:id` | Hành khách (`x-assistance-token`) | Xem trạng thái / huỷ yêu cầu |
 

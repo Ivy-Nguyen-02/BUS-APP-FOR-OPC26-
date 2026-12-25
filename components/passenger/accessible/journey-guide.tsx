@@ -2,13 +2,15 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { BusFront, CheckCircle2, Hand, Loader2, MapPinCheck, Undo2, type LucideIcon } from 'lucide-react'
+import { VIBRATE_NO, VIBRATE_YES, shouldAsk, startBoardingDialogue, type DialogueStage } from '@/lib/boarding-dialogue'
 import type { Trip } from '@/lib/bus-data'
-import { lineArrivals, rideStatus, type Arrival } from '@/lib/live-arrivals'
-import { buzz, isSpeaking, speak } from '@/lib/speech'
+import { lineArrivals, rideStatus, tripDepartureMs, type Arrival } from '@/lib/live-arrivals'
+import { buzz, dialogueVoice, isSpeaking, prepareMicrophone, speak } from '@/lib/speech'
 import { useBoarding } from '@/lib/use-boarding'
 import { useNow } from '@/lib/use-now'
 import { useStations } from '@/lib/use-stations'
 import { cn } from '@/lib/utils'
+import { BoardingQuestion } from './boarding-question'
 
 /** Minutes before the bus at which the rider is told again how long is left. */
 const REMINDERS = [10, 5, 3, 2, 1]
@@ -30,6 +32,14 @@ export function JourneyGuide({ trip }: { trip: Trip }) {
   const [phase, setPhase] = useState<Phase>({ name: 'waiting' })
   /** The bus (trip key) the rider told the driver they will board. */
   const [confirmed, setConfirmed] = useState<string | null>(null)
+  /** The bus the rider chose not to take; the guide follows the next one. */
+  const [skipped, setSkipped] = useState<string | null>(null)
+  const [question, setQuestion] = useState<{ tripKey: string; stage: DialogueStage } | null>(null)
+  const dialogue = useRef<ReturnType<typeof startBoardingDialogue> | null>(null)
+  /** The bus asked about last: each is asked about once. */
+  const askedFor = useRef('')
+  /** The dialogue has the voice, so the guide's own announcements wait. */
+  const asking = useRef(false)
   const leg = legs[legIndex]
 
   const stationIds = useMemo(() => (leg ? [leg.fromStopId] : []), [leg])
@@ -42,47 +52,101 @@ export function JourneyGuide({ trip }: { trip: Trip }) {
   const from = line && leg ? line.line.stops.findIndex((s) => s.id === leg.fromStopId) : -1
   const to = line && leg?.toStopId ? line.line.stops.findIndex((s, i) => i > from && s.id === leg.toStopId) : -1
 
-  const arrival: Arrival | undefined = line && leg && now !== null && phase.name === 'waiting' ? lineArrivals(line, leg.fromStopId, now)[0] : undefined
+  const arrival: Arrival | undefined = line && leg && now !== null && phase.name === 'waiting' ? lineArrivals(line, leg.fromStopId, now).find((a) => a.tripKey !== skipped) : undefined
   const ride = line && now !== null && phase.name === 'riding' && to > from ? rideStatus(line, from, to, phase.leftAt, now) : undefined
 
   // Re-checked every few seconds, so an update held back while the voice was busy is said once it is free.
   const quietTick = now === null ? 0 : Math.floor(now / 3000)
   // What was last said, so each event is announced once.
   const said = useRef('')
-  const watched = useRef<{ tripKey: string; atStop: boolean } | null>(null)
+  const watched = useRef<string | null>(null)
   /** The minutes-left figure said last, so the first announcement is not repeated as a reminder. */
   const minutesSaid = useRef<number | null>(null)
   /** Routine updates wait for the voice to finish (the trip's steps are read first); urgent ones cut in. */
   function announce(key: string, text: string, vibration?: number[]) {
-    if (said.current === key) return
+    if (said.current === key || asking.current) return
     if (!vibration && isSpeaking()) return
     said.current = key
     if (vibration) buzz(vibration)
     speak(text)
   }
 
+  /** Asks by voice, with two half-screen buttons as the other way to answer. */
+  function askToBoard(a: Arrival) {
+    askedFor.current = a.tripKey
+    asking.current = true
+    dialogue.current = startBoardingDialogue({
+      route: a.route,
+      atStop: a.status === 'at-stop',
+      voice: dialogueVoice,
+      onStage: (stage) => {
+        asking.current = stage !== 'buttons'
+        setQuestion({ tripKey: a.tripKey, stage })
+      },
+      onAnswer: (answer, method) => {
+        asking.current = true
+        setQuestion(null)
+        if (answer === 'yes') {
+          buzz(VIBRATE_YES)
+          setConfirmed(a.tripKey)
+          void boarding.confirm(a.route, a.tripKey, true, method).then((ok) => {
+            if (!ok) speak(`Chưa báo được cho tài xế, nhưng ứng dụng vẫn sẽ dẫn tiếp khi xe số ${a.route} rời trạm.`)
+          })
+        } else {
+          buzz(VIBRATE_NO)
+          watched.current = null
+          said.current = ''
+          setSkipped(a.tripKey)
+        }
+      },
+      onEnd: () => {
+        asking.current = false
+      },
+    })
+  }
+
+  function stopAsking() {
+    dialogue.current?.cancel()
+    dialogue.current = null
+    asking.current = false
+    setQuestion(null)
+  }
+
+  useEffect(() => {
+    void prepareMicrophone()
+    return () => dialogue.current?.cancel()
+  }, [])
+
   // Waiting at the stop.
   useEffect(() => {
-    if (phase.name !== 'waiting' || !leg || !arrival || now === null) return
+    if (phase.name !== 'waiting' || !leg || !line || !arrival || now === null) return
     const previous = watched.current
-    // The bus being waited for has left the stop.
-    if (previous && previous.tripKey !== arrival.tripKey && previous.atStop) {
-      watched.current = { tripKey: arrival.tripKey, atStop: arrival.status === 'at-stop' }
-      if (confirmed === previous.tripKey) {
+    // Another bus is now the next one: the one waited for has left, perhaps while the tab was hidden.
+    if (previous && previous !== arrival.tripKey) {
+      watched.current = arrival.tripKey
+      stopAsking()
+      if (confirmed === previous) {
         setConfirmed(null)
         if (to > from) {
-          setPhase({ name: 'riding', leftAt: now })
-          announce(`ride:${previous.tripKey}`, `Xe số ${leg.route} đã rời trạm. Ứng dụng sẽ đếm trạm và báo khi sắp đến trạm ${leg.toStopName}. Nếu bạn chưa lên xe, nhấn nút Tôi chưa lên xe.`)
+          setPhase({ name: 'riding', leftAt: tripDepartureMs(line, leg.fromStopId, previous) ?? now })
+          announce(`ride:${previous}`, `Xe số ${leg.route} đã rời trạm. Ứng dụng sẽ đếm trạm và báo khi sắp đến trạm ${leg.toStopName}. Nếu bạn chưa lên xe, nhấn nút Tôi chưa lên xe.`)
         } else {
           setPhase({ name: 'done' })
-          announce(`done:${previous.tripKey}`, `Xe số ${leg.route} đã rời trạm. Chúc bạn đi đường an toàn.`)
+          announce(`done:${previous}`, `Xe số ${leg.route} đã rời trạm. Chúc bạn đi đường an toàn.`)
         }
       } else {
-        announce(`missed:${previous.tripKey}`, `Xe số ${leg.route} đã rời trạm. Xe tiếp theo đến sau ${arrival.minutes} phút.`)
+        said.current = `missed:${previous}`
+        speak(`Xe số ${leg.route} đã rời trạm. Xe tiếp theo đến sau ${arrival.minutes} phút.`)
       }
       return
     }
-    watched.current = { tripKey: arrival.tripKey, atStop: arrival.status === 'at-stop' }
+    watched.current = arrival.tripKey
+
+    // Cuts in on a long message only when little time is left to answer.
+    if (confirmed !== arrival.tripKey && askedFor.current !== arrival.tripKey && shouldAsk(arrival)) {
+      if (!isSpeaking() || arrival.etaSec <= 15) askToBoard(arrival)
+      return
+    }
 
     if (arrival.status === 'at-stop') {
       announce(
@@ -163,12 +227,12 @@ export function JourneyGuide({ trip }: { trip: Trip }) {
     if (!arrival || !leg) return
     buzz()
     if (willBoard) {
-      await boarding.send(leg.route, arrival.tripKey, 'unboard')
+      await boarding.confirm(leg.route, arrival.tripKey, false, 'button')
       setConfirmed(null)
       speak('Đã huỷ. Tài xế không còn được báo bạn lên xe này.')
       return
     }
-    const ok = await boarding.send(leg.route, arrival.tripKey, 'board')
+    const ok = await boarding.confirm(leg.route, arrival.tripKey, true, 'button')
     setConfirmed(arrival.tripKey)
     speak(
       ok
@@ -187,6 +251,9 @@ export function JourneyGuide({ trip }: { trip: Trip }) {
 
   return (
     <section aria-label="Theo dõi chuyến đi" className="flex flex-col gap-3">
+      {question && question.tripKey === arrival?.tripKey && (
+        <BoardingQuestion route={leg.route} stage={question.stage} onAnswer={(answer) => dialogue.current?.answer(answer)} />
+      )}
       <button
         type="button"
         onClick={() => speak(`${status.title}. ${status.detail}`)}

@@ -50,6 +50,13 @@
       "when": 1798171705579,
       "tag": "0006_route_timetables",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798191402078,
+      "tag": "0007_assisted_boarding",
+      "breakpoints": true
     }
   ]
 }

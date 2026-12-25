@@ -51,5 +51,22 @@ export function useBoarding(stopId: string) {
     [stopId],
   )
 
-  return { get: (tripKey: string) => map[tripKey] ?? NONE, send }
+  /** For the mode for visually impaired riders: also tells the admin page and the device at the stop. */
+  const confirm = useCallback(
+    async (routeNumber: string, tripKey: string, confirmed: boolean, method: 'voice' | 'button') => {
+      try {
+        const res = await fetch('/api/boarding/confirm', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ station_id: stopId, route_id: routeNumber, bus_id: tripKey, confirmed, method, timestamp: new Date().toISOString() }),
+        })
+        return res.ok
+      } catch {
+        return false
+      }
+    },
+    [stopId],
+  )
+
+  return { get: (tripKey: string) => map[tripKey] ?? NONE, send, confirm }
 }

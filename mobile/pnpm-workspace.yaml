@@ -1,0 +1,4 @@
+# Dự án pnpm riêng, tách khỏi web ở thư mục gốc.
+pmOnFail: ignore
+# Metro và Gradle cần node_modules phẳng.
+nodeLinker: hoisted

@@ -5,6 +5,9 @@ export type Place = { name: string; detail: string | null; position: LatLng }
 
 export type PlanStop = { id: string; name: string; street: string | null; position: LatLng }
 
+/** A stop near the rider, as served by /api/stops?near=. */
+export type NearStop = PlanStop & { meters: number }
+
 export type PlanLeg = {
   route: string
   direction: number

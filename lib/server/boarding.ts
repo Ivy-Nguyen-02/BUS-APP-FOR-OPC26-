@@ -1,10 +1,12 @@
 import 'server-only'
 
-import { and, desc, eq, gt, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gt, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { getDb } from '@/lib/db'
 import { boardingConfirmations, routes, stops } from '@/lib/db/schema'
-import type { BoardingEntry, BoardingMap } from '@/lib/live-types'
+import { prepareLine, tripDepartureMs } from '@/lib/live-arrivals'
+import type { BoardingEntry, BoardingMap, StationWaiting } from '@/lib/live-types'
+import { getStationData } from './stations'
 
 /** A confirmation is about one bus that leaves within minutes; older rows are ignored. */
 const KEEP_MINUTES = 15
@@ -43,7 +45,7 @@ export async function recordBoarding({ stopId, routeNumber, tripKey, action }: B
   ])
   if (!stop || !route) return false
 
-  const riders = boardingConfirmations.riders
+  const { riders, assisted } = boardingConfirmations
   await db
     .insert(boardingConfirmations)
     .values({ stopId, routeNumber, tripKey, riders: action === 'board' ? 1 : 0, noRiders: action === 'none' })
@@ -54,9 +56,10 @@ export async function recordBoarding({ stopId, routeNumber, tripKey, action }: B
           action === 'board'
             ? sql`least(${riders} + 1, ${MAX_RIDERS})`
             : action === 'unboard'
-              ? sql`greatest(${riders} - 1, 0)`
-              : sql`0`,
-        noRiders: action === 'none',
+              ? sql`greatest(${riders} - 1, ${assisted})`
+              : // Someone else at the stop cannot call off a visually impaired rider's confirmation.
+                sql`${assisted}`,
+        noRiders: action === 'none' ? sql`${assisted} = 0` : false,
         updatedAt: new Date(),
       },
     })
@@ -84,4 +87,74 @@ export async function getRecentBoardingForRoute(routeNumber: string): Promise<Re
   const byStop: Record<string, BoardingEntry> = {}
   for (const r of rows) byStop[r.stopId] ??= { riders: r.riders, noRiders: r.noRiders }
   return byStop
+}
+
+// --- Confirmations from the mode for visually impaired riders (POST /api/boarding/confirm) ---
+
+export const confirmSchema = z.object({
+  station_id: z.string().min(1).max(64),
+  route_id: z.string().min(1).max(16),
+  /** The bus calling at the stop once: `tripKey` in lib/live-arrivals.ts. */
+  bus_id: z.string().regex(/^[\w.-]{1,64}$/),
+  /** false takes back an earlier confirmation. */
+  confirmed: z.boolean(),
+  method: z.enum(['voice', 'button']),
+  timestamp: z.iso.datetime({ offset: true }),
+})
+export type ConfirmPayload = z.infer<typeof confirmSchema>
+
+/** Phone and server clocks may differ a little. */
+const CLOCK_GRACE_MS = 10_000
+
+export async function recordConfirmation({ station_id: stopId, route_id: routeNumber, bus_id: tripKey, confirmed }: ConfirmPayload) {
+  const station = await getStationData(stopId)
+  const line = station?.lines.find((l) => l.route === routeNumber && tripKey.startsWith(`${l.route}.${l.direction}.`))
+  if (!line) return { ok: false as const, status: 404, error: 'Không tìm thấy trạm, tuyến hoặc chuyến xe.' }
+  const departsMs = tripDepartureMs(prepareLine(line), stopId, tripKey)
+  if (departsMs === null) return { ok: false as const, status: 404, error: 'Không tìm thấy trạm, tuyến hoặc chuyến xe.' }
+  if (departsMs < Date.now() - CLOCK_GRACE_MS) return { ok: false as const, status: 409, error: 'Xe đã rời trạm.' }
+
+  const db = getDb()
+  const { riders, assisted } = boardingConfirmations
+  const departsAt = new Date(departsMs)
+  if (confirmed) {
+    await db
+      .insert(boardingConfirmations)
+      .values({ stopId, routeNumber, tripKey, riders: 1, assisted: 1, departsAt })
+      .onConflictDoUpdate({
+        target: [boardingConfirmations.stopId, boardingConfirmations.tripKey],
+        set: {
+          riders: sql`least(${riders} + 1, ${MAX_RIDERS})`,
+          assisted: sql`least(${assisted} + 1, ${MAX_RIDERS})`,
+          noRiders: false,
+          departsAt,
+          updatedAt: new Date(),
+        },
+      })
+  } else {
+    await db
+      .update(boardingConfirmations)
+      .set({ riders: sql`greatest(${riders} - 1, 0)`, assisted: sql`${assisted} - 1`, updatedAt: new Date() })
+      .where(and(eq(boardingConfirmations.stopId, stopId), eq(boardingConfirmations.tripKey, tripKey), gt(assisted, 0)))
+  }
+  return { ok: true as const, departsAt }
+}
+
+/** Visually impaired riders waiting for a bus that has not left yet, by stop. One stop only when `stopId` is given. */
+export async function getStationsWaiting(stopId?: string): Promise<StationWaiting[]> {
+  const b = boardingConfirmations
+  const rows = await getDb()
+    .select({ stopId: b.stopId, name: stops.name, tripKey: b.tripKey, routeNumber: b.routeNumber, assisted: b.assisted, departsAt: b.departsAt })
+    .from(b)
+    .innerJoin(stops, eq(stops.id, b.stopId))
+    .where(and(gt(b.assisted, 0), gt(b.departsAt, new Date()), stopId ? eq(b.stopId, stopId) : undefined))
+    .orderBy(asc(b.departsAt))
+  const byStop = new Map<string, StationWaiting>()
+  for (const r of rows) {
+    const station = byStop.get(r.stopId) ?? { station_id: r.stopId, name: r.name, waiting: 0, buses: [] }
+    station.waiting += r.assisted
+    station.buses.push({ bus_id: r.tripKey, route_id: r.routeNumber, riders: r.assisted, departs_at: r.departsAt!.toISOString() })
+    byStop.set(r.stopId, station)
+  }
+  return [...byStop.values()]
 }

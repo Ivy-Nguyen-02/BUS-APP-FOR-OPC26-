@@ -1,6 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { CUE, longestReadingMs, type DialogueVoice } from './boarding-dialogue'
+import { DEFAULT_HELP_MESSAGE, SPEECH_RATES, type SpeechRate } from './speech-text'
+
+export * from './speech-text'
 
 let lastMessage = ''
 let rate = 0.95
@@ -28,10 +32,6 @@ export function useSpokenCaption() {
   )
 }
 
-export const SPEECH_RATES = { slow: 0.75, normal: 0.95, fast: 1.25 } as const
-export type SpeechRate = keyof typeof SPEECH_RATES
-export const SPEECH_RATE_LABEL: Record<SpeechRate, string> = { slow: 'Chậm', normal: 'Vừa', fast: 'Nhanh' }
-
 export function setSpeechRate(next: SpeechRate) {
   rate = SPEECH_RATES[next] ?? SPEECH_RATES.normal
 }
@@ -51,13 +51,25 @@ export function buzz(pattern: number | number[] = 30) {
   if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(pattern)
 }
 
-export const DEFAULT_HELP_MESSAGE =
-  'Màn hình có sáu nút lớn và một nút dài ở dưới cùng. Hàng thứ nhất: nút vàng là Lộ trình yêu thích, nút xanh lá là Về nhà. Hàng thứ hai: nút xanh dương là Dẫn đường, nút cam là Xe sắp đến. Hàng thứ ba: nút tím là Trợ giúp, nút đỏ là Gọi người thân. Dưới cùng là nút đen Nói lệnh: nhấn rồi nói, ví dụ: về nhà, xe sắp đến, hoặc tên nơi bạn muốn đến.'
+type SpeakOptions = {
+  /** Runs once the sentence has been read, not when another one cuts it off. */
+  onEnd?: () => void
+  remember?: boolean
+}
 
-type SpeakOptions = { onEnd?: () => void; remember?: boolean }
+/** Counts sentences, so a late event from one that was cut off is ignored. */
+let current = 0
+/** While a dialogue has the voice, the latest message of anything else waits here. */
+let held = false
+let waiting: [string, SpeakOptions] | null = null
 
 export function speak(text: string, options: SpeakOptions = {}) {
-  const { onEnd, remember = true } = options
+  if (held) waiting = [text, options]
+  else say(text, options)
+}
+
+function say(text: string, { onEnd, remember = true }: SpeakOptions) {
+  const id = ++current
   if (remember) lastMessage = text
   setCaption(text)
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
@@ -71,8 +83,11 @@ export function speak(text: string, options: SpeakOptions = {}) {
   const voice = synth.getVoices().find((v) => v.lang.toLowerCase().startsWith('vi'))
   if (voice) utterance.voice = voice
   utterance.rate = rate
-  utterance.onend = () => onEnd?.()
-  utterance.onerror = () => onEnd?.()
+  const finish = () => {
+    if (id === current) onEnd?.()
+  }
+  utterance.onend = finish
+  utterance.onerror = finish
   synth.speak(utterance)
 }
 
@@ -81,6 +96,7 @@ export function repeatLastMessage() {
 }
 
 export function stopSpeaking() {
+  current++
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     window.speechSynthesis.cancel()
   }
@@ -96,8 +112,10 @@ type Recognition = {
   maxAlternatives: number
   onresult: ((event: RecognitionResultEvent) => void) | null
   onend: (() => void) | null
-  onerror: (() => void) | null
+  onerror: ((event: { error: string }) => void) | null
   start: () => void
+  /** Ends listening and still reports what was said so far. */
+  stop: () => void
   abort: () => void
 }
 
@@ -162,27 +180,100 @@ export function useSpeechRecognition() {
   return { supported, listening, transcript, start, stop }
 }
 
-const NUMBER_WORDS: Record<string, number> = {
-  một: 1,
-  mốt: 1,
-  hai: 2,
-  ba: 3,
-  bốn: 4,
-  tư: 4,
-  năm: 5,
-  sáu: 6,
-  bảy: 7,
-  tám: 8,
-  chín: 9,
-  mười: 10,
+// ------------------------------------------------------------------ the boarding dialogue
+
+let audio: AudioContext | null = null
+
+/** A short tone: "speak now". Resolves when it has ended, so the microphone does not hear it. */
+async function playCue() {
+  try {
+    audio ??= new AudioContext()
+    if (audio.state === 'suspended') await Promise.race([audio.resume(), new Promise((resolve) => setTimeout(resolve, 200))])
+    const tone = audio.createOscillator()
+    const volume = audio.createGain()
+    tone.frequency.value = CUE.hz
+    volume.gain.value = 0.3
+    tone.connect(volume).connect(audio.destination)
+    tone.start()
+    tone.stop(audio.currentTime + CUE.ms / 1000)
+  } catch {
+    // No sound output: the rider can still answer.
+  }
+  await new Promise((resolve) => setTimeout(resolve, CUE.ms + 50))
 }
 
-export function parseSpokenNumber(text: string): number | null {
-  const normalized = text.toLowerCase().normalize('NFC')
-  const digit = normalized.match(/\d+/)
-  if (digit) return Number(digit[0])
-  for (const word of normalized.split(/\s+/)) {
-    if (word in NUMBER_WORDS) return NUMBER_WORDS[word]
+let answering: Recognition | null = null
+
+function listenOnce(timeoutMs: number) {
+  return new Promise<string | null>((resolve) => {
+    const Ctor = getRecognitionCtor()
+    if (!Ctor) return resolve(null)
+    const recognition = new Ctor()
+    answering = recognition
+    recognition.lang = 'vi-VN'
+    recognition.interimResults = false
+    recognition.maxAlternatives = 1
+    const finish = (heard: string | null) => {
+      clearTimeout(soft)
+      clearTimeout(hard)
+      if (answering === recognition) answering = null
+      resolve(heard)
+    }
+    // Time is up: take what was said so far, and give up if the browser does not answer.
+    const soft = setTimeout(() => recognition.stop(), timeoutMs)
+    const hard = setTimeout(() => {
+      recognition.abort()
+      finish('')
+    }, timeoutMs + 1500)
+    recognition.onresult = (event) => finish(event.results[0]?.[0]?.transcript ?? '')
+    recognition.onerror = (event) => finish(event.error === 'no-speech' || event.error === 'aborted' ? '' : null)
+    recognition.onend = () => finish('')
+    try {
+      recognition.start()
+    } catch {
+      finish(null)
+    }
+  })
+}
+
+export const dialogueVoice: DialogueVoice = {
+  canListen: () => getRecognitionCtor() !== null,
+  hold() {
+    held = true
+  },
+  release() {
+    held = false
+    const next = waiting
+    waiting = null
+    if (next) say(...next)
+  },
+  say: (text) =>
+    new Promise((resolve) => {
+      const timer = setTimeout(resolve, longestReadingMs(text))
+      say(text, {
+        onEnd: () => {
+          clearTimeout(timer)
+          resolve()
+        },
+      })
+    }),
+  cue: playCue,
+  listen: listenOnce,
+  stopListening: () => answering?.abort(),
+}
+
+/**
+ * Asks for the microphone before it is needed, so the browser's question does not come up as the bus
+ * pulls in. Does nothing when already allowed or refused.
+ */
+export async function prepareMicrophone() {
+  if (getRecognitionCtor() === null || !navigator.mediaDevices) return
+  try {
+    const { state } = await navigator.permissions.query({ name: 'microphone' as PermissionName })
+    if (state !== 'prompt') return
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    stream.getTracks().forEach((track) => track.stop())
+  } catch {
+    // Refused, or not supported: the two buttons remain.
   }
-  return null
 }

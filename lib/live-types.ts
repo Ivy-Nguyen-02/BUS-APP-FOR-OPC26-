@@ -43,5 +43,18 @@ export type BoardingEntry = { riders: number; noRiders: boolean }
 /** Confirmations at one stop, by trip key. */
 export type BoardingMap = Record<string, BoardingEntry>
 
+/** Visually impaired riders waiting at one stop, as sent over /ws and by /api/admin/waiting. */
+export type StationWaiting = {
+  station_id: string
+  name: string
+  waiting: number
+  buses: { bus_id: string; route_id: string; riders: number; departs_at: string }[]
+}
+export type WaitingMessage =
+  /** Every stop with someone waiting; sent to an admin on connecting. */
+  | { type: 'stations'; stations: StationWaiting[] }
+  /** The new state of one stop. `waiting` is 0 once nobody waits there. */
+  | { type: 'station'; station: StationWaiting }
+
 /** A camera reading older than this is treated as offline. */
 export const LIVE_MAX_AGE_SECONDS = 60

@@ -1,0 +1,57 @@
+import { useCallback, useSyncExternalStore } from 'react'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import type { Trip } from '@/lib/bus-data'
+import type { SpeechRate } from '@/lib/speech-text'
+
+type Loader = () => Promise<void>
+const loaders: Loader[] = []
+
+/**
+ * A value kept on the device, with the same keys as the web app's localStorage.
+ * Reads are instant: everything is loaded once by loadStores() before the first screen.
+ */
+function createStore<T>(key: string, fallback: T) {
+  let value = fallback
+  const listeners = new Set<() => void>()
+  loaders.push(async () => {
+    try {
+      const raw = await AsyncStorage.getItem(key)
+      if (raw !== null) value = JSON.parse(raw) as T
+    } catch {
+      // Unreadable: start from the default.
+    }
+  })
+  const subscribe = (listener: () => void) => {
+    listeners.add(listener)
+    return () => {
+      listeners.delete(listener)
+    }
+  }
+  const get = () => value
+  const set = (next: T) => {
+    value = next
+    listeners.forEach((listener) => listener())
+    AsyncStorage.setItem(key, JSON.stringify(next)).catch(() => {})
+  }
+  function useStore() {
+    const current = useSyncExternalStore(subscribe, get)
+    return [current, useCallback((next: T) => set(next), [])] as const
+  }
+  return { get, set, use: useStore }
+}
+
+export async function loadStores() {
+  await Promise.all(loaders.map((load) => load()))
+}
+
+export type EmergencyContact = { name: string; phone: string }
+export type AssistanceRequestRef = { id: number; token: string; stopId: string; stopName: string; routeNumber: string; createdAt: string }
+
+export const useAccessibilityMode = createStore('smartbus:a11y-mode', false).use
+export const useSpeechRatePreference = createStore<SpeechRate>('smartbus:speech-rate', 'normal').use
+export const useSavedTrips = createStore<Trip[]>('smartbus:saved-trips', []).use
+export const useEmergencyContact = createStore<EmergencyContact | null>('smartbus:emergency-contact', null).use
+export const useFavoriteRoutes = createStore<string[]>('smartbus:favorite-routes', ['08', '19']).use
+export const useAssistanceRequest = createStore<AssistanceRequestRef | null>('smartbus:assistance-request', null).use
+/** Server address typed in the app; null uses the one built in. */
+export const serverUrlStore = createStore<string | null>('smartbus:server-url', null)

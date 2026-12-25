@@ -200,7 +200,7 @@ export function findTripForPlace(spoken: string): Trip | null {
 }
 
 export function tripToSpeech(trip: Trip) {
-  return `${trip.name}. Tổng thời gian khoảng ${trip.duration}. ${trip.steps
+  return `${trip.name}. Tổng thời gian khoảng ${trip.duration.replace(/^khoảng /, '')}. ${trip.steps
     .map((step, i) => `Bước ${i + 1}: ${step.text}`)
     .join(' ')}`
 }

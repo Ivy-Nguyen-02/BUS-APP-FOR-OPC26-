@@ -20,13 +20,13 @@ import {
   type SpeechRate,
 } from '@/lib/speech'
 import { cn } from '@/lib/utils'
+import { interpretCommand } from '@/lib/voice-command'
 import { ArrivalsView } from './arrivals-view'
 import { BigButton } from './big-button'
 import { CallSetupView } from './call-setup-view'
 import { FavoritesView } from './favorites-view'
 import { NavigateView } from './navigate-view'
 import { TripView } from './trip-view'
-import { interpretCommand } from './voice-command'
 
 type View =
   | { name: 'home' }

@@ -1,0 +1,213 @@
+import { useMemo, useRef, useState } from 'react'
+import { KeyboardAvoidingView, Pressable, ScrollView, View, type ScrollViewInstance } from 'react-native'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+import { BusFront, Compass, Route, Star, type LucideIcon } from 'lucide-react-native'
+import { MAP_COLORS, type BusRoute, type LatLng } from '@/lib/bus-data'
+import { lineArrivals, liveBuses } from '@/lib/live-arrivals'
+import { AccessibilityToggle } from '~/components/a11y-toggle'
+import { BusMap, type MapSegment, type MapStop } from '~/components/bus-map'
+import { T } from '~/components/ui'
+import { useApi, useBack, useKeyboardOpen, useLiveStatus, useNearStops, useNow, useStations } from '~/lib/hooks'
+import { useRiderLocation } from '~/lib/location'
+import { C, R } from '~/lib/theme'
+import { ExploreTab } from './explore-tab'
+import { PlannerTab, type ShownPlan } from './planner-tab'
+import { RoutesTab } from './routes-tab'
+import { TrackingPanel, type Tracking } from './tracking-panel'
+
+type Tab = 'explore' | 'plan' | 'routes' | 'favorites'
+
+const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
+  { id: 'explore', label: 'Khám phá', icon: Compass },
+  { id: 'plan', label: 'Tìm đường', icon: Route },
+  { id: 'routes', label: 'Tuyến xe', icon: BusFront },
+  { id: 'favorites', label: 'Yêu thích', icon: Star },
+]
+
+type RouteDetail = BusRoute & {
+  directions: { direction: number; headsign: string; shape: LatLng[] | null; stops: { id: string; name: string; lat: number; lng: number }[] }[]
+}
+
+export function NormalPassenger({ onEditServer }: { onEditServer: () => void }) {
+  const insets = useSafeAreaInsets()
+  const keyboard = useKeyboardOpen()
+  const location = useRiderLocation()
+  const live = useLiveStatus()
+  const near = useNearStops()
+  const scroll = useRef<ScrollViewInstance>(null)
+
+  const [tab, setTab] = useState<Tab>('explore')
+  /** A search handed to the planner; the number makes asking for the same place again a new search. */
+  const [asked, setAsked] = useState({ text: '', n: 0 })
+  const [shownPlan, setShownPlan] = useState<ShownPlan | null>(null)
+  const [selectedRoute, setSelectedRoute] = useState<string | null>(null)
+  const [tracking, setTracking] = useState<Tracking | null>(null)
+  const routeDetail = useApi<RouteDetail>(selectedRoute && `/api/routes/${encodeURIComponent(selectedRoute)}`).data
+
+  // The stop being followed stays loaded even when the rider walks closer to other stops.
+  const stationKey = [...new Set([...(tracking ? [tracking.stationId] : []), ...(near.data ?? []).map((s) => s.id)])].join('|')
+  const stationIds = useMemo(() => (stationKey ? stationKey.split('|') : []), [stationKey])
+  const { stations, failed: stationsFailed, retry: retryStations } = useStations(stationIds)
+
+  // Bus markers need a faster tick to move smoothly; countdowns only need one per second.
+  const now = useNow(tracking ? 500 : 1000)
+  const tracked = tracking ? stations[tracking.stationId] : undefined
+  const line = tracked?.lines.find((p) => p.key === tracking?.lineKey)
+  const fleet = line ? liveBuses(line, now) : undefined
+  const awaited = tracked && line ? lineArrivals(line, tracked.station.id, now)[0] : undefined
+
+  // Frame the rider, the stop and the awaited bus once per bus, so the map does not jump while it drives.
+  const trackingFit = useMemo(() => {
+    if (!tracked) return undefined
+    const bus = fleet?.find((b) => b.id === awaited?.busId)
+    return [location.position, tracked.station.position, ...(bus ? [bus.position] : [])]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tracked, awaited?.tripKey])
+
+  const { segments, stops, fitTo } = useMemo((): { segments: MapSegment[]; stops: MapStop[]; fitTo?: LatLng[] } => {
+    if (tracked && line) {
+      return {
+        segments: [{ positions: line.points, color: line.line.color ?? MAP_COLORS.passenger }],
+        stops: [{ id: tracked.station.id, name: `Trạm ${tracked.station.name}`, position: tracked.station.position, tone: 'driver', highlight: true }],
+        fitTo: trackingFit,
+      }
+    }
+    if (tab === 'plan' && shownPlan) {
+      const { option, result } = shownPlan
+      const walk = (positions: LatLng[]): MapSegment => ({ positions, color: C.slate600, width: 5, dashed: true })
+      const first = option.legs[0]
+      const last = option.legs[option.legs.length - 1]
+      return {
+        segments: [
+          walk([result.from.position, first.from.position]),
+          ...option.legs.map((leg) => ({ positions: leg.path, color: leg.color ?? MAP_COLORS.passenger })),
+          ...(option.legs[1] ? [walk([first.to.position, option.legs[1].from.position])] : []),
+          walk([last.to.position, result.to.position]),
+        ],
+        stops: [
+          ...option.legs.flatMap((leg): MapStop[] => [
+            { id: `on-${leg.from.id}`, name: `Lên xe ${leg.route}: ${leg.from.name}`, position: leg.from.position, badge: leg.route },
+            { id: `off-${leg.to.id}`, name: `Xuống xe ${leg.route}: ${leg.to.name}`, position: leg.to.position, tone: 'muted' },
+          ]),
+          { id: 'plan-destination', name: result.to.name, position: result.to.position, tone: 'driver', highlight: true },
+        ],
+        fitTo: [result.from.position, ...option.legs.flatMap((leg) => leg.path), result.to.position],
+      }
+    }
+    if ((tab === 'routes' || tab === 'favorites') && routeDetail?.directions.length) {
+      const color = routeDetail.color ?? MAP_COLORS.passenger
+      const path = (d: RouteDetail['directions'][number]): LatLng[] => d.shape ?? d.stops.map((s) => [s.lat, s.lng])
+      // Lượt đi bold, lượt về faint underneath.
+      const [outbound, inbound] = routeDetail.directions
+      return {
+        segments: [...(inbound ? [{ positions: path(inbound), color, width: 4, opacity: 0.35 }] : []), { positions: path(outbound), color }],
+        stops: outbound.stops.map((s) => ({ id: s.id, name: s.name, position: [s.lat, s.lng] })),
+        fitTo: [...path(outbound), ...(inbound ? path(inbound) : [])],
+      }
+    }
+    return { segments: [], stops: (near.data ?? []).map((s) => ({ id: s.id, name: s.name, position: s.position })) }
+  }, [tracked, line, trackingFit, tab, shownPlan, routeDetail, near.data])
+
+  function open(next: Tab) {
+    setTab(next)
+    scroll.current?.scrollTo({ y: 0, animated: false })
+  }
+
+  function plan(text: string) {
+    setTracking(null)
+    setShownPlan(null)
+    setAsked((previous) => ({ text, n: previous.n + 1 }))
+    open('plan')
+  }
+
+  // Back closes what is open before it leaves the app.
+  useBack(tracking !== null || tab !== 'explore', () => (tracking ? setTracking(null) : open('explore')))
+
+  return (
+    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: C.white }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderColor: C.border }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 }}>
+          <View style={{ width: 36, height: 36, borderRadius: R.lg, backgroundColor: C.passenger, alignItems: 'center', justifyContent: 'center' }}>
+            <BusFront size={20} color={C.white} />
+          </View>
+          <View style={{ flexShrink: 1 }}>
+            <T weight={800}>SmartBus</T>
+            <T size={12} color={C.mutedForeground}>
+              Xin chào, hành khách
+            </T>
+          </View>
+        </View>
+        <AccessibilityToggle />
+      </View>
+
+      {/* While typing, the map gives its room to the suggestions. */}
+      <View style={{ height: keyboard ? 0 : '36%', overflow: 'hidden' }}>
+        <BusMap user={location.position} segments={segments} stops={stops} buses={fleet} fitTo={fitTo} />
+      </View>
+
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: C.muted }}>
+        <ScrollView ref={scroll} contentContainerStyle={{ padding: 16, paddingBottom: 28, gap: 20 }} keyboardShouldPersistTaps="handled">
+          {tracking && tracked && (
+            <TrackingPanel
+              key={`${tracking.stationId}.${tracking.lineKey}`}
+              loaded={tracked}
+              lineKey={tracking.lineKey}
+              now={now}
+              onStop={() => setTracking(null)}
+              onViewRoute={(route) => {
+                setTracking(null)
+                setSelectedRoute(route)
+                open('routes')
+              }}
+            />
+          )}
+          {tab === 'explore' && (
+            <ExploreTab
+              live={live}
+              now={now}
+              near={near}
+              stations={stations}
+              stationsFailed={stationsFailed}
+              onRetryStations={retryStations}
+              onPlan={plan}
+              onTrack={(next) => {
+                setTracking(next)
+                scroll.current?.scrollTo({ y: 0, animated: true })
+              }}
+              onEditServer={onEditServer}
+            />
+          )}
+          {tab === 'plan' && <PlannerTab key={asked.n} initialDestination={asked.text} onShow={setShownPlan} />}
+          {(tab === 'routes' || tab === 'favorites') && <RoutesTab key={tab} selectedRoute={selectedRoute} onSelectRoute={setSelectedRoute} onlyFavorites={tab === 'favorites'} />}
+        </ScrollView>
+      </KeyboardAvoidingView>
+
+      {!keyboard && (
+        <View accessibilityRole="tablist" style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: C.border, backgroundColor: C.white, paddingBottom: insets.bottom }}>
+          {TABS.map((t) => {
+            const active = tab === t.id
+            const color = active ? C.passenger : C.mutedForeground
+            return (
+              <Pressable
+                key={t.id}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={t.label}
+                onPress={() => {
+                  setTracking(null)
+                  open(t.id)
+                }}
+                style={{ flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center', gap: 3, paddingVertical: 8 }}
+              >
+                <t.icon size={20} color={color} fill={active && t.id === 'favorites' ? color : 'none'} />
+                <T size={12} weight={500} color={color} maxFontSizeMultiplier={1.3} numberOfLines={1}>
+                  {t.label}
+                </T>
+              </Pressable>
+            )
+          })}
+        </View>
+      )}
+    </SafeAreaView>
+  )
+}

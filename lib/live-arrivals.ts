@@ -1,5 +1,5 @@
 import type { LatLng } from './bus-data'
-import { prepareRoute } from './use-trip-simulation'
+import { prepareRoute } from './route-geometry'
 
 /**
  * Prototype live feed. Routes, stops and road geometry come from the database, but there is no
@@ -160,6 +160,14 @@ export function lineArrivals(p: PreparedLine, stopId: string, nowMs: number): Ar
 /** Upcoming buses at a station across its lines, soonest first, at most `perLine` from each line. */
 export function stationArrivals(lines: PreparedLine[], stopId: string, nowMs: number, perLine = 1): Arrival[] {
   return lines.flatMap((p) => lineArrivals(p, stopId, nowMs).slice(0, perLine)).sort((a, b) => a.etaSec - b.etaSec)
+}
+
+/** When the bus `tripKey` (from lineArrivals) pulls away from the stop, in ms. Null for a key of another line. */
+export function tripDepartureMs(p: PreparedLine, stopId: string, tripKey: string): number | null {
+  const k = p.line.stops.findIndex((s) => s.id === stopId)
+  const [loop, bus] = tripKey.split('.').reverse().map(Number)
+  if (k === -1 || !tripKey.startsWith(`${p.key}.`) || !Number.isInteger(loop) || !Number.isInteger(bus)) return null
+  return (loop * p.period + p.stopT[k] + DWELL_SEC - p.phase - bus * p.headway) * 1000
 }
 
 export type RideStatus = {
