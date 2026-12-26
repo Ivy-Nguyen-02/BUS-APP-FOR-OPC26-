@@ -12,9 +12,11 @@ type Props = {
   name: string | null
   /** The accessibility mode as the server knows it from the cookie. */
   a11yAtStart: boolean
+  /** Whether the map can show the traffic. */
+  hasTraffic: boolean
 }
 
-export function PassengerApp({ routes, start, name, a11yAtStart }: Props) {
+export function PassengerApp({ routes, start, name, a11yAtStart, hasTraffic }: Props) {
   const [stored] = useAccessibilityMode()
   // The first drawing must be the one the server sent; from then on the device decides.
   const [ready, setReady] = useState(false)
@@ -23,5 +25,5 @@ export function PassengerApp({ routes, start, name, a11yAtStart }: Props) {
     if (ready) rememberAccessibilityMode(stored)
   }, [ready, stored])
   const a11y = ready ? stored : a11yAtStart
-  return a11y ? <AccessiblePassenger /> : <NormalPassenger routes={routes} start={start} name={name} />
+  return a11y ? <AccessiblePassenger /> : <NormalPassenger routes={routes} start={start} name={name} hasTraffic={hasTraffic} />
 }

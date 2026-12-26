@@ -4,6 +4,7 @@ import { connection } from 'next/server'
 import { PassengerApp } from '@/components/passenger/passenger-app'
 import { getPassengerSession } from '@/lib/passenger-auth'
 import { getRoutes } from '@/lib/server/routes'
+import { hasTraffic } from '@/lib/server/traffic'
 
 export const metadata: Metadata = {
   title: 'Hành khách – SmartBus',
@@ -26,6 +27,7 @@ export default async function PassengerPage({ searchParams }: { searchParams: Pr
     <PassengerApp
       routes={routes}
       name={passenger?.fullName ?? null}
+      hasTraffic={hasTraffic()}
       a11yAtStart={cookie.get('smartbus_a11y')?.value === '1'}
       start={{ tab, destination: one(params.den)?.slice(0, 120), stopId: stationId, tracking: stationId && lineKey ? { stationId, lineKey } : undefined }}
     />

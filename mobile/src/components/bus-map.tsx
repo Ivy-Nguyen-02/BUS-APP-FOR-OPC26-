@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { View } from 'react-native'
-import { Camera, GeoJSONSource, Layer, Map as MapView, Marker, type CameraRef, type LngLatBounds, type StyleSpecification } from '@maplibre/maplibre-react-native'
+import { AppState, View } from 'react-native'
+import { Camera, GeoJSONSource, Layer, Map as MapView, Marker, VectorSource, type CameraRef, type LngLatBounds, type StyleSpecification } from '@maplibre/maplibre-react-native'
+import type { ExpressionSpecification } from '@maplibre/maplibre-gl-style-spec'
 import { BusFront } from 'lucide-react-native'
-import type { LatLng } from '@/lib/bus-data'
+import { MAP_COLORS, type LatLng } from '@/lib/bus-data'
 import type { LiveBus } from '@/lib/live-arrivals'
+import { BUSY_BELOW, JAM_BELOW, TRAFFIC_LAYER, TRAFFIC_MAX_ZOOM, TRAFFIC_MIN_ZOOM, TRAFFIC_REFRESH_MS, trafficTiles } from '@/lib/traffic'
+import { getServerUrl } from '~/lib/api'
 import { C, R, shadowMd } from '~/lib/theme'
 import { T } from './ui'
 
@@ -17,6 +20,10 @@ type Props = {
   buses?: LiveBus[]
   /** Zooms to these points when a different array is passed. */
   fitTo?: LatLng[]
+  /** Lay the live traffic over the map. */
+  traffic?: boolean
+  /** Whether the map shows too large an area for the traffic, each time that changes. */
+  onTrafficTooFar?: (tooFar: boolean) => void
 }
 
 /** The same OpenStreetMap France tiles as the web map: no key needed. */
@@ -49,8 +56,52 @@ function boundsOf(points: LatLng[]): LngLatBounds {
   return [Math.min(...lngs) - pad, Math.min(...lats) - pad, Math.max(...lngs) + pad, Math.max(...lats) + pad]
 }
 
+/** A closed road counts as standing still. */
+const SPEED: ExpressionSpecification = ['case', ['==', ['get', 'road_closure'], true], 0, ['coalesce', ['get', 'relative_speed'], 1]]
+const MAIN_ROAD: ExpressionSpecification = ['in', ['get', 'road_category'], ['literal', ['motorway', 'motorway_link', 'trunk', 'trunk_link', 'primary', 'primary_link']]]
+const roadWidth = (more: number): ExpressionSpecification => ['interpolate', ['linear'], ['zoom'], TRAFFIC_MAX_ZOOM, ['case', MAIN_ROAD, 3 + more, 2 + more], 18, ['case', MAIN_ROAD, 7 + more, 6 + more]]
+/** The two directions of a road lie on the same line: each is moved to the right of the way it runs. */
+const ROAD_OFFSET: ExpressionSpecification = ['interpolate', ['linear'], ['zoom'], TRAFFIC_MAX_ZOOM, ['case', ['==', ['get', 'part_of_two_way_road'], true], 2, 0], 18, ['case', ['==', ['get', 'part_of_two_way_road'], true], 4, 0]]
+
+/** The worst traffic on top where roads meet. */
+const WORST_LAST: ExpressionSpecification = ['-', 1, SPEED]
+
+/** Live traffic, under the routes and stops, and behind them while a route is shown. Asks again every few minutes while the app is open. */
+function TrafficLayer({ faint }: { faint: boolean }) {
+  const [tiles, setTiles] = useState(() => trafficTiles(Date.now()))
+  useEffect(() => {
+    const refresh = () => {
+      if (AppState.currentState !== 'background') setTiles(trafficTiles(Date.now()))
+    }
+    const timer = setInterval(refresh, TRAFFIC_REFRESH_MS)
+    const subscription = AppState.addEventListener('change', (state) => state === 'active' && refresh())
+    return () => {
+      clearInterval(timer)
+      subscription.remove()
+    }
+  }, [])
+  const line = {
+    type: 'line',
+    'source-layer': TRAFFIC_LAYER,
+    beforeId: 'lines-edge',
+    layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': WORST_LAST },
+  } as const
+  const opacity = faint ? 0.45 : 1
+  return (
+    // MapLibre does not change the address of a source it has, so each refresh is a new one.
+    <VectorSource key={tiles} id={`traffic-${tiles}`} tiles={[getServerUrl() + tiles]} minzoom={TRAFFIC_MIN_ZOOM} maxzoom={TRAFFIC_MAX_ZOOM} attribution="© TomTom">
+      <Layer id={`traffic-edge-${tiles}`} {...line} paint={{ 'line-color': C.white, 'line-width': roadWidth(2), 'line-offset': ROAD_OFFSET, 'line-opacity': opacity }} />
+      <Layer
+        id={`traffic-flow-${tiles}`}
+        {...line}
+        paint={{ 'line-color': ['step', SPEED, MAP_COLORS.jam, JAM_BELOW, MAP_COLORS.busy, BUSY_BELOW, MAP_COLORS.free], 'line-width': roadWidth(0), 'line-offset': ROAD_OFFSET, 'line-opacity': opacity }}
+      />
+    </VectorSource>
+  )
+}
+
 /** Pictures only: everything on the map is also in the lists below it, so a screen reader skips it. */
-export function BusMap({ user, segments, stops, buses = [], fitTo }: Props) {
+export function BusMap({ user, segments, stops, buses = [], fitTo, traffic = false, onTrafficTooFar }: Props) {
   const camera = useRef<CameraRef>(null)
   const [ready, setReady] = useState(false)
   const [picked, setPicked] = useState<string | null>(null)
@@ -89,7 +140,7 @@ export function BusMap({ user, segments, stops, buses = [], fitTo }: Props) {
 
   return (
     <View style={{ flex: 1 }} importantForAccessibility="no-hide-descendants">
-      <MapView style={{ flex: 1 }} mapStyle={STYLE} logo={false} touchRotate={false} touchPitch={false} compass={false} onDidFinishLoadingMap={() => setReady(true)} onPress={() => setPicked(null)}>
+      <MapView style={{ flex: 1 }} mapStyle={STYLE} logo={false} touchRotate={false} touchPitch={false} compass={false} onDidFinishLoadingMap={() => setReady(true)} onPress={() => setPicked(null)} onRegionDidChange={(event) => onTrafficTooFar?.(event.nativeEvent.zoom < TRAFFIC_MIN_ZOOM)}>
         <Camera ref={camera} initialViewState={{ center: lngLat(user), zoom: 15 }} maxZoom={19} />
         <GeoJSONSource id="lines" data={lines}>
           {/* A white edge keeps the lines apart from the streets. */}
@@ -115,6 +166,7 @@ export function BusMap({ user, segments, stops, buses = [], fitTo }: Props) {
             paint={{ 'line-color': ['get', 'color'], 'line-width': ['get', 'width'], 'line-dasharray': [0.1, 2] }}
           />
         </GeoJSONSource>
+        {traffic && ready && <TrafficLayer faint={segments.length > 0} />}
         <GeoJSONSource
           id="stops"
           data={dots}

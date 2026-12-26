@@ -2,11 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { BusFront, Compass, LocateFixed, QrCode, Route, Star, UserRound, type LucideIcon } from 'lucide-react'
+import { BusFront, Compass, LocateFixed, QrCode, Route, Star, TrafficCone, UserRound, type LucideIcon } from 'lucide-react'
 import { AccessibilityToggle } from '@/components/accessibility-toggle'
 import { BusMap, MapLoading, PreloadMap, type MapSegment, type MapStop } from '@/components/map'
 import { directionColor, type BusRoute, type LatLng } from '@/lib/bus-data'
 import { lineArrivals, liveBuses, type PreparedLine } from '@/lib/live-arrivals'
+import { TRAFFIC_LEVELS, TRAFFIC_MIN_ZOOM } from '@/lib/traffic'
 import { useBack } from '@/lib/use-back'
 import { useLiveStatus } from '@/lib/use-live-status'
 import { LISTED_STOPS, useNearby } from '@/lib/use-nearby'
@@ -41,7 +42,11 @@ function incomingBuses(p: PreparedLine, stopId: string, now: number) {
   return liveBuses(p, now).filter((b) => coming.has(b.id))
 }
 
-export function NormalPassenger({ routes, start, name }: { routes: BusRoute[]; start?: PassengerStart; name: string | null }) {
+const TRAFFIC_DOT = { free: 'bg-traffic-free', busy: 'bg-traffic-busy', jam: 'bg-traffic-jam' }
+
+export function NormalPassenger({ routes, start, name, hasTraffic }: { routes: BusRoute[]; start?: PassengerStart; name: string | null; hasTraffic: boolean }) {
+  const [traffic, setTraffic] = useState(false)
+  const [trafficFailed, setTrafficFailed] = useState(false)
   const live = useLiveStatus()
   const { here, fromGps, stops: nearby, note, locating, at } = useNearby()
   // A known position usually comes at once; starting the map there saves loading one area only to leave it.
@@ -378,7 +383,45 @@ export function NormalPassenger({ routes, start, name }: { routes: BusRoute[]; s
       <div className="flex flex-1 flex-col lg:min-h-0 lg:flex-row-reverse">
         {/* On phones the panel below overlaps the map a little, so the map keeps its own notes clear of it. */}
         <div className={cn('relative shrink-0 lg:h-auto lg:flex-1 [&_.leaflet-bottom]:mb-5 lg:[&_.leaflet-bottom]:mb-0', exploring ? 'h-[60dvh]' : 'h-[38dvh]')}>
-          {!mapReady ? <MapLoading /> : <BusMap onViewChange={setView} onDragStart={dragged} zoomPosition="bottomright" center={at ?? here} zoom={16} segments={segments} stops={stops} onStopClick={openStop || tracking || (tab === 'plan' && shownPlan) ? undefined : openStopPanel} buses={fleet} user={fromGps ? here : undefined} fitTo={fitTo} />}
+          {!mapReady ? <MapLoading /> : <BusMap onViewChange={setView} onDragStart={dragged} zoomPosition="bottomright" center={at ?? here} zoom={16} segments={segments} stops={stops} onStopClick={openStop || tracking || (tab === 'plan' && shownPlan) ? undefined : openStopPanel} buses={fleet} user={fromGps ? here : undefined} fitTo={fitTo} traffic={traffic} onTrafficFailed={setTrafficFailed} />}
+          {hasTraffic && mapReady && (
+            <button
+              type="button"
+              aria-pressed={traffic}
+              onClick={() => {
+                setTrafficFailed(false)
+                setTraffic(!traffic)
+              }}
+              aria-label="Giao thông"
+              title="Giao thông"
+              className={cn(
+                'absolute z-[1001] flex size-11 items-center justify-center rounded-full border shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-passenger focus-visible:ring-offset-2',
+                traffic ? 'border-passenger bg-passenger text-passenger-foreground' : 'bg-white text-passenger hover:bg-passenger-soft',
+                exploring
+                  ? 'bottom-[206px] right-2.5 lg:bottom-[186px] [@media(max-height:500px)]:bottom-12 [@media(max-height:500px)]:right-[114px] [@media(min-height:501px)_and_(max-height:630px)_and_(max-width:1023px)]:bottom-[154px] [@media(min-height:501px)_and_(max-height:630px)_and_(max-width:1023px)]:right-[62px]'
+                  : 'right-2.5 top-3',
+              )}
+            >
+              <TrafficCone className="size-5" aria-hidden="true" />
+            </button>
+          )}
+          {traffic && mapReady && (
+            <div
+              role="status"
+              className={cn('pointer-events-none absolute left-3 z-[1000] flex max-w-[calc(100%-5rem)] flex-wrap gap-x-3 gap-y-1 rounded-xl bg-white/95 px-3 py-2 text-xs font-semibold shadow-md backdrop-blur', exploring ? 'top-[8.25rem] [@media(max-height:500px)]:top-[4.5rem] [@media(min-height:501px)_and_(max-height:630px)_and_(max-width:1023px)]:max-w-[calc(100%-8rem)]' : 'top-14')}
+            >
+              {view && view.zoom <= TRAFFIC_MIN_ZOOM
+                ? 'Phóng to để xem giao thông'
+                : trafficFailed
+                  ? 'Chưa tải được giao thông'
+                  : TRAFFIC_LEVELS.map(({ level, label }) => (
+                      <span key={level} className="flex items-center gap-1.5">
+                        <span className={cn('h-1.5 w-5 rounded-full', TRAFFIC_DOT[level])} aria-hidden="true" />
+                        {label}
+                      </span>
+                    ))}
+            </div>
+          )}
           {exploring && (
             <>
               <div className="absolute inset-x-3 top-3 z-[1001] lg:right-auto lg:w-[26rem]">
@@ -403,7 +446,7 @@ export function NormalPassenger({ routes, start, name }: { routes: BusRoute[]; s
             </p>
           )}
           {selectedRoute && !exploring && !tracking && !openStop && !(tab === 'plan' && shownPlan) && (
-            <div className="pointer-events-none absolute left-3 top-3 z-[1000] rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow-md">
+            <div className="pointer-events-none absolute left-3 top-3 z-[1000] max-w-[calc(100%-5rem)] truncate rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow-md">
               Đang xem tuyến <span className="text-passenger">{selectedRoute}</span>
               {shownRoute && shownRoute.directions.length === 0 && ' · chưa có dữ liệu lộ trình'}
               {shownRoute?.directions[routeDirection] && ` · đi ${shownRoute.directions[routeDirection].headsign}`}

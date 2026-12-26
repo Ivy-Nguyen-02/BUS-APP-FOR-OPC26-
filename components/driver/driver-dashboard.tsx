@@ -152,7 +152,7 @@ export function DriverDashboard({ driver, route }: { driver: DriverProfile; rout
             {fix && !trip.offRoute && !gps.stale && (
               <div className="pointer-events-none absolute right-3 top-3 z-[400] flex flex-col items-end gap-2">
                 <div className="pointer-events-auto rounded-xl bg-white/95 p-3 shadow-md backdrop-blur">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Giao thông phía trước</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Giao thông phía trước (mô phỏng)</p>
                   <p className="mt-1 flex items-center gap-2 text-lg font-extrabold">
                     <span className={cn('size-3 rounded-full', TRAFFIC_DOT[trip.levelAtBus])} aria-hidden="true" />
                     {TRAFFIC_LABEL[trip.levelAtBus]}
