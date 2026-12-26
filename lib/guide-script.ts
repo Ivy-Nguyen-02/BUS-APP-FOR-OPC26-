@@ -45,6 +45,8 @@ export const SAY = {
   welcomeOpen: (hears: boolean, now = new Date()) =>
     `${greeting(now.getHours())}! Mình là SmartBus. ${hears ? 'Mình đang nghe, bạn cứ nói, không cần bấm nút. Cần hướng dẫn thì nói: trợ giúp. Bạn muốn đi đâu?' : 'Trình duyệt này không cho mình nghe bạn nói, nên bạn dùng sáu nút lớn trên màn hình nhé. Cần hướng dẫn thì bấm nút ở hàng thứ ba, bên trái.'}`,
   helpOpen: `${HELP_OPEN} Muốn mình ngừng đọc, bạn cứ nói chen vào, hoặc chạm nút dài ở dưới cùng. ${BUTTONS}`,
+  /** Where the app notices a voice while it speaks, but understands nothing until it has stopped. */
+  helpOpenTone: `${HELP_OPEN} Muốn mình ngừng đọc, bạn lên tiếng, đợi tiếng bíp rồi nói. ${BUTTONS}`,
   /** Where the app is deaf while it speaks. */
   helpOpenTouch: `${HELP_OPEN} Muốn mình ngừng đọc, bạn chạm nút dài ở dưới cùng. ${BUTTONS}`,
   whereToOpen: 'Mình nghe đây. Bạn muốn đi đâu?',
@@ -81,7 +83,9 @@ export const SAY = {
   // ---------------------------------------------------------------- finding the way
   whereTo: 'Bạn muốn đi đâu? Bạn nói sau tiếng bíp nhé.',
   whereToByHand: 'Bạn muốn đi đâu? Ở đây mình không nghe được, nhờ ai đó nhập giúp tên nơi đến nhé.',
-  searching: (place: string) => `Để mình tìm đường đến ${place.trim()}.`,
+  gotIt: 'Được rồi.',
+  /** Begins with words that are always the same, so they are heard at once while the rest is being made. */
+  searching: (place: string) => `Được rồi. Để mình tìm đường đến ${place.trim()}.`,
   homeAsk: 'Mình chưa biết nhà bạn ở đâu. Bạn nói tên một nơi gần nhà, như chợ, trường hay bến xe.',
   afterTone: 'Bạn nói sau tiếng bíp nhé.',
   homeAskByHand: 'Mình chưa biết nhà bạn ở đâu. Nhờ ai đó nhập giúp tên một nơi gần nhà nhé.',
