@@ -6,10 +6,13 @@ import type { GuideStep, LatLng } from '@/lib/bus-data'
 import { useCrowdClock } from '@/lib/crowd-sim'
 import type { LiveSnapshot, LiveVehicle } from '@/lib/live-types'
 import { minutesLabel, planSteps } from '@/lib/plan-format'
+import { WALK_OF_STEP, walkLabel, withWalks } from '@/lib/walk-steps'
+import type { WalkRoute } from '@/lib/walk'
 import type { Place, PlanOption, PlanResult } from '@/lib/plan-types'
 import { cn } from '@/lib/utils'
 import { BusLoadPanel } from './bus-load-panel'
 import { RouteBadge } from './route-badge'
+import { WalkSteps } from './walk-panel'
 
 const HERE = 'Vị trí của bạn'
 
@@ -35,6 +38,8 @@ type Props = {
   initialDestination: string
   /** Draw this option on the map; null clears it. */
   onShow: (plan: ShownPlan | null) => void
+  /** The ways on foot of the option on the map, as far as they are known. */
+  walks: (WalkRoute | null)[]
 }
 
 function endParams(end: End, key: 'from' | 'to', near: string) {
@@ -43,7 +48,7 @@ function endParams(end: End, key: 'from' | 'to', near: string) {
   return `${key}q=${encodeURIComponent(end.text.trim())}`
 }
 
-export function PlannerTab({ here, fromGps, live, initialDestination, onShow }: Props) {
+export function PlannerTab({ here, fromGps, live, initialDestination, onShow, walks }: Props) {
   const near = here.join(',')
   const crowdNow = useCrowdClock()
   const [from, setFrom] = useState<End>({ text: HERE, place: null })
@@ -225,8 +230,11 @@ export function PlannerTab({ here, fromGps, live, initialDestination, onShow }: 
                         {expanded && (
                           <div className="border-t px-4 pb-4 pt-3">
                             <ol className="flex flex-col gap-3">
-                              {planSteps(option, result.to.name).map((step, i) => {
+                              {planSteps(withWalks(option, walks), result.to.name, { streets: true }).map((step, i) => {
                                 const Icon = STEP_ICON[step.kind]
+                                const walkIndex = WALK_OF_STEP[step.kind]
+                                const way = walkIndex === null ? null : walks[walkIndex]
+                                const goal = walkIndex === 2 ? result.to.name : `trạm ${option.legs[walkIndex ?? 0]?.from.name}`
                                 return (
                                   <li key={i} className="flex items-start gap-3 text-sm">
                                     <span
@@ -237,7 +245,18 @@ export function PlannerTab({ here, fromGps, live, initialDestination, onShow }: 
                                     >
                                       <Icon className="size-4" aria-hidden="true" />
                                     </span>
-                                    <span className="pt-1.5">{step.text}</span>
+                                    <div className="min-w-0 flex-1 pt-1.5">
+                                      {step.text}
+                                      {way && (
+                                        <details className="group mt-1">
+                                          <summary className="flex min-h-11 cursor-pointer items-center gap-1.5 font-semibold text-passenger">
+                                            Chỉ đường đi bộ: {walkLabel(way.meters)}
+                                            <ChevronDown className="size-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+                                          </summary>
+                                          <WalkSteps route={way} destination={goal} />
+                                        </details>
+                                      )}
+                                    </div>
                                   </li>
                                 )
                               })}

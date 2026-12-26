@@ -10,4 +10,7 @@ Server tự tạo giọng đọc (`/api/tts`), nên không phụ thuộc giọng
 - `espeak-ng-data/`: phần tiếng Việt và tiếng Anh của [eSpeak NG](https://github.com/espeak-ng/espeak-ng) (GPL-3.0),
   dùng để đổi chữ thành âm.
 
-`sherpa-onnx` phải ở bản 1.x: từ bản 2.0 không còn kèm phần đổi chữ thành âm.
+`made/` không nằm trong git: `pnpm voice:make` (chạy sẵn trong `pnpm build`) chép thư viện giọng đọc vào đó và đọc trước
+những câu lúc nào cũng giống nhau, để người dùng không phải chờ.
+
+`sherpa-onnx-node` phải ở bản 1.x: từ bản 2.0 không còn kèm phần đổi chữ thành âm.

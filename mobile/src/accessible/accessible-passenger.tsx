@@ -2,27 +2,38 @@ import { useEffect, useRef, useState } from 'react'
 import { KeyboardAvoidingView, Linking, Pressable, ScrollView, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { BusFront, Gauge, Heart, House, Mic, Navigation, Phone, Volume2 } from 'lucide-react-native'
-import { HOME_TRIP, type Trip } from '@/lib/bus-data'
+import type { Trip } from '@/lib/bus-data'
 import { SAY } from '@/lib/guide-script'
 import { SPEECH_RATE_LABEL, type SpeechRate } from '@/lib/speech-text'
+import { withdrawRequest } from '@/lib/use-assistance'
 import { interpretCommand, interpretHeard, type HeardCommand } from '@/lib/voice-command'
 import { AccessibilityToggle } from '~/components/a11y-toggle'
 import { Button, T } from '~/components/ui'
+import { api } from '~/lib/api'
 import { useBack } from '~/lib/hooks'
 import { useRiderLocation } from '~/lib/location'
-import { awaitsPlace, buzz, isSpeaking, repeatLastMessage, setSpeechRate, speak, stopSpeaking, useSpeechRecognition, useVoiceControl, useVoiceMissing } from '~/lib/speech'
-import { useEmergencyContact, useSpeechRatePreference } from '~/lib/store'
+import { askPermissions } from '~/lib/permissions'
+import { awaitsPlace, buzz, canInterrupt, isSpeaking, microphoneUse, repeatLastMessage, setSpeechRate, speak, stopSpeaking, usesScreenReader, useSpeechRecognition, useVoiceControl, useVoiceMissing, useVoiceReady } from '~/lib/speech'
+import { useAssistanceRequest, useEmergencyContact, useHomePlace, useSpeechRatePreference } from '~/lib/store'
 import { C, R, shadowMd } from '~/lib/theme'
 import { findTripTo, tripFromHere } from '~/lib/trips'
 import { ArrivalsView } from './arrivals-view'
 import { CallSetupView } from './call-setup-view'
-import { BigButton, Pulse } from './controls'
+import { BigButton, Pulse, useTitleFocus } from './controls'
 import { FavoritesView } from './favorites-view'
 import { NavigateView } from './navigate-view'
 import { TripView } from './trip-view'
 import { MIC_LABEL, VoiceInputContext, useVoiceInput, type HeardHandler } from './voice-input'
 
-type View_ = { name: 'home' | 'favorites' | 'navigate' | 'arrivals' | 'call-setup' } | { name: 'trip'; trip: Trip }
+type View_ =
+  | { name: 'home' | 'favorites' | 'call-setup' }
+  /** `home`: the place named is remembered as the rider's home. */
+  | { name: 'navigate'; home?: boolean }
+  /** `picked`: the stop chosen, when there are several around. */
+  | { name: 'arrivals'; picked: string | null }
+  | { name: 'trip'; trip: Trip }
+
+const DIAL_MS = 7000
 
 /** After this many places in a row that were not found, the app stops asking: it may be hearing the street. */
 const MAX_MISSES = 2
@@ -35,6 +46,15 @@ export function AccessiblePassenger() {
   const [contact] = useEmergencyContact()
   const [rate, setRate] = useSpeechRatePreference()
   const origin = useRiderLocation()
+  const [home, setHome] = useHomePlace()
+
+  // Left over from a trip that ended with the app: no driver should look for this rider.
+  const [assistance, setAssistance] = useAssistanceRequest()
+  useEffect(() => {
+    if (!assistance || view.name === 'trip') return
+    setAssistance(null)
+    void withdrawRequest(api, assistance)
+  }, [assistance, setAssistance, view.name])
   const voiceMissing = useVoiceMissing()
   /** Counts what the rider asked for, so a slow answer does not open over a newer screen. */
   const request = useRef(0)
@@ -43,11 +63,35 @@ export function AccessiblePassenger() {
   const screen = useRef<HeardHandler | null>(null)
   const guiding = useRef(false)
   const misses = useRef(0)
-  const { hears, state: mic } = useVoiceControl(overhear)
-  const help = hears ? SAY.helpOpen : SAY.help
+  /** The rider is told once that a sample position is used. */
+  const toldSample = useRef(false)
+  const { hears, speaks, state: mic } = useVoiceControl(overhear)
+  const help = !hears ? SAY.help : canInterrupt() ? SAY.helpOpen : SAY.helpOpenTouch
 
+  useVoiceReady()
   // Greets the rider each time the app opens in this mode, so it is known to be running and what to do first.
-  useEffect(() => speak(hears ? SAY.welcomeOpen(true) : SAY.welcome(), hears ? { asks: 'place' } : {}), []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    let over = false
+    void askPermissions()
+      .then(microphoneUse)
+      .then((use) => {
+        // The rider was faster.
+        if (over || request.current > 0) return
+        if (use === 'open') speak(SAY.welcomeOpen(true), { asks: 'place' })
+        else speak(use === 'button' ? SAY.welcome() : SAY.welcomeNoMic(use === 'denied' ? SAY.micDenied : SAY.micUnsupported))
+      })
+    return () => {
+      over = true
+    }
+  }, [])
+  // The microphone was allowed later, in the phone's settings; or this phone turned out not to go on listening.
+  const heard = useRef(hears)
+  useEffect(() => {
+    if (hears === heard.current || usesScreenReader()) return
+    heard.current = hears
+    if (hears) speak(SAY.micAllowed, { asks: 'place' })
+    else if (speaks) speak(SAY.micByButton)
+  }, [hears, speaks])
   const toldOffline = useRef(false)
   useEffect(() => {
     if (mic === 'listening') toldOffline.current = false
@@ -64,15 +108,23 @@ export function AccessiblePassenger() {
     setView(next)
   }
 
+  /** One step back: from the buses at a stop to the list of stops, otherwise to the main screen. */
+  function goBack() {
+    if (view.name === 'arrivals' && view.picked !== null) show({ name: 'arrivals', picked: null })
+    else goHome()
+  }
+
   function goHome() {
     show({ name: 'home' })
     misses.current = 0
     speak(SAY.home, { asks: 'place' })
   }
 
-  function openTrip(trip: Trip) {
+  function openTrip(trip: Trip, opening = '') {
     show({ name: 'trip', trip })
-    speak(SAY.trip(trip))
+    const sample = origin.source === 'sample' && !toldSample.current ? `${SAY.sampleTrip(false)} ` : ''
+    if (sample) toldSample.current = true
+    speak(opening + sample + SAY.trip(trip))
   }
 
   /** Home and favourites: planned again from where the rider stands. */
@@ -85,6 +137,16 @@ export function AccessiblePassenger() {
     else speak(found.message)
   }
 
+  /** Home is a place the rider names once. */
+  async function goHomeToRest() {
+    if (home) return void (await goTo(home))
+    askHome()
+  }
+
+  function askHome() {
+    show({ name: 'navigate', home: true })
+  }
+
   /** `quiet` when the name may not have been meant for the app: nothing is said unless the place is found. */
   async function goTo(place: string, quiet = false): Promise<string | null> {
     const id = ++request.current
@@ -93,7 +155,9 @@ export function AccessiblePassenger() {
     if (id !== request.current) return null
     if (found.trip) {
       misses.current = 0
-      openTrip(found.trip)
+      const isHome = !quiet && view.name === 'navigate' && view.home === true
+      if (isHome) setHome(place.trim())
+      openTrip(found.trip, isHome ? `${SAY.homeSaved(place)} ` : '')
       return null
     }
     if (!quiet) speak(found.message, { asks: ++misses.current < MAX_MISSES ? 'place' : undefined })
@@ -109,14 +173,17 @@ export function AccessiblePassenger() {
     speak(message)
   }
 
+  const dialTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   function callContact() {
-    if (!contact) return editContact(SAY.contactMissing)
-    speak(SAY.openingCall(contact.name), {
-      personal: true,
-      onEnd: () => {
-        Linking.openURL(`tel:${contact.phone}`).catch(() => speak(SAY.cannotCall))
-      },
-    })
+    if (!contact) return guiding.current ? speak(SAY.contactMissingNow) : editContact(SAY.contactMissing)
+    const dial = () => {
+      clearTimeout(dialTimer.current)
+      Linking.openURL(`tel:${contact.phone}`).catch(() => speak(SAY.cannotCall))
+    }
+    speak(SAY.openingCall(contact.name), { personal: true, onEnd: dial })
+    // Also when the guide cuts in on that sentence.
+    clearTimeout(dialTimer.current)
+    dialTimer.current = setTimeout(dial, DIAL_MS)
   }
 
   function changeRate(next: SpeechRate) {
@@ -127,18 +194,22 @@ export function AccessiblePassenger() {
 
   /** After the button was pressed: whatever was said is for the app. */
   function runCommand(text: string) {
-    const command = interpretCommand(text)
+    if (screen.current?.(text)) return
+    const command = interpretHeard(text, true) ?? interpretCommand(text)
     if (!command) return speak(SAY.notHeard, { remember: false })
+    if (endsTrip(command)) return speak(SAY.stillGuiding, { remember: false })
     obey(command.kind === 'go' ? { ...command, sure: true } : command)
   }
+
+  /** During a trip nothing said nearby may end it; only "quay lại" does. */
+  const endsTrip = (command: { kind: HeardCommand['kind'] }) => guiding.current && ['home', 'set-home', 'favorites', 'go'].includes(command.kind)
 
   /** With the microphone always on: people talking nearby get no answer. */
   function overhear(text: string) {
     if (screen.current?.(text)) return
     const command = interpretHeard(text, awaitsPlace())
     if (!command) return
-    // During a trip nothing said nearby may end it; only "quay lại" does.
-    if (guiding.current && (command.kind === 'home' || command.kind === 'favorites' || command.kind === 'go')) {
+    if (endsTrip(command)) {
       if (command.kind !== 'go' || command.sure) speak(SAY.stillGuiding, { remember: false })
       return
     }
@@ -149,11 +220,13 @@ export function AccessiblePassenger() {
   function obey(command: HeardCommand) {
     switch (command.kind) {
       case 'back':
-        return goHome()
+        return goBack()
       case 'home':
-        return void openKept(HOME_TRIP)
+        return void goHomeToRest()
+      case 'set-home':
+        return askHome()
       case 'arrivals':
-        return show({ name: 'arrivals' })
+        return show({ name: 'arrivals', picked: null })
       case 'favorites':
         return show({ name: 'favorites' })
       case 'call':
@@ -167,6 +240,7 @@ export function AccessiblePassenger() {
       case 'thanks':
         return speak(SAY.thanks, { remember: false })
       case 'quiet':
+        clearTimeout(dialTimer.current)
         return stopSpeaking()
       case 'faster':
         return changeRate(RATE_ORDER[Math.min(RATE_ORDER.indexOf(rate) + 1, RATE_ORDER.length - 1)])
@@ -182,16 +256,14 @@ export function AccessiblePassenger() {
     speak(SAY.whereToOpen, { asks: 'place', remember: false })
   }
 
-  useBack(view.name !== 'home', goHome)
+  useBack(view.name !== 'home', goBack)
 
   return (
-    <VoiceInputContext value={{ state: mic, hears, onMic, screen, guiding }}>
+    <VoiceInputContext value={{ state: mic, hears, speaks, onMic, screen, guiding }}>
     <SafeAreaView style={{ flex: 1, backgroundColor: C.white }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottomWidth: 4, borderColor: C.foreground, paddingHorizontal: 16, paddingVertical: 10 }}>
         <AccessibilityToggle />
-        <T size={18} weight={800}>
-          SmartBus
-        </T>
+        <HomeTitle key={view.name === 'home' ? 'home' : 'other'} home={view.name === 'home'} />
       </View>
 
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
@@ -209,11 +281,11 @@ export function AccessiblePassenger() {
               )}
               <Row>
                 <BigButton color="yellow" icon={Heart} label="Yêu thích" hint="Lộ trình yêu thích. Chọn bằng giọng nói theo số." onPress={() => show({ name: 'favorites' })} />
-                <BigButton color="green" icon={House} label="Về nhà" hint="Tìm đường về nhà." onPress={() => void openKept(HOME_TRIP)} />
+                <BigButton color="green" icon={House} label="Về nhà" hint="Tìm đường về nhà." onPress={() => void goHomeToRest()} />
               </Row>
               <Row>
                 <BigButton color="blue" icon={Navigation} label="Dẫn đường" hint="Dẫn đường đến địa điểm mới bằng giọng nói." onPress={openNavigate} />
-                <BigButton color="orange" icon={BusFront} label="Xe sắp đến" hint="Nghe các xe buýt sắp đến trạm gần nhất và chọn xe để theo dõi." onPress={() => show({ name: 'arrivals' })} />
+                <BigButton color="orange" icon={BusFront} label="Xe sắp đến" hint="Nghe các xe buýt sắp đến trạm gần nhất và chọn xe để theo dõi." onPress={() => show({ name: 'arrivals', picked: null })} />
               </Row>
               <Row>
                 <BigButton color="purple" icon={Volume2} label="Trợ giúp" hint="Nghe vị trí từng nút và cách ra lệnh bằng giọng nói." onPress={() => speak(help)} />
@@ -248,7 +320,7 @@ export function AccessiblePassenger() {
                       }}
                       style={{ flex: 1, minHeight: 56, borderRadius: R.xl2, borderWidth: 4, borderColor: C.foreground, backgroundColor: rate === r ? C.foreground : C.white, alignItems: 'center', justifyContent: 'center' }}
                     >
-                      <T size={18} weight={800} color={rate === r ? C.white : C.foreground}>
+                      <T size={18} weight={800} color={rate === r ? C.white : C.foreground} numberOfLines={1} adjustsFontSizeToFit style={{ paddingHorizontal: 4 }}>
                         {SPEECH_RATE_LABEL[r]}
                       </T>
                     </Pressable>
@@ -261,14 +333,35 @@ export function AccessiblePassenger() {
             </View>
           )}
           {view.name === 'favorites' && <FavoritesView onSelect={(trip) => void openKept(trip)} onBack={goHome} />}
-          {view.name === 'navigate' && <NavigateView onSearch={goTo} onBack={goHome} />}
-          {view.name === 'arrivals' && <ArrivalsView onFollow={openTrip} onBack={goHome} />}
+          {view.name === 'navigate' && <NavigateView home={view.home === true} onSearch={goTo} onBack={goBack} />}
+          {view.name === 'arrivals' && <ArrivalsView picked={view.picked} onPick={(picked) => setView({ name: 'arrivals', picked })} onFollow={openTrip} onBack={goBack} />}
           {view.name === 'trip' && <TripView trip={view.trip} onBack={goHome} />}
           {view.name === 'call-setup' && <CallSetupView onDone={goHome} onBack={goHome} />}
         </ScrollView>
+        {!hears && speaks && (view.name === 'arrivals' || view.name === 'trip') && (
+          <View style={{ borderTopWidth: 4, borderColor: C.foreground, paddingHorizontal: 16, paddingVertical: 10 }}>
+            <CommandButton onHeard={runCommand} short examples={view.name === 'trip' ? 'lên xe, đi đường nào, hoặc quay lại' : 'số 1, trạm khác, hoặc quay lại'} />
+          </View>
+        )}
       </KeyboardAvoidingView>
     </SafeAreaView>
     </VoiceInputContext>
+  )
+}
+
+/** The name of the app. On the main screen, which has no title of its own, TalkBack begins there. */
+function HomeTitle({ home }: { home: boolean }) {
+  return home ? <FocusedTitle /> : <T size={18} weight={800}>SmartBus</T>
+}
+
+function FocusedTitle() {
+  const heading = useTitleFocus('SmartBus, màn hình chính')
+  return (
+    <View ref={heading} accessible accessibilityRole="header" accessibilityLabel="SmartBus, màn hình chính">
+      <T size={18} weight={800}>
+        SmartBus
+      </T>
+    </View>
   )
 }
 
@@ -282,14 +375,14 @@ function OpenCommandButton() {
   return <CommandBar listening={state === 'listening'} title={MIC_LABEL[state]} detail={EXAMPLES} label={MIC_LABEL[state]} onPress={onMic} />
 }
 
-function CommandButton({ onHeard }: { onHeard: (text: string) => void }) {
+function CommandButton({ onHeard, short, examples = 'về nhà, xe sắp đến, hoặc tên nơi muốn đến' }: { onHeard: (text: string) => void; /** Always on screen, below what can be scrolled. */ short?: boolean; examples?: string }) {
   const { listening, transcript, start } = useSpeechRecognition()
   return (
     <CommandBar
       listening={listening}
       title={listening ? 'Đang nghe…' : 'Nói lệnh'}
-      detail={transcript ? `Bạn nói: “${transcript}”` : EXAMPLES}
-      label={listening ? 'Đang nghe, hãy nói lệnh' : 'Nói lệnh. Ví dụ: về nhà, xe sắp đến, hoặc tên nơi muốn đến.'}
+      detail={transcript ? `Bạn nói: “${transcript}”` : short ? null : EXAMPLES}
+      label={listening ? 'Đang nghe, hãy nói lệnh' : `Nói lệnh. Ví dụ: ${examples}.`}
       onPress={() => void start(onHeard)}
     />
   )
@@ -297,7 +390,7 @@ function CommandButton({ onHeard }: { onHeard: (text: string) => void }) {
 
 const EXAMPLES = '“Về nhà”, “Xe sắp đến”, “Đi chợ Bến Thành”'
 
-function CommandBar({ listening, title, detail, label, onPress }: { listening: boolean; title: string; detail: string; label: string; onPress: () => void }) {
+function CommandBar({ listening, title, detail, label, onPress }: { listening: boolean; title: string; detail: string | null; label: string; onPress: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -314,9 +407,11 @@ function CommandBar({ listening, title, detail, label, onPress }: { listening: b
         <T size={23} weight={800} color={C.white}>
           {title}
         </T>
-        <T size={15} weight={500} color="rgba(255,255,255,0.85)">
-          {detail}
-        </T>
+        {detail && (
+          <T size={15} weight={500} color="rgba(255,255,255,0.85)">
+            {detail}
+          </T>
+        )}
       </View>
     </Pressable>
   )

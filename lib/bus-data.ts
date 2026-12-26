@@ -107,9 +107,9 @@ export const FAVORITE_TRIPS: Trip[] = [
     fromStopId: 'bach-khoa',
     duration: '1 giờ 5 phút',
     steps: [
-      { kind: 'walk', text: 'Đi bộ 200 mét đến trạm Đại học Bách Khoa, số 268 Lý Thường Kiệt.' },
+      { kind: 'walk', text: 'Đi bộ 200 mét đến trạm Đại học Bách Khoa.' },
       { kind: 'bus', text: 'Đón xe buýt số 08 hướng Đại học Quốc gia, đi 52 trạm.' },
-      { kind: 'arrive', text: 'Xuống tại trạm Bến xe buýt Khu A, đường Nguyễn Hiền, trong Đại học Quốc gia.' },
+      { kind: 'arrive', text: 'Xuống tại trạm Bến xe buýt Khu A.' },
     ],
     legs: [{ route: '08', direction: 0, fromStopId: 'bach-khoa', fromStopName: 'Đại học Bách Khoa', toStopId: 'ben-xe-buyt-khu-a-duong-nguyen-hien', toStopName: 'Bến xe buýt Khu A' }],
   },
@@ -121,7 +121,7 @@ export const FAVORITE_TRIPS: Trip[] = [
     fromStopId: 'benh-vien-trung-vuong-2',
     duration: '30 phút',
     steps: [
-      { kind: 'walk', text: 'Đi bộ 30 mét đến trạm Bệnh viện Trưng Vương, số 531 Tô Hiến Thành.' },
+      { kind: 'walk', text: 'Đi bộ 30 mét đến trạm Bệnh viện Trưng Vương.' },
       { kind: 'bus', text: 'Đón xe buýt số 38 hướng Khu dân cư Tân Quy, đi 26 trạm.' },
       { kind: 'arrive', text: 'Xuống tại Trạm trung chuyển trên đường Hàm Nghi, đi bộ khoảng 350 mét đến chợ Bến Thành.' },
     ],
@@ -135,7 +135,7 @@ export const FAVORITE_TRIPS: Trip[] = [
     fromStopId: 'dai-hoc-bach-khoa',
     duration: '10 phút',
     steps: [
-      { kind: 'walk', text: 'Đi bộ 120 mét đến trạm Đại học Bách Khoa cổng trước, số 239 Lý Thường Kiệt.' },
+      { kind: 'walk', text: 'Đi bộ 120 mét đến trạm Đại học Bách Khoa cổng trước.' },
       { kind: 'bus', text: 'Đón xe buýt số 08 hướng Bến xe buýt Quận 8, đi 6 trạm.' },
       { kind: 'arrive', text: 'Xuống tại trạm Bệnh viện Chợ Rẫy.' },
     ],
@@ -143,15 +143,15 @@ export const FAVORITE_TRIPS: Trip[] = [
   },
 ]
 
-export const HOME_TRIP: Trip = {
+const DISTRICT_8_TRIP: Trip = {
   id: 0,
-  name: 'Về nhà',
-  destination: 'Nhà – Bến xe Quận 8',
+  name: 'Đến Bến xe buýt Quận 8',
+  destination: 'Bến xe buýt Quận 8',
   route: '08',
   fromStopId: 'dai-hoc-bach-khoa',
   duration: '15 phút',
   steps: [
-    { kind: 'walk', text: 'Đi bộ 120 mét đến trạm Đại học Bách Khoa cổng trước, số 239 Lý Thường Kiệt.' },
+    { kind: 'walk', text: 'Đi bộ 120 mét đến trạm Đại học Bách Khoa cổng trước.' },
     { kind: 'bus', text: 'Đón xe buýt số 08 hướng Bến xe buýt Quận 8, đi 12 trạm.' },
     { kind: 'arrive', text: 'Xuống tại trạm cuối, Bến xe buýt Quận 8.' },
   ],
@@ -161,7 +161,7 @@ export const HOME_TRIP: Trip = {
 const KNOWN_PLACES: { keywords: string[]; trip: Omit<Trip, 'id'> }[] = [
   // Only names of these very places: "bệnh viện" or "nhà" alone would send a rider to the wrong one.
   { keywords: ['chợ rẫy', 'cho ray'], trip: FAVORITE_TRIPS[2] },
-  { keywords: ['quận 8', 'quan 8', 'về nhà'], trip: HOME_TRIP },
+  { keywords: ['quận 8', 'quan 8'], trip: DISTRICT_8_TRIP },
   { keywords: ['bến thành', 'ben thanh', 'hàm nghi'], trip: FAVORITE_TRIPS[1] },
   { keywords: ['quốc gia', 'làng đại học', 'khu a'], trip: FAVORITE_TRIPS[0] },
   {
@@ -173,7 +173,7 @@ const KNOWN_PLACES: { keywords: string[]; trip: Omit<Trip, 'id'> }[] = [
       fromStopId: 'bach-khoa',
       duration: '25 phút',
       steps: [
-        { kind: 'walk', text: 'Đi bộ 200 mét đến trạm Đại học Bách Khoa, số 268 Lý Thường Kiệt.' },
+        { kind: 'walk', text: 'Đi bộ 200 mét đến trạm Đại học Bách Khoa.' },
         { kind: 'bus', text: 'Đón xe buýt số 08 hướng Đại học Quốc gia, đi 27 trạm.' },
         { kind: 'arrive', text: 'Xuống tại trạm Ngã ba Hàng Xanh.' },
       ],
@@ -189,7 +189,7 @@ const KNOWN_PLACES: { keywords: string[]; trip: Omit<Trip, 'id'> }[] = [
       fromStopId: 'bach-khoa',
       duration: '30 phút',
       steps: [
-        { kind: 'walk', text: 'Đi bộ 200 mét đến trạm Đại học Bách Khoa, số 268 Lý Thường Kiệt.' },
+        { kind: 'walk', text: 'Đi bộ 200 mét đến trạm Đại học Bách Khoa.' },
         { kind: 'bus', text: 'Đón xe buýt số 08 hướng Đại học Quốc gia, đi 29 trạm. Không cần chuyển tuyến.' },
         { kind: 'arrive', text: 'Xuống tại trạm Cổng ra Bến xe Miền Đông.' },
       ],

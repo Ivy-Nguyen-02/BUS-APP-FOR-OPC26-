@@ -5,9 +5,12 @@ import type { BoardingEntry, BoardingMap, LiveSnapshot } from '@/lib/live-types'
 import type { NearStop } from '@/lib/plan-types'
 import { api } from './api'
 import { useRiderLocation } from './location'
+import { runsWithScreenOff } from './trip-service'
 
 const POLL_MS = 3000
 const CITY_POLL_MS = 15_000
+/** What could not be loaded is tried again this often: a rider who cannot see does not find the button for it. */
+const RETRY_MS = 5000
 
 /** Current time in ms, refreshed on an interval. */
 export function useNow(intervalMs: number) {
@@ -37,6 +40,11 @@ export function useApi<T>(path: string | null) {
       })
     return () => controller.abort()
   }, [path, attempt])
+  useEffect(() => {
+    if (!state.failed || state.path !== path) return
+    const timer = setTimeout(() => setAttempt((n) => n + 1), RETRY_MS)
+    return () => clearTimeout(timer)
+  }, [state, path])
   const retry = useCallback(() => {
     setState({ path: null, data: null, failed: false })
     setAttempt((n) => n + 1)
@@ -46,9 +54,9 @@ export function useApi<T>(path: string | null) {
 }
 
 /** The stops closest to the rider where a bus can be boarded. */
-export function useNearStops() {
+export function useNearStops(limit = 3) {
   const { position, locating } = useRiderLocation()
-  return useApi<NearStop[]>(locating ? null : `/api/stops?near=${position.join(',')}&limit=3`)
+  return useApi<NearStop[]>(locating ? null : `/api/stops?near=${position.join(',')}&limit=${limit}`)
 }
 
 export type LoadedStation = {
@@ -72,20 +80,33 @@ export function useStations(ids: readonly string[], { city = false } = {}) {
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     const controller = new AbortController()
-    setFailed(false)
-    for (const id of ids) {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const missing = new Set<string>()
+    function load(id: string) {
       api(`/api/stops/${encodeURIComponent(id)}`, { signal: controller.signal })
         .then(async (res) => {
           if (!res.ok) throw new Error(String(res.status))
           const station = (await res.json()) as StationData
           const loaded = { station, lines: station.lines.map(prepareLine) }
-          if (!controller.signal.aborted) setData((previous) => ({ ...previous, [id]: loaded }))
+          if (controller.signal.aborted) return
+          setData((previous) => ({ ...previous, [id]: loaded }))
+          missing.delete(id)
+          setFailed(missing.size > 0)
         })
         .catch(() => {
-          if (!controller.signal.aborted) setFailed(true)
+          if (controller.signal.aborted) return
+          missing.add(id)
+          setFailed(true)
+          clearTimeout(timer)
+          timer = setTimeout(() => missing.forEach(load), RETRY_MS)
         })
     }
-    return () => controller.abort()
+    ids.forEach(load)
+    return () => {
+      controller.abort()
+      clearTimeout(timer)
+      setFailed(false)
+    }
   }, [ids, attempt])
   const feeds = useCityFeeds(city ? ids : NO_IDS)
   const stations = useMemo(
@@ -98,11 +119,11 @@ export function useStations(ids: readonly string[], { city = false } = {}) {
   return { stations, failed, retry: useCallback(() => setAttempt((n) => n + 1), []) }
 }
 
-/** Runs `poll` now, every 3 seconds (or `everyMs`), and when the app comes back to the front; not while it is in the background. */
+/** Runs `poll` now, every 3 seconds (or `everyMs`), and when the app comes back to the front; in the background only during a trip. */
 function usePolling(poll: () => Promise<void>, everyMs = POLL_MS) {
   useEffect(() => {
     const run = () => {
-      if (AppState.currentState !== 'background') void poll()
+      if (AppState.currentState !== 'background' || runsWithScreenOff()) void poll()
     }
     run()
     const id = setInterval(run, everyMs)

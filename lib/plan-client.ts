@@ -40,7 +40,7 @@ export async function findTripTo(request: Request, place: string, origin: Origin
   }
   return {
     trip: null,
-    message: SAY.notFound(name, ['chợ Bến Thành', 'bệnh viện Chợ Rẫy']),
+    message: SAY.notFound(name),
   }
 }
 

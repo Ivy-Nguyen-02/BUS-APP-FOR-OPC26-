@@ -8,7 +8,7 @@ import { BackBar, MicButton, OpenMicButton } from './controls'
 import { useVoiceInput } from './voice-input'
 
 /** `onSearch` opens the trip, or speaks why there is none and returns that sentence. */
-export function NavigateView({ onSearch, onBack }: { onSearch: (place: string) => Promise<string | null>; onBack: () => void }) {
+export function NavigateView({ home, onSearch, onBack }: { /** Asks for a place near the rider's home, to be remembered. */ home: boolean; onSearch: (place: string) => Promise<string | null>; onBack: () => void }) {
   const { hears } = useVoiceInput()
   const { listening, transcript, start } = useSpeechRecognition()
   const [typed, setTyped] = useState('')
@@ -33,10 +33,10 @@ export function NavigateView({ onSearch, onBack }: { onSearch: (place: string) =
   /** Asks, beeps, then listens, so the rider does not have to find the microphone button. */
   function ask() {
     // The microphone is on already, so the answer is heard as soon as the question has been read.
-    if (hears) return speak(SAY.whereToOpen, { asks: 'place' })
-    if (!dialogueVoice.canListen()) return speak(SAY.whereToByHand)
+    if (hears) return speak(home ? SAY.homeAsk : SAY.whereToOpen, { asks: 'place' })
+    if (!dialogueVoice.canListen()) return speak(home ? SAY.homeAskByHand : SAY.whereToByHand)
     const turn = ++asked.current
-    speak(SAY.whereTo, {
+    speak(home ? `${SAY.homeAsk} ${SAY.afterTone}` : SAY.whereTo, {
       onEnd: () => {
         if (turn !== asked.current) return
         void dialogueVoice.cue().then(() => turn === asked.current && listen())
@@ -50,11 +50,11 @@ export function NavigateView({ onSearch, onBack }: { onSearch: (place: string) =
       asked.current++
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [home])
 
   return (
     <View style={{ gap: 20 }}>
-      <BackBar title="Dẫn đường" onBack={onBack} onRepeat={ask} />
+      <BackBar title={home ? 'Nhà của bạn' : 'Dẫn đường'} onBack={onBack} onRepeat={ask} />
       {hears ? <OpenMicButton color="blue" /> : <MicButton listening={listening} color="blue" label="Nói nơi đến" onPress={listen} />}
       {transcript !== '' && (
         <T size={19} weight={700} style={{ textAlign: 'center' }}>

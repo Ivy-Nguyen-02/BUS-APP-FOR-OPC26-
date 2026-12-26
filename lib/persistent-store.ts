@@ -90,6 +90,9 @@ export const useFavoriteRoutes = createPersistentStore<string[]>(
   DEFAULT_FAVORITE_ROUTES,
 )
 
+/** A place near the rider's home, as they named it; it never leaves the device except to look up the way. */
+export const useHomePlace = createPersistentStore<string | null>('smartbus:home-place', null)
+
 /** The boarding-help request this device sent, kept so it survives reloads. */
 export type AssistanceRequestRef = {
   id: number

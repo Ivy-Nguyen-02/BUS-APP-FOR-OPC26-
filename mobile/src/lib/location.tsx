@@ -1,7 +1,11 @@
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { AppState } from 'react-native'
 import * as Location from 'expo-location'
+import { Location as Next } from 'expo-location/next'
 import { USER_LOCATION, type LatLng } from '@/lib/bus-data'
 import { distanceMeters } from '@/lib/route-geometry'
+import { askPermissions } from './permissions'
+import { inAccessibilityMode } from './store'
 
 /** Nearby stops and trips are looked up again only after moving this far. */
 const MOVE_M = 40
@@ -40,14 +44,23 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       setGps((previous) => (previous && distanceMeters(previous, next) < MOVE_M ? previous : next))
       setLocating(false)
     }
+    let giveUp: ReturnType<typeof setTimeout> | undefined
     async function follow() {
       setLocating(true)
       try {
-        const { granted } = await Location.requestForegroundPermissionsAsync()
-        if (!granted || cancelled) return setLocating(false)
+        // The spoken mode asks once, with a warning: Android's question makes no sound.
+        if (inAccessibilityMode()) await askPermissions()
+        const { granted } = inAccessibilityMode() ? await Location.getForegroundPermissionsAsync() : await Location.requestForegroundPermissionsAsync()
+        if (cancelled) return
+        if (!granted) return setLocating(false)
+        // In the spoken mode askPermissions has seen to it. Asked again only when the rider presses the button.
+        if (!inAccessibilityMode() && !(await Location.hasServicesEnabledAsync())) await Next.enableLocationServices().catch(() => {})
+        if (cancelled) return
+        // Indoors a first fix may never come: stop holding the screen for it.
+        giveUp = setTimeout(() => setLocating(false), 12_000)
         const last = await Location.getLastKnownPositionAsync({ maxAge: 5 * 60_000, requiredAccuracy: 300 })
         if (last) moved(last)
-        const started = await Location.watchPositionAsync({ accuracy: Location.Accuracy.High, distanceInterval: 20, timeInterval: 5000 }, moved)
+        const started = await Location.watchPositionAsync({ accuracy: Location.Accuracy.High, distanceInterval: 20, timeInterval: 5000, mayShowUserSettingsDialog: false }, moved)
         if (cancelled) started.remove()
         else subscription = started
       } catch {
@@ -56,14 +69,24 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       }
     }
     void follow()
-    // Indoors a first fix may never come: stop holding the screen for it.
-    const giveUp = setTimeout(() => !cancelled && setLocating(false), 12_000)
     return () => {
       cancelled = true
       clearTimeout(giveUp)
       subscription?.remove()
     }
   }, [wanted, attempt])
+
+  // Allowed, or location turned on, in the phone's settings in the meantime.
+  const missing = wanted === 'gps' && !locating && gps === null
+  useEffect(() => {
+    if (!missing) return
+    const subscription = AppState.addEventListener('change', async (state) => {
+      if (state !== 'active') return
+      const { granted } = await Location.getForegroundPermissionsAsync()
+      if (granted && (await Location.hasServicesEnabledAsync())) setAttempt((n) => n + 1)
+    })
+    return () => subscription.remove()
+  }, [missing])
 
   const useSample = useCallback(() => {
     setWanted('sample')

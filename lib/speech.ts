@@ -1,11 +1,12 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { CUE, longestReadingMs, type DialogueVoice } from './boarding-dialogue'
+import { ECHO_MS, RESUME_MS, TALKING_MS, interrupts, riderWords } from './barge-in'
+import { CUE, longestReadingMs, type DialogueVoice, type Overheard } from './boarding-dialogue'
 import { SAY } from './guide-script'
 import { SPEECH_RATES, type SpeechRate } from './speech-text'
 import { holdNativeMic, nativeMic } from './native-mic'
-import { clipPath, toClips } from './voice-clips'
+import { WARM_MS, WARM_PATH, clipPath, toClips } from './voice-clips'
 
 export * from './speech-text'
 
@@ -47,6 +48,22 @@ export function isSpeaking() {
 /** True when the browser can play the app's voice at all. */
 export function canSpeak() {
   return typeof window !== 'undefined' && 'Audio' in window
+}
+
+// Neither the app's voice nor a Vietnamese one of the browser could be played.
+let mute = false
+function setMute(next: boolean) {
+  if (mute === next) return
+  mute = next
+  captionListeners.forEach((listener) => listener())
+}
+/** True while the app cannot be heard, so that a screen reader has to say what it says. */
+export function useVoiceMute() {
+  return useSyncExternalStore(
+    subscribeCaption,
+    () => mute || !canSpeak(),
+    () => false,
+  )
 }
 
 /** Vibrate on phones that can: a short tap for a press, a pattern for an event the rider must not miss. */
@@ -121,6 +138,43 @@ export function stopSpeaking() {
 
 let speaking = false
 
+/** The rider is talking over the voice, which waits for what they say. */
+let paused = false
+/** The sentence that already stopped for nothing. */
+let stoppedInVain = 0
+/** Clips read a moment ago, whose sound may still come back through the microphone. */
+let read: { text: string; endedAt: number }[] = []
+
+/** What the microphone may be hearing of the app's own voice. */
+function justRead() {
+  const now = Date.now()
+  read = read.filter((clip) => now - clip.endedAt < ECHO_MS)
+  return read
+    .map(({ text, endedAt }) => {
+      if (endedAt !== Infinity || !player || !Number.isFinite(player.duration)) return text
+      // Of the clip being read, only what has been said by now.
+      const words = text.split(' ')
+      return words.slice(0, Math.ceil((words.length * player.currentTime) / player.duration) + 2).join(' ')
+    })
+    .join(' ')
+}
+
+function pauseReading() {
+  if (!speaking || paused) return
+  paused = true
+  player?.pause()
+  if ('speechSynthesis' in window) window.speechSynthesis.pause()
+}
+
+function resumeReading() {
+  if (!paused) return
+  paused = false
+  stoppedInVain = current
+  if (!speaking) return
+  if (player?.src && !player.ended) player.play().catch(() => interrupt?.())
+  if ('speechSynthesis' in window) window.speechSynthesis.resume()
+}
+
 /** How long the first words may take before the browser's own Vietnamese voice is tried. */
 const LOAD_TIMEOUT_MS = 6000
 const KEPT_CLIPS = 40
@@ -187,12 +241,31 @@ function loadClip(clip: string, personal: boolean) {
   return url
 }
 
+/** Keeps the server's voice awake while a screen that talks is open. `first` is what will be said first, loaded at once. */
+export function useVoiceReady(first?: () => string) {
+  const opening = useRef(first)
+  useEffect(() => {
+    const wake = () => {
+      if (!document.hidden) void fetch(WARM_PATH).catch(() => {})
+    }
+    wake()
+    for (const clip of toClips(opening.current?.() ?? '')) loadClip(clip, false).catch(() => {})
+    const timer = setInterval(wake, WARM_MS)
+    document.addEventListener('visibilitychange', wake)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', wake)
+    }
+  }, [])
+}
+
 /** Plays one clip. False when the browser refuses to. */
 function playClip(url: string) {
   return new Promise<boolean>((resolve) => {
     const audio = getPlayer()
+    let putBack = false
     const finish = (ok: boolean) => {
-      audio.onended = audio.onerror = null
+      audio.onended = audio.onerror = audio.onpause = null
       interrupt = null
       resolve(ok)
     }
@@ -203,7 +276,14 @@ function playClip(url: string) {
     audio.defaultPlaybackRate = audio.playbackRate = rate
     audio.onended = () => finish(true)
     audio.onerror = () => finish(false)
-    audio.play().catch(() => finish(false))
+    // Some phones silence the page while they listen. The voice matters more: go on, and stay deaf while it speaks.
+    audio.onpause = () => {
+      if (paused || audio.ended || putBack) return
+      putBack = true
+      canHearWhileSpeaking = false
+      audio.play().catch(() => finish(false))
+    }
+    if (!paused) audio.play().catch(() => !paused && !putBack && finish(false))
   })
 }
 
@@ -222,7 +302,12 @@ async function readClips(clips: string[], id: number, personal: boolean) {
     const ready = await url.catch(() => null)
     if (id !== current) return
     if (!ready) return readWithBrowserVoice(clips.slice(i).join(' '), id)
-    if (!(await playClip(ready)) || id !== current) return
+    const entry = { text: clip, endedAt: Infinity }
+    read.push(entry)
+    const played = await playClip(ready)
+    entry.endedAt = Date.now()
+    if (!played || id !== current) return
+    setMute(false)
   }
 }
 
@@ -231,19 +316,27 @@ function readWithBrowserVoice(text: string, id: number) {
   return new Promise<void>((resolve) => {
     const synth = 'speechSynthesis' in window ? window.speechSynthesis : null
     const voice = synth?.getVoices().find((v) => v.lang.toLowerCase().startsWith('vi'))
+    if (!voice) setMute(true)
     if (!synth || !voice || id !== current) return resolve()
     const utterance = new SpeechSynthesisUtterance(text)
     utterance.lang = 'vi-VN'
     utterance.voice = voice
     utterance.rate = rate
-    utterance.onend = utterance.onerror = () => resolve()
-    interrupt = resolve
+    const entry = { text, endedAt: Infinity }
+    read.push(entry)
+    interrupt = () => {
+      entry.endedAt = Date.now()
+      resolve()
+    }
+    utterance.onend = utterance.onerror = interrupt
     synth.speak(utterance)
   })
 }
 
 function silence() {
   if (typeof window === 'undefined') return
+  if (paused && 'speechSynthesis' in window) window.speechSynthesis.resume()
+  paused = false
   player?.pause()
   if ('speechSynthesis' in window) window.speechSynthesis.cancel()
   interrupt?.()
@@ -251,7 +344,7 @@ function silence() {
 }
 
 type RecognitionResultEvent = {
-  results: ArrayLike<ArrayLike<{ transcript: string }>>
+  results: ArrayLike<ArrayLike<{ transcript: string; confidence?: number }> & { isFinal?: boolean }>
   /** The first result that is new, when listening goes on after an answer. */
   resultIndex?: number
 }
@@ -288,6 +381,12 @@ function startListening(recognition: Recognition) {
   else recognition.start()
 }
 
+/** Chrome on Android marks results as final while the rider is still talking, but is not confident of them. */
+function isInterim(result: { isFinal?: boolean } & ArrayLike<{ confidence?: number }>) {
+  const onPhone = (navigator as Navigator & { userAgentData?: { mobile: boolean } }).userAgentData?.mobile
+  return result.isFinal === false || (onPhone === true && result[0]?.confidence === 0)
+}
+
 /** Whether this browser can hear the rider at all. */
 export const canListen = () => getRecognitionCtor() !== null
 
@@ -296,10 +395,22 @@ export const canListen = () => getRecognitionCtor() !== null
 export type VoiceControlState = 'off' | 'listening' | 'speaking' | 'unsupported' | 'denied' | 'offline'
 
 /**
- * Keeps listening while `enabled`. It is deaf while the app itself speaks, so it never obeys its own voice, and while
- * the boarding dialogue listens for itself; it starts again whenever the browser ends the session.
+ * Chrome and its relatives keep playing while they listen. Safari does not: on an iPhone the microphone also takes back
+ * the sound that plays with the ring switch on silent. There the voice is stopped with a touch.
  */
-export function useVoiceControl(enabled: boolean, onHeard: (text: string) => void): VoiceControlState {
+let canHearWhileSpeaking = typeof navigator !== 'undefined' && 'userAgentData' in navigator
+
+/** While the boarding question is read, it alone gets what the rider says. */
+let overhear: { isAnswer: (heard: string) => boolean; answer: (heard: Overheard) => void; cancel: () => void } | null = null
+/** Ends the session that listens during the voice, before another one starts. */
+let endOverhearing: (() => void) | null = null
+
+/**
+ * Keeps listening while `enabled`, and starts again whenever the browser ends the session. It leaves the microphone to the
+ * boarding dialogue when that listens for itself. With `interrupt` the rider can talk over the voice: it stops as soon as
+ * they start, and reads on when they wanted nothing. Otherwise it is deaf while the app speaks.
+ */
+export function useVoiceControl(enabled: boolean, onHeard: (text: string) => void, { interrupt: canInterrupt = false } = {}): VoiceControlState {
   const [state, setState] = useState<VoiceControlState>('off')
   const handler = useRef(onHeard)
   useEffect(() => {
@@ -310,6 +421,11 @@ export function useVoiceControl(enabled: boolean, onHeard: (text: string) => voi
     if (!enabled) return
     const Ctor = getRecognitionCtor()
     let session: Recognition | null = null
+    /** The app spoke during this session, so it may have heard the app's own voice. */
+    let overVoice = false
+    let resumeTimer: ReturnType<typeof setTimeout> | undefined
+    /** Until then the rider is taken to be talking over the voice. */
+    let talkingUntil = 0
     let nextTry = 0
     let retryMs = 0
     let refused = false
@@ -324,23 +440,55 @@ export function useVoiceControl(enabled: boolean, onHeard: (text: string) => voi
     function end() {
       const old = session
       session = null
+      overVoice = false
+      talkingUntil = 0
       nextTry = Date.now() + 300
       old?.abort()
+    }
+
+    function resumeAfter(ms: number) {
+      clearTimeout(resumeTimer)
+      resumeTimer = setTimeout(resumeReading, ms)
+    }
+
+    /** Words heard while the app speaks, or that began then. */
+    function heardOverVoice(heard: string, final: boolean) {
+      const words = riderWords(heard, justRead())
+      if (overhear) {
+        // Without the app's own words nothing is left of a plain "có": then it is asked for after the tone.
+        const sure = words.text !== '' && overhear.isAnswer(words.text)
+        if (final && (sure || overhear.isAnswer(heard))) overhear.answer({ text: sure ? words.text : heard, sure })
+        return
+      }
+      if (held) return
+      const talking = Date.now() < talkingUntil
+      if (!talking && !interrupts(words, stoppedInVain === current)) return
+      pauseReading()
+      talkingUntil = final ? 0 : Date.now() + TALKING_MS
+      resumeAfter(final ? RESUME_MS : TALKING_MS)
+      if (final && words.text) handler.current(words.text)
     }
 
     function begin(Recogniser: RecognitionCtor) {
       const mine = new Recogniser()
       mine.lang = 'vi-VN'
       mine.continuous = true
-      mine.interimResults = false
+      mine.interimResults = canInterrupt && canHearWhileSpeaking
       mine.maxAlternatives = 1
       mine.onresult = (event) => {
-        if (session !== mine || speaking) return
+        if (session !== mine || (speaking && !overVoice)) return
         retryMs = 0
+        let soFar = ''
         for (let i = event.resultIndex ?? 0; i < event.results.length; i++) {
           const text = event.results[i]?.[0]?.transcript?.trim()
-          if (text) handler.current(text)
+          if (!text) continue
+          if (isInterim(event.results[i])) soFar += ` ${text}`
+          else if (overVoice) heardOverVoice(text, true)
+          else handler.current(text)
+          // Obeying it may have closed this session.
+          if (session !== mine) return
         }
+        if (soFar && overVoice) heardOverVoice(soFar.trim(), false)
       }
       mine.onerror = ({ error }) => {
         if (session !== mine) return
@@ -378,19 +526,28 @@ export function useVoiceControl(enabled: boolean, onHeard: (text: string) => voi
     function tick() {
       if (!Ctor) return setState('unsupported')
       if (refused) return
-      if (speaking || held || answering || document.hidden) {
+      const duringVoice = canInterrupt && canHearWhileSpeaking && speaking && (!held || overhear !== null)
+      if (answering || document.hidden || ((speaking || held) && !duringVoice)) {
         if (session) end()
-        if (speaking) setState('speaking')
+      } else if (session && overVoice && !speaking && Date.now() >= talkingUntil) {
+        // Start afresh after a sentence, so that its end is not taken for the rider.
+        end()
       } else if (!session && micReady && Date.now() >= nextTry) begin(Ctor)
+      if (session && speaking) overVoice = true
+      if (speaking) setState('speaking')
     }
+    endOverhearing = end
     const timer = setInterval(tick, 150)
     return () => {
       clearInterval(timer)
+      clearTimeout(resumeTimer)
+      resumeReading()
+      endOverhearing = null
       end()
       mic.release()
       setState('off')
     }
-  }, [enabled])
+  }, [enabled, canInterrupt])
 
   return state
 }
@@ -473,9 +630,31 @@ export const dialogueVoice: DialogueVoice = {
         },
       })
     }),
+  ask: (text, isAnswer) =>
+    new Promise((resolve) => {
+      const finish = (heard: Overheard | null) => {
+        clearTimeout(timer)
+        overhear = null
+        endOverhearing?.()
+        resolve(heard)
+      }
+      const timer = setTimeout(() => finish(null), longestReadingMs(text))
+      overhear = {
+        isAnswer,
+        answer: (heard) => {
+          stopSpeaking()
+          finish(heard)
+        },
+        cancel: () => finish(null),
+      }
+      say(text, { onEnd: () => finish(null) })
+    }),
   cue: playCue,
   listen: listenOnce,
-  stopListening: () => answering?.abort(),
+  stopListening() {
+    overhear?.cancel()
+    answering?.abort()
+  },
 }
 
 /**

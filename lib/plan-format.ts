@@ -14,15 +14,18 @@ export function metersLabel(meters: number) {
   return `${(meters / 1000).toFixed(1).replace('.', ',')} km`
 }
 
-/** The option as steps a person follows, in order. */
-export function planSteps(option: PlanOption, destination: string): GuideStep[] {
+/** What the voice guide calls a stop: its name alone. Some are named only by a house number, which says nothing without the street. */
+export const stopLabel = (stop: { name: string; street?: string | null }) => (/^\d+$/.test(stop.name.trim()) && stop.street ? stop.street : stop.name)
+
+/** The option as steps a person follows, in order. `streets` adds the address of each stop and how far it is as the crow flies, for those who see the map; the voice guide knows the way on foot. */
+export function planSteps(option: PlanOption, destination: string, { streets }: { streets: boolean }): GuideStep[] {
   const steps: GuideStep[] = []
   option.legs.forEach((leg, i) => {
     const walk = option.walkMeters[i === 0 ? 0 : 1]
-    const where = `trạm ${leg.from.name}${leg.from.street ? `, ${leg.from.street}` : ''}`
-    if (i === 0) steps.push({ kind: 'walk', text: `Đi bộ ${metersLabel(walk)} đến ${where}.` })
+    const where = streets && leg.from.street ? `trạm ${leg.from.name}, ${leg.from.street}` : `trạm ${stopLabel(leg.from)}`
+    if (i === 0) steps.push({ kind: 'walk', text: streets ? `Đi bộ ${metersLabel(walk)} đến ${where}.` : `Đi bộ đến ${where}.` })
     else steps.push({ kind: 'transfer', text: walk > 20 ? `Đổi xe: đi bộ ${metersLabel(walk)} đến ${where}.` : `Đổi xe ngay tại ${where}.` })
-    steps.push({ kind: 'bus', text: `Đón xe buýt số ${leg.route} hướng ${leg.headsign}, đi ${leg.stopCount} trạm, xuống tại trạm ${leg.to.name}.` })
+    steps.push({ kind: 'bus', text: `Đón xe buýt số ${leg.route} hướng ${leg.headsign}, đi ${leg.stopCount} trạm, xuống tại trạm ${stopLabel(leg.to)}.` })
   })
   const end = option.walkMeters[2]
   steps.push({ kind: 'arrive', text: end > 20 ? `Đi bộ ${metersLabel(end)} đến ${destination}.` : `Bạn đã đến ${destination}.` })
@@ -40,14 +43,14 @@ export function planToTrip(result: PlanResult): Trip | null {
     route: option.legs[0].route,
     fromStopId: option.legs[0].from.id,
     duration: `khoảng ${minutesLabel(option.totalMinutes)}`,
-    steps: planSteps(option, result.to.name),
+    steps: planSteps(option, result.to.name, { streets: false }),
     legs: option.legs.map((leg) => ({
       route: leg.route,
       direction: leg.direction,
       fromStopId: leg.from.id,
-      fromStopName: leg.from.name,
+      fromStopName: stopLabel(leg.from),
       toStopId: leg.to.id,
-      toStopName: leg.to.name,
+      toStopName: stopLabel(leg.to),
     })),
   }
 }

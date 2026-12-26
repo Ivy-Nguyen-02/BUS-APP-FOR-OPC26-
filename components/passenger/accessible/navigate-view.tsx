@@ -9,12 +9,14 @@ import { MicButton } from './mic-button'
 import { useVoiceInput } from './voice-input'
 
 type Props = {
+  /** Asks for a place near the rider's home, to be remembered. */
+  home: boolean
   /** Looks the place up and opens the trip, or says why there is none and returns that sentence. */
   onSearch: (place: string) => Promise<string | null>
   onBack: () => void
 }
 
-export function NavigateView({ onSearch, onBack }: Props) {
+export function NavigateView({ home, onSearch, onBack }: Props) {
   const { hears } = useVoiceInput()
   const [typed, setTyped] = useState('')
   const [notFound, setNotFound] = useState<string | null>(null)
@@ -25,16 +27,16 @@ export function NavigateView({ onSearch, onBack }: Props) {
   }
 
   // The microphone is on already, so the answer is heard as soon as the question has been read.
-  const ask = () => (hears ? speak(SAY.whereToOpen, { asks: 'place' }) : speak(SAY.whereToByHand))
+  const ask = () => (hears ? speak(home ? SAY.homeAsk : SAY.whereToOpen, { asks: 'place' }) : speak(home ? SAY.homeAskByHand : SAY.whereToByHand))
 
   useEffect(() => {
     ask()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [home])
 
   return (
     <div className="flex flex-1 flex-col">
-      <BackBar title="Dẫn đường" onBack={onBack} onRepeat={() => ask()} />
+      <BackBar title={home ? 'Nhà của bạn' : 'Dẫn đường'} onBack={onBack} onRepeat={() => ask()} />
 
       <div className="flex flex-1 flex-col items-center justify-center gap-5">
         <MicButton color="blue" />

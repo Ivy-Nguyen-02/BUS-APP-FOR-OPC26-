@@ -3,15 +3,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { BusFront, Gauge, Heart, House, Mic, MicOff, Navigation, Phone, Volume2 } from 'lucide-react'
 import { AccessibilityToggle } from '@/components/accessibility-toggle'
-import { HOME_TRIP, type Trip } from '@/lib/bus-data'
+import type { Trip } from '@/lib/bus-data'
 import { SAY } from '@/lib/guide-script'
-import { useEmergencyContact, useSpeechRatePreference } from '@/lib/persistent-store'
+import { useAssistanceRequest, useEmergencyContact, useHomePlace, useSpeechRatePreference } from '@/lib/persistent-store'
 import { findTripTo, tripFromHere, type Origin } from '@/lib/plan-client'
 import {
   SPEECH_RATE_LABEL,
   awaitsPlace,
+  canListen,
   buzz,
-  canSpeak,
   isSpeaking,
   prepareMicrophone,
   repeatLastMessage,
@@ -20,8 +20,11 @@ import {
   stopSpeaking,
   useSpokenCaption,
   useVoiceControl,
+  useVoiceMute,
+  useVoiceReady,
   type SpeechRate,
 } from '@/lib/speech'
+import { withdrawRequest } from '@/lib/use-assistance'
 import { useBack } from '@/lib/use-back'
 import { useNearby } from '@/lib/use-nearby'
 import { cn } from '@/lib/utils'
@@ -37,14 +40,18 @@ import { MIC_LABEL, VoiceInputContext, type HeardHandler } from './voice-input'
 type View =
   | { name: 'home' }
   | { name: 'favorites' }
-  | { name: 'navigate' }
-  | { name: 'arrivals' }
+  /** `home`: the place named is remembered as the rider's home. */
+  | { name: 'navigate'; home?: boolean }
+  /** `picked`: the stop chosen, when there are several around. */
+  | { name: 'arrivals'; picked: string | null }
   | { name: 'call-setup' }
   | { name: 'trip'; trip: Trip }
 
 function telHref(phone: string) {
   return `tel:${phone.replace(/[^\d+]/g, '')}`
 }
+
+const DIAL_MS = 5000
 
 /** After this many places in a row that were not found, the app stops asking: it may be hearing the street. */
 const MAX_MISSES = 2
@@ -55,7 +62,7 @@ export function AccessiblePassenger() {
   const [view, setView] = useState<View>({ name: 'home' })
   const [contact] = useEmergencyContact()
   const [rate, setRate] = useSpeechRatePreference()
-  const { here, fromGps, stops, locating, nothingNear } = useNearby()
+  const { here, fromGps, stops, locating, nothingNear, gps } = useNearby()
   const origin: Origin = { position: here, source: fromGps ? 'gps' : 'sample' }
   /** The rider is told once that a sample position is used. */
   const toldSample = useRef(false)
@@ -63,8 +70,34 @@ export function AccessiblePassenger() {
   const turn = useRef(0)
   const caption = useSpokenCaption()
   // What the voice says is not shown. Only without sound is it given to a screen reader, as the one way left to know it.
-  const [silent, setSilent] = useState(false)
-  useEffect(() => setSilent(!canSpeak()), [])
+  const silent = useVoiceMute()
+  const [home, setHome] = useHomePlace()
+
+  useVoiceReady(() => SAY.welcomeOpen(canListen()))
+  // A page opened with this mode on may not speak before it is touched.
+  const nothingSaid = useRef(true)
+  if (caption !== '') nothingSaid.current = false
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const greet = () => {
+      timer = setTimeout(() => nothingSaid.current && speak(SAY.welcomeOpen(canListen()), { asks: 'place' }), 400)
+    }
+    window.addEventListener('pointerup', greet, { once: true })
+    window.addEventListener('keyup', greet, { once: true })
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('pointerup', greet)
+      window.removeEventListener('keyup', greet)
+    }
+  }, [])
+
+  // Left over from a trip that ended with the page: no driver should look for this rider.
+  const [request, setRequest] = useAssistanceRequest()
+  useEffect(() => {
+    if (!request || view.name === 'trip') return
+    setRequest(null)
+    void withdrawRequest((path, init) => fetch(path, init), request)
+  }, [request, setRequest, view.name])
 
   useEffect(() => setSpeechRate(rate), [rate])
 
@@ -75,7 +108,7 @@ export function AccessiblePassenger() {
   const misses = useRef(0)
   const mic = useVoiceControl(micOn, (text) => {
     if (!screen.current?.(text)) void obey(text)
-  })
+  }, { interrupt: true })
   const hears = mic !== 'unsupported' && mic !== 'denied'
 
   // Said once, so a rider who cannot see knows why nothing answers.
@@ -100,6 +133,12 @@ export function AccessiblePassenger() {
     speak(SAY.whereToOpen, { asks: 'place', remember: false })
   }
 
+  /** One step back: from the buses at a stop to the list of stops, otherwise to the main screen. */
+  function goBack() {
+    if (view.name === 'arrivals' && view.picked !== null) setView({ name: 'arrivals', picked: null })
+    else goHome()
+  }
+
   function goHome() {
     turn.current++
     setView({ name: 'home' })
@@ -107,11 +146,11 @@ export function AccessiblePassenger() {
     speak(SAY.home, { asks: 'place' })
   }
 
-  function openTrip(trip: Trip) {
+  function openTrip(trip: Trip, opening = '') {
     setView({ name: 'trip', trip })
-    const sample = origin.source === 'sample' && !toldSample.current ? `${SAY.sampleLocation} ` : ''
+    const sample = origin.source === 'sample' && !toldSample.current ? `${SAY.sampleTrip(nothingNear)} ` : ''
     if (sample) toldSample.current = true
-    speak(sample + SAY.trip(trip))
+    speak(opening + sample + SAY.trip(trip))
   }
 
   /** A favourite trip, from where the rider is now. */
@@ -122,6 +161,16 @@ export function AccessiblePassenger() {
     if (mine !== turn.current) return
     if (found.trip) openTrip(found.trip)
     else speak(found.message)
+  }
+
+  /** Home is a place the rider names once. */
+  async function goHomeToRest() {
+    if (home) return void (await goTo(home))
+    askHome()
+  }
+
+  function askHome() {
+    setView({ name: 'navigate', home: true })
   }
 
   /**
@@ -135,7 +184,9 @@ export function AccessiblePassenger() {
     if (mine !== turn.current) return null
     if (found.trip) {
       misses.current = 0
-      openTrip(found.trip)
+      const isHome = !quiet && view.name === 'navigate' && view.home === true
+      if (isHome) setHome(place.trim())
+      openTrip(found.trip, isHome ? `${SAY.homeSaved(place)} ` : '')
       return null
     }
     if (!quiet) speak(found.message, { asks: ++misses.current < MAX_MISSES ? 'place' : undefined })
@@ -150,18 +201,22 @@ export function AccessiblePassenger() {
     setView({ name: 'navigate' })
   }
 
+  const dialTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   function callContact() {
+    if (!contact && guiding.current) return speak(SAY.contactMissingNow)
     if (!contact) {
       setView({ name: 'call-setup' })
       speak(SAY.contactMissing)
       return
     }
-    speak(SAY.calling(contact.name), {
-      personal: true,
-      onEnd: () => {
-        window.location.href = telHref(contact.phone)
-      },
-    })
+    const dial = () => {
+      clearTimeout(dialTimer.current)
+      window.location.href = telHref(contact.phone)
+    }
+    speak(SAY.calling(contact.name), { personal: true, onEnd: dial })
+    // Also when the guide cuts in on that sentence.
+    clearTimeout(dialTimer.current)
+    dialTimer.current = setTimeout(dial, DIAL_MS)
   }
 
   function changeRate(next: SpeechRate) {
@@ -170,25 +225,27 @@ export function AccessiblePassenger() {
     speak(SAY.rate[next], { remember: false })
   }
 
-  useBack(view.name === 'home' ? null : view.name, goHome, '/hanh-khach')
+  useBack(view.name === 'home' ? null : view.name === 'arrivals' && view.picked !== null ? 'buses' : view.name, goBack, '/hanh-khach')
 
   async function obey(text: string) {
     const command = interpretHeard(text, awaitsPlace())
     // Not for the app: people talking nearby get no answer.
     if (!command) return
     // During a trip nothing said nearby may end it; only "quay lại" does.
-    if (guiding.current && (command.kind === 'home' || command.kind === 'favorites' || command.kind === 'go')) {
+    if (guiding.current && (command.kind === 'home' || command.kind === 'set-home' || command.kind === 'favorites' || command.kind === 'go')) {
       if (command.kind !== 'go' || command.sure) speak(SAY.stillGuiding, { remember: false })
       return
     }
     if (command.kind !== 'go' || command.sure) buzz()
     switch (command.kind) {
       case 'back':
-        return goHome()
+        return goBack()
       case 'home':
-        return openFavorite(HOME_TRIP)
+        return goHomeToRest()
+      case 'set-home':
+        return askHome()
       case 'arrivals':
-        return setView({ name: 'arrivals' })
+        return setView({ name: 'arrivals', picked: null })
       case 'favorites':
         return openFavorites()
       case 'call':
@@ -202,6 +259,7 @@ export function AccessiblePassenger() {
       case 'thanks':
         return speak(SAY.thanks, { remember: false })
       case 'quiet':
+        clearTimeout(dialTimer.current)
         return stopSpeaking()
       case 'faster':
         return changeRate(RATE_ORDER[Math.min(RATE_ORDER.indexOf(rate) + 1, RATE_ORDER.length - 1)])
@@ -231,7 +289,7 @@ export function AccessiblePassenger() {
                 <BigButton color="yellow" icon={Heart} label="Yêu thích" hint="Lộ trình yêu thích. Chọn bằng giọng nói theo số." onClick={openFavorites} />
               </li>
               <li>
-                <BigButton color="green" icon={House} label="Về nhà" hint="Tìm đường về nhà." onClick={() => void openFavorite(HOME_TRIP)} />
+                <BigButton color="green" icon={House} label="Về nhà" hint="Tìm đường về nhà." onClick={() => void goHomeToRest()} />
               </li>
               <li>
                 <BigButton color="blue" icon={Navigation} label="Dẫn đường" hint="Dẫn đường đến địa điểm mới bằng giọng nói." onClick={openNavigate} />
@@ -242,11 +300,11 @@ export function AccessiblePassenger() {
                   icon={BusFront}
                   label="Xe sắp đến"
                   hint="Nghe các xe buýt sắp đến trạm gần nhất và chọn xe để theo dõi."
-                  onClick={() => setView({ name: 'arrivals' })}
+                  onClick={() => setView({ name: 'arrivals', picked: null })}
                 />
               </li>
               <li>
-                <BigButton color="purple" icon={Volume2} label="Trợ giúp" hint="Nghe vị trí từng nút và cách ra lệnh bằng giọng nói." onClick={() => speak(hears ? SAY.helpOpen : SAY.help)} />
+                <BigButton color="purple" icon={Volume2} label="Trợ giúp" hint="Nghe vị trí từng nút và cách ra lệnh bằng giọng nói." onClick={() => speak(hears ? SAY.helpOpen : SAY.helpByHand)} />
               </li>
               <li>
                 <BigButton
@@ -304,9 +362,9 @@ export function AccessiblePassenger() {
         )}
 
         {view.name === 'favorites' && <FavoritesView onSelect={(trip) => void openFavorite(trip)} onBack={goHome} />}
-        {view.name === 'navigate' && <NavigateView onSearch={goTo} onBack={goHome} />}
-        {view.name === 'arrivals' && <ArrivalsView stop={stops[0]} fromGps={fromGps} locating={locating} nothingNear={nothingNear} onFollow={openTrip} onBack={goHome} />}
-        {view.name === 'trip' && <TripView trip={view.trip} onBack={goHome} />}
+        {view.name === 'navigate' && <NavigateView home={view.home === true} onSearch={goTo} onBack={goBack} />}
+        {view.name === 'arrivals' && <ArrivalsView stops={stops} here={here} fromGps={fromGps} locating={locating} nothingNear={nothingNear} picked={view.picked} onPick={(picked) => setView({ name: 'arrivals', picked })} onFollow={openTrip} onBack={goBack} />}
+        {view.name === 'trip' && <TripView trip={view.trip} gps={gps} locating={locating} onBack={goHome} />}
         {view.name === 'call-setup' && <CallSetupView onDone={goHome} onBack={goHome} />}
       </main>
 

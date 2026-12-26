@@ -8,6 +8,8 @@ type VoiceInput = {
   state: VoiceControlState
   /** True when the microphone is on all the time. False where the rider presses a button to speak. */
   hears: boolean
+  /** False when the rider cannot speak to the app at all: no permission, or no Vietnamese on the phone. */
+  speaks: boolean
   /** Cuts in on the voice so the rider can speak at once. */
   onMic: () => void
   screen: RefObject<HeardHandler | null>

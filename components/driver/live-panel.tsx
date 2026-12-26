@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import { CameraOff, Check, Eye, Loader2, TriangleAlert, UsersRound } from 'lucide-react'
 import { acknowledgeAssistance } from '@/app/tai-xe/actions'
 import { CROWD_LABEL } from '@/lib/crowd'
@@ -57,12 +57,23 @@ function OnboardLoad({ vehicle }: { vehicle: LiveVehicle | undefined }) {
   )
 }
 
-function AssistanceList({ requests }: { requests: AssistanceRequestView[] }) {
+/** Vibrates when a rider asks for help, because the driver is not looking at the screen. */
+export function useAssistanceAlert(requests: AssistanceRequestView[]) {
+  const known = useRef(new Set<number>())
+  useEffect(() => {
+    const fresh = requests.filter((r) => r.status === 'pending' && !known.current.has(r.id))
+    for (const r of fresh) known.current.add(r.id)
+    if (fresh.length > 0 && 'vibrate' in navigator) navigator.vibrate([300, 150, 300])
+  }, [requests])
+}
+
+export function AssistanceList({ requests }: { requests: AssistanceRequestView[] }) {
   const [pending, startTransition] = useTransition()
   const [busyId, setBusyId] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  if (requests.length === 0) return null
+  // The box itself stays, so that a screen reader hears of the first request too.
+  if (requests.length === 0) return <div role="status" />
 
   function acknowledge(id: number) {
     setBusyId(id)
@@ -75,8 +86,8 @@ function AssistanceList({ requests }: { requests: AssistanceRequestView[] }) {
   }
 
   return (
-    <section aria-labelledby="assistance-title" className="overflow-hidden rounded-2xl border-2 border-orange-400 bg-white">
-      <h2 id="assistance-title" className="flex items-center gap-2 bg-orange-100 px-4 py-2 text-sm font-bold text-orange-900">
+    <section role="status" aria-label="Hành khách khiếm thị cần hỗ trợ lên xe" className="overflow-hidden rounded-2xl border-2 border-orange-400 bg-white">
+      <h2 className="flex items-center gap-2 bg-orange-100 px-4 py-2 text-sm font-bold text-orange-900">
         <Eye className="size-4" aria-hidden="true" />
         Hành khách khiếm thị cần hỗ trợ lên xe
       </h2>
@@ -84,7 +95,7 @@ function AssistanceList({ requests }: { requests: AssistanceRequestView[] }) {
         {requests.map((r) => (
           <li key={r.id} className="flex items-center gap-3 px-4 py-2.5">
             <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold">{r.stopName}</p>
+              <p className="font-semibold leading-snug">{r.stopName}</p>
               <p className="text-xs text-muted-foreground">Gửi {minutesAgo(r.createdAt)}</p>
             </div>
             {r.status === 'acknowledged' ? (
@@ -111,11 +122,6 @@ function AssistanceList({ requests }: { requests: AssistanceRequestView[] }) {
   )
 }
 
-export function LivePanel({ vehicle, assistance }: { vehicle: LiveVehicle | undefined; assistance: AssistanceRequestView[] }) {
-  return (
-    <div className="flex flex-col gap-3">
-      <AssistanceList requests={assistance} />
-      <OnboardLoad vehicle={vehicle} />
-    </div>
-  )
+export function LivePanel({ vehicle }: { vehicle: LiveVehicle | undefined }) {
+  return <OnboardLoad vehicle={vehicle} />
 }

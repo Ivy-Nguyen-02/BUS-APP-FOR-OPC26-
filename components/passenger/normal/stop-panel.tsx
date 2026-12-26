@@ -2,11 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, BellRing, BusFront, ChevronRight, Loader2, MapPin, Volume2, VolumeX } from 'lucide-react'
-import { etaLabel, lineArrivals, type Arrival } from '@/lib/live-arrivals'
+import { atStop } from '@/lib/guide-script'
+import { etaLabel, isCityTrip, lineArrivals, type Arrival } from '@/lib/live-arrivals'
 import { speak, stopSpeaking } from '@/lib/speech'
 import type { LoadedStation } from '@/lib/use-stations'
 import { cn } from '@/lib/utils'
+import type { WalkTo } from '@/lib/use-walk-route'
 import { RouteBadge } from './route-badge'
+import { WalkPanel } from './walk-panel'
 
 const BUSES_PER_ROUTE = 3
 
@@ -16,6 +19,8 @@ type Props = {
   /** It could not be loaded; it is being tried again. */
   failed: boolean
   now: number | null
+  walk: WalkTo | null
+  onWalk: () => void
   onClose: () => void
   onTrack: (stationId: string, lineKey: string) => void
 }
@@ -25,7 +30,7 @@ function distanceLabel(meters: number) {
 }
 
 /** One stop: every route calling there, with the buses on their way under each, and an alert when one is close. */
-export function StopPanel({ loaded, failed, now, onClose, onTrack }: Props) {
+export function StopPanel({ loaded, failed, now, walk, onWalk, onClose, onTrack }: Props) {
   const [sound, setSound] = useState(true)
   const alerted = useRef(new Set<string>())
 
@@ -45,7 +50,7 @@ export function StopPanel({ loaded, failed, now, onClose, onTrack }: Props) {
     if (fresh.length === 0) return
     for (const a of fresh) alerted.current.add(a.tripKey)
     navigator.vibrate?.([200, 100, 200])
-    if (sound) speak(`Xe buýt số ${[...new Set(fresh.map((a) => a.route))].join(', số ')} sắp đến trạm ${name.replace(/^Trạm /, '')}.`, { remember: false })
+    if (sound) speak(`${fresh.every((a) => isCityTrip(a.tripKey)) ? 'Xe' : 'Theo mô phỏng, xe'} số ${[...new Set(fresh.map((a) => a.route))].join(', số ')} sắp tới ${atStop(name)}.`, { remember: false })
     // The key holds every bus close to the stop.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [alertKey])
@@ -86,6 +91,8 @@ export function StopPanel({ loaded, failed, now, onClose, onTrack }: Props) {
           {sound ? <Volume2 className="size-5" aria-hidden="true" /> : <VolumeX className="size-5" aria-hidden="true" />}
         </button>
       </div>
+
+      {loaded && <WalkPanel walk={walk} stopName={name} onToggle={onWalk} />}
 
       <div role="status">
         {close.length > 0 && (

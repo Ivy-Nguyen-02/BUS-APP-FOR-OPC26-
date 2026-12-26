@@ -1,5 +1,5 @@
 import type { NextRequest } from 'next/server'
-import { readAloud } from '@/lib/server/voice'
+import { readAloud, warmUp } from '@/lib/server/voice'
 import { MAX_CLIP_CHARS } from '@/lib/voice-clips'
 
 async function clip(text: unknown, keep: boolean) {
@@ -14,8 +14,12 @@ async function clip(text: unknown, keep: boolean) {
   }
 }
 
-/** One sentence read in Vietnamese, as MP3: ?text=. The same text always sounds the same, so it is cached for good. */
+/** One sentence read in Vietnamese, as MP3: ?text=. With ?warm it only gets the voice ready. The same text always sounds the same, so it is cached for good. */
 export async function GET(request: NextRequest) {
+  if (request.nextUrl.searchParams.has('warm')) {
+    const ok = await warmUp().then(() => true, (error) => void console.error('[voice]', error))
+    return new Response(null, { status: ok ? 204 : 503, headers: { 'Cache-Control': 'no-store' } })
+  }
   const mp3 = await clip(request.nextUrl.searchParams.get('text'), true)
   if (mp3 instanceof Response) return mp3
   const headers = { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=31536000, s-maxage=31536000, immutable', 'Accept-Ranges': 'bytes' }

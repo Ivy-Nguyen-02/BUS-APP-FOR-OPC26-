@@ -7,7 +7,7 @@ const isProduction = process.env.EAS_BUILD_PROFILE === 'production'
 const config: ExpoConfig = {
   name: 'SmartBus',
   slug: 'smartbus',
-  version: '0.2.0',
+  version: '0.3.3',
   platforms: ['android'],
   orientation: 'portrait',
   userInterfaceStyle: 'light',
@@ -17,7 +17,7 @@ const config: ExpoConfig = {
     // Không đổi được nữa sau khi đã đưa lên Google Play.
     package: 'com.smartbus.passenger',
     // Tăng mỗi lần phát hành, để Android nhận ra bản mới.
-    versionCode: 2,
+    versionCode: 6,
     adaptiveIcon: {
       backgroundColor: '#008c45',
       foregroundImage: './assets/adaptive-foreground.png',
@@ -35,7 +35,8 @@ const config: ExpoConfig = {
     'expo-asset',
     ['expo-splash-screen', { backgroundColor: '#008c45', image: './assets/splash.png', imageWidth: 160 }],
     ['expo-build-properties', { android: { usesCleartextTraffic: !isProduction, buildArchs: ['arm64-v8a', 'armeabi-v7a'] } }],
-    ['expo-location', { locationWhenInUsePermission: 'SmartBus dùng vị trí để tìm trạm xe buýt gần bạn.' }],
+    // Thông báo thường trực giữ app chạy khi tắt màn hình, chỉ trong lúc theo một chuyến (src/lib/trip-service.ts).
+    ['expo-location', { locationWhenInUsePermission: 'SmartBus dùng vị trí để tìm trạm xe buýt gần bạn.', isAndroidForegroundServiceEnabled: true, androidForegroundServiceIcon: './assets/adaptive-foreground.png' }],
     ['expo-speech-recognition', { microphonePermission: 'SmartBus dùng micro để nghe lệnh của bạn.', speechRecognitionPermission: 'SmartBus nhận giọng nói để tìm đường.' }],
     '@maplibre/maplibre-react-native',
   ],

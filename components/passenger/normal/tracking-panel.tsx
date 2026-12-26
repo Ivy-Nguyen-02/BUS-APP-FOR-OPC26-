@@ -10,7 +10,9 @@ import type { LoadedStation } from '@/lib/use-stations'
 import { speak } from '@/lib/speech'
 import { cn } from '@/lib/utils'
 import { BoardingPassDialog } from '../boarding-pass-dialog'
+import type { WalkTo } from '@/lib/use-walk-route'
 import { RouteBadge } from './route-badge'
+import { WalkPanel } from './walk-panel'
 
 export type Tracking = { stationId: string; lineKey: string }
 
@@ -18,6 +20,8 @@ type Props = {
   loaded: LoadedStation
   lineKey: string
   now: number
+  walk: WalkTo | null
+  onWalk: () => void
   onStop: () => void
   onViewRoute: (route: string) => void
 }
@@ -27,7 +31,7 @@ type Boarding = 'idle' | 'sending' | 'boarding' | 'cancelling' | 'failed' | 'can
 /** Buses this rider said they board. Kept while the panel is closed, so that opening it again does not count them twice. */
 const boarded = new Set<string>()
 
-export function TrackingPanel({ loaded, lineKey, now, onStop, onViewRoute }: Props) {
+export function TrackingPanel({ loaded, lineKey, now, walk, onWalk, onStop, onViewRoute }: Props) {
   const { station } = loaded
   const line = loaded.lines.find((p) => p.key === lineKey)
   const arrival = line ? lineArrivals(line, station.id, now)[0] : undefined
@@ -193,6 +197,10 @@ export function TrackingPanel({ loaded, lineKey, now, onStop, onViewRoute }: Pro
             {qr.status === 'signed-out' ? 'Đăng nhập để mã QR tự mở khi xe đến' : 'Liên kết CCCD để mã QR tự mở khi xe đến'}
           </Link>
         )}
+
+        <div className="mt-2">
+          <WalkPanel walk={walk} stopName={station.name} onToggle={onWalk} />
+        </div>
 
         <div className="mt-2 grid grid-cols-2 gap-2">
           <button

@@ -4,7 +4,7 @@ import { createLucideIcon } from 'lucide-react'
 import { BLIND_ICON } from '@/lib/blind-icon'
 import { useAccessibilityMode } from '@/lib/persistent-store'
 import { SAY } from '@/lib/guide-script'
-import { canListen, speak, stopSpeaking } from '@/lib/speech'
+import { canListen, speak } from '@/lib/speech'
 import { cn } from '@/lib/utils'
 
 const BlindIcon = createLucideIcon('blind', BLIND_ICON)
@@ -23,7 +23,7 @@ export function AccessibilityToggle({ className, compact }: Props) {
     if (next) {
       speak(SAY.welcomeOpen(canListen()), { asks: 'place' })
     } else {
-      stopSpeaking()
+      speak(SAY.modeOff, { remember: false })
     }
   }
 

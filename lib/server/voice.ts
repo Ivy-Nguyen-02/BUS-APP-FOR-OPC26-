@@ -1,7 +1,8 @@
 import 'server-only'
+import { createHash } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { Worker } from 'node:worker_threads'
-import { Mp3Encoder } from '@breezystack/lamejs'
 import { toReadableText } from './readable-text'
 
 // The app's own Vietnamese voice. The model and its licences are described in data/voice/README.md.
@@ -39,7 +40,7 @@ function getWorker() {
   // Start a new one next time instead of failing for good.
   const stop = (error: Error) => {
     if (worker !== started) return
-    worker = null
+    worker = warm = null
     for (const job of jobs.values()) job.failed(error)
     jobs.clear()
   }
@@ -89,7 +90,9 @@ function pace({ samples, sampleRate }: Speech, text: string): Speech {
   return { samples: paced, sampleRate }
 }
 
-function toMp3({ samples, sampleRate }: Speech) {
+async function toMp3({ samples, sampleRate }: Speech) {
+  // Its version for require() is broken, and that is what scripts/make-voice.ts would get from a plain import.
+  const { Mp3Encoder } = await import('@breezystack/lamejs')
   const pcm = new Int16Array(samples.length)
   for (let i = 0; i < samples.length; i++) pcm[i] = Math.max(-1, Math.min(1, samples[i])) * 32767
   const encoder = new Mp3Encoder(1, sampleRate, MP3_KBPS)
@@ -100,6 +103,27 @@ function toMp3({ samples, sampleRate }: Speech) {
   return mp3
 }
 
+/** The clip as MP3, however busy the voice is. */
+export const makeClip = async (key: string) => toMp3(pace(await generate(key), key))
+
+/** Sentences that are always the same were read when the app was built (scripts/make-voice.ts), so nobody waits for them. */
+export const madeName = (key: string) => `${createHash('sha1').update(key).digest('hex')}.mp3`
+const madeClip = (key: string) =>
+  readFile(path.join(process.cwd(), 'data', 'voice', 'made', madeName(key))).then(
+    (file) => new Uint8Array(file),
+    () => null,
+  )
+
+let warm: Promise<unknown> | null = null
+/** Loads the voice, which takes seconds, before the first sentence that needs it. */
+export function warmUp() {
+  warm ??= generate('Chào bạn.').catch((error) => {
+    warm = null
+    throw error
+  })
+  return warm
+}
+
 /** The clip as MP3, or null when too many new ones are being asked for or waiting. `keep` is false for text about a person. */
 export async function readAloud(text: string, keep = true) {
   const key = toReadableText(text)
@@ -107,13 +131,15 @@ export async function readAloud(text: string, keep = true) {
   if (known) return known
   const shared = keep ? making.get(key) : undefined
   if (shared) return shared
+  const ready = await madeClip(key)
+  if (ready) return ready
   const now = Math.floor(Date.now() / 60_000)
   if (now !== minute) {
     minute = now
     made = 0
   }
   if (jobs.size >= MAX_WAITING || ++made > MAX_NEW_PER_MINUTE) return null
-  const clip = generate(key).then((speech) => toMp3(pace(speech, key)))
+  const clip = makeClip(key)
   if (!keep) return clip
   making.set(key, clip)
   try {

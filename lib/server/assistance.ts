@@ -6,28 +6,15 @@ import { generateSecret, safeEqual, sha256 } from '@/lib/auth/password'
 import { getDb } from '@/lib/db'
 import { assistanceRequests, routes, stops } from '@/lib/db/schema'
 import { ASSISTANCE_TTL_MINUTES } from './live'
+import { rateLimiter } from './rate-limit'
 
 export const createAssistanceSchema = z.object({
   stopId: z.string().min(1).max(64),
   routeNumber: z.string().min(1).max(16),
 })
 
-// --- Abuse limit: requests per client IP, in memory ---
-const WINDOW_MS = 10 * 60 * 1000
-const MAX_PER_WINDOW = 5
-const recent = new Map<string, number[]>()
-
-export function allowAssistanceRequest(clientKey: string) {
-  const now = Date.now()
-  const times = (recent.get(clientKey) ?? []).filter((t) => now - t < WINDOW_MS)
-  if (times.length >= MAX_PER_WINDOW) {
-    recent.set(clientKey, times)
-    return false
-  }
-  times.push(now)
-  recent.set(clientKey, times)
-  return true
-}
+/** The app asks by itself for every trip, and phones on one mobile network can share an address. */
+export const allowAssistanceRequest = rateLimiter(30, 10 * 60 * 1000)
 
 export async function createAssistanceRequest(stopId: string, routeNumber: string) {
   const db = getDb()

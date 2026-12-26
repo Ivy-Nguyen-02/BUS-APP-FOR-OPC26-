@@ -4,11 +4,14 @@ import { ArrowLeftRight, ArrowUpDown, BusFront, ChevronDown, ChevronRight, Chevr
 import type { GuideStep, LatLng } from '@/lib/bus-data'
 import { minutesLabel, planSteps } from '@/lib/plan-format'
 import type { Place, PlanOption, PlanResult } from '@/lib/plan-types'
+import type { WalkRoute } from '@/lib/walk'
+import { WALK_OF_STEP, walkLabel, withWalks } from '@/lib/walk-steps'
 import { Button, Card, Notice, RouteBadge, T } from '~/components/ui'
 import { api } from '~/lib/api'
 import { useRiderLocation } from '~/lib/location'
 import { C, R, text } from '~/lib/theme'
 import { Fact } from './routes-tab'
+import { WalkSteps } from './walk-panel'
 
 const HERE = 'Vị trí của bạn'
 const STEP_ICON: Record<GuideStep['kind'], LucideIcon> = { walk: Footprints, bus: BusFront, transfer: ArrowLeftRight, arrive: MapPinCheck }
@@ -24,7 +27,7 @@ function endParams(end: End, key: 'from' | 'to', position: LatLng) {
   return `${key}q=${encodeURIComponent(words)}`
 }
 
-export function PlannerTab({ initialDestination, onShow }: { initialDestination: string; /** Draw this option on the map; null clears it. */ onShow: (plan: ShownPlan | null) => void }) {
+export function PlannerTab({ initialDestination, onShow, walks }: { initialDestination: string; /** Draw this option on the map; null clears it. */ onShow: (plan: ShownPlan | null) => void; /** The ways on foot of the option on the map, as far as they are known. */ walks: (WalkRoute | null)[] }) {
   const { position } = useRiderLocation()
   const [from, setFrom] = useState<End>({ text: HERE, place: null })
   const [to, setTo] = useState<End>({ text: initialDestination, place: null })
@@ -132,7 +135,7 @@ export function PlannerTab({ initialDestination, onShow }: { initialDestination:
           )}
           {result.options.length === 0 && <Notice>{result.message ?? 'Chưa có xe buýt phù hợp.'}</Notice>}
           {result.options.map((option, i) => (
-            <OptionCard key={option.id} option={option} destination={result.to.name} suggested={i === 0} expanded={open === option.id} onToggle={() => toggle(result, option)} />
+            <OptionCard key={option.id} walks={open === option.id ? walks : []} option={option} destination={result.to.name} suggested={i === 0} expanded={open === option.id} onToggle={() => toggle(result, option)} />
           ))}
           <T size={12} color={C.mutedForeground}>
             Thời gian là ước tính từ khoảng cách và giãn cách chuyến của tuyến, chưa tính kẹt xe. Giá vé là vé lượt cả tuyến.
@@ -143,7 +146,7 @@ export function PlannerTab({ initialDestination, onShow }: { initialDestination:
   )
 }
 
-function OptionCard({ option, destination, suggested, expanded, onToggle }: { option: PlanOption; destination: string; suggested: boolean; expanded: boolean; onToggle: () => void }) {
+function OptionCard({ option, walks, destination, suggested, expanded, onToggle }: { option: PlanOption; walks: (WalkRoute | null)[]; destination: string; suggested: boolean; expanded: boolean; onToggle: () => void }) {
   const fare = option.fareVnd === null ? 'Chưa có giá vé' : `${String(option.fareVnd).replace(/\B(?=(\d{3})+$)/g, '.')}đ`
   const change = option.legs.length === 1 ? 'Không chuyển tuyến' : '1 lần chuyển tuyến'
   const Chevron = expanded ? ChevronUp : ChevronDown
@@ -188,17 +191,20 @@ function OptionCard({ option, destination, suggested, expanded, onToggle }: { op
       </Pressable>
       {expanded && (
         <View style={{ borderTopWidth: 1, borderColor: C.border, padding: 16, gap: 12 }}>
-          {planSteps(option, destination).map((step, i) => {
+          {planSteps(withWalks(option, walks), destination, { streets: true }).map((step, i) => {
             const Icon = STEP_ICON[step.kind]
             const bus = step.kind === 'bus'
+            const walkIndex = WALK_OF_STEP[step.kind]
+            const way = walkIndex === null ? null : walks[walkIndex]
             return (
               <View key={i} style={{ flexDirection: 'row', gap: 12 }}>
                 <View style={{ width: 32, height: 32, borderRadius: R.full, alignItems: 'center', justifyContent: 'center', backgroundColor: bus ? C.passenger : C.passengerSoft }}>
                   <Icon size={16} color={bus ? C.white : C.passenger} />
                 </View>
-                <T size={14} style={{ flex: 1, paddingTop: 6 }}>
-                  {step.text}
-                </T>
+                <View style={{ flex: 1, paddingTop: 6 }}>
+                  <T size={14}>{step.text}</T>
+                  {way && <WalkDetails way={way} destination={walkIndex === 2 ? destination : `trạm ${option.legs[walkIndex ?? 0]?.from.name}`} />}
+                </View>
               </View>
             )
           })}
@@ -208,6 +214,23 @@ function OptionCard({ option, destination, suggested, expanded, onToggle }: { op
         </View>
       )}
     </Card>
+  )
+}
+
+/** The turns of a walk, opened with a tap. */
+function WalkDetails({ way, destination }: { way: WalkRoute; destination: string }) {
+  const [open, setOpen] = useState(false)
+  const Chevron = open ? ChevronUp : ChevronDown
+  return (
+    <View>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <T size={14} weight={600} color={C.passenger} style={{ flexShrink: 1 }}>
+          Chỉ đường đi bộ: {walkLabel(way.meters)}
+        </T>
+        <Chevron size={16} color={C.passenger} />
+      </Pressable>
+      {open && <WalkSteps route={way} destination={destination} />}
+    </View>
   )
 }
 

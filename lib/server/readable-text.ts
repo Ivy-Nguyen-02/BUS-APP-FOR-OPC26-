@@ -140,6 +140,9 @@ export function toReadableText(text: string) {
       // Route 08 is "xe số tám" to everyone here.
       .replace(/(?<!\p{L})(số|xe|tuyến) 0+(\d)(?!\d)/giu, '$1 $2')
       .replace(/(?<!\p{L})(ngã) 4(?!\d)/giu, '$1 tư')
+      // Streets and places named after a day: đường 3/2 is "ba tháng hai".
+      .replace(/(?<=(?<!\p{L})(?:đường|viện|buýt|ngã tư|kênh|ninh -) )(3|30|19)\/([245])(?![\d/\p{L}])/giu, '$1 tháng $2')
+      .replace(/(?<!\p{L})Đ\/d(?!\p{L})/giu, 'đối diện')
       .replace(/(?<!\p{L})Km\s*(\d+)/gu, 'ki lô mét $1')
       .replace(/(\d+)\s*bis\b/giu, '$1 bít')
       .replace(FOREIGN, (found, _, at: number, all: string) => SAID_AS[found.toLowerCase()] + (/\d/.test(all[at + found.length] ?? '') ? ' ' : ''))

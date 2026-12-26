@@ -6,6 +6,8 @@ import type { BoardingPassAnswer } from '@/lib/boarding-pass'
 import { directionColor, MAP_COLORS, type BusRoute, type LatLng } from '@/lib/bus-data'
 import { lineArrivals, liveBuses } from '@/lib/live-arrivals'
 import { TRAFFIC_LEVELS } from '@/lib/traffic'
+import { useWalkTo, useWalkWays } from '@/lib/use-walk-route'
+import { planWalks } from '@/lib/walk-steps'
 import { AccessibilityToggle } from '~/components/a11y-toggle'
 import { AccountScreen } from '~/components/account-screen'
 import { BoardingPassDialog } from '~/components/boarding-pass-dialog'
@@ -19,6 +21,7 @@ import { ExploreTab } from './explore-tab'
 import { PlannerTab, type ShownPlan } from './planner-tab'
 import { RoutesTab } from './routes-tab'
 import { TrackingPanel, type Tracking } from './tracking-panel'
+import { askTheWay } from './walk-panel'
 
 type Tab = 'explore' | 'plan' | 'routes' | 'favorites'
 
@@ -87,25 +90,35 @@ export function NormalPassenger({ onEditServer }: { onEditServer: () => void }) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tracked, awaited?.tripKey])
 
+  // On foot: to the stop that is open, once asked for, and the walks of the trip shown in the planner.
+  const [walkingTo, setWalkingTo] = useState<string | null>(null)
+  const walkTarget = tracking && walkingTo === tracking.stationId ? (tracked?.station.position ?? null) : null
+  const walk = useWalkTo(walkTarget, location.source === 'gps' ? location.position : null, 20, askTheWay)
+  const walkRoute = walk?.route
+  const walkPairs = useMemo(() => (tab === 'plan' && shownPlan ? planWalks(shownPlan) : null), [tab, shownPlan])
+  const walks = useWalkWays(walkPairs, askTheWay)
+
   const { segments, stops, fitTo } = useMemo((): { segments: MapSegment[]; stops: MapStop[]; fitTo?: LatLng[] } => {
+    const onFoot = (positions: LatLng[]): MapSegment => ({ positions, color: C.slate600, width: 5, dashed: true })
     if (tracked && line) {
       return {
-        segments: [{ positions: line.points, color: directionColor(line.line.direction) }],
+        segments: [{ positions: line.points, color: directionColor(line.line.direction) }, ...(walkRoute ? [onFoot(walkRoute.points)] : [])],
         stops: [{ id: tracked.station.id, name: `Trạm ${tracked.station.name}`, position: tracked.station.position, tone: 'driver', highlight: true }],
-        fitTo: trackingFit,
+        fitTo: walkRoute?.points ?? trackingFit,
       }
     }
     if (tab === 'plan' && shownPlan) {
       const { option, result } = shownPlan
-      const walk = (positions: LatLng[]): MapSegment => ({ positions, color: C.slate600, width: 5, dashed: true })
+      // Along the streets where that way is known, else straight.
+      const walk = (i: number, from: LatLng, to: LatLng) => onFoot([from, ...(walks[i]?.points ?? []), to])
       const first = option.legs[0]
       const last = option.legs[option.legs.length - 1]
       return {
         segments: [
-          walk([result.from.position, first.from.position]),
+          walk(0, result.from.position, first.from.position),
           ...option.legs.map((leg) => ({ positions: leg.path, color: directionColor(leg.direction) })),
-          ...(option.legs[1] ? [walk([first.to.position, option.legs[1].from.position])] : []),
-          walk([last.to.position, result.to.position]),
+          ...(option.legs[1] ? [walk(1, first.to.position, option.legs[1].from.position)] : []),
+          walk(2, last.to.position, result.to.position),
         ],
         stops: [
           ...option.legs.flatMap((leg): MapStop[] => [
@@ -128,7 +141,7 @@ export function NormalPassenger({ onEditServer }: { onEditServer: () => void }) 
       }
     }
     return { segments: [], stops: (near.data ?? []).map((s) => ({ id: s.id, name: s.name, position: s.position })) }
-  }, [tracked, line, trackingFit, tab, shownPlan, routeDetail, near.data])
+  }, [tracked, line, trackingFit, tab, shownPlan, routeDetail, near.data, walkRoute, walks])
 
   function open(next: Tab) {
     setTab(next)
@@ -153,7 +166,9 @@ export function NormalPassenger({ onEditServer }: { onEditServer: () => void }) 
             <BusFront size={20} color={C.white} />
           </View>
           <View style={{ flexShrink: 1 }}>
-            <T weight={800}>SmartBus</T>
+            <T weight={800} numberOfLines={1} adjustsFontSizeToFit>
+              SmartBus
+            </T>
             <T size={12} color={C.mutedForeground} numberOfLines={1}>
               Xin chào{pass?.status === 'ready' ? `, ${pass.pass.fullName}` : ''}
             </T>
@@ -211,6 +226,8 @@ export function NormalPassenger({ onEditServer }: { onEditServer: () => void }) 
               loaded={tracked}
               lineKey={tracking.lineKey}
               now={now}
+              walk={walk}
+              onWalk={() => setWalkingTo(walk ? null : tracking.stationId)}
               onStop={() => setTracking(null)}
               onAccount={() => setAccountOpen(true)}
               accountVersion={accountVersion}
@@ -237,7 +254,7 @@ export function NormalPassenger({ onEditServer }: { onEditServer: () => void }) 
               onEditServer={onEditServer}
             />
           )}
-          {tab === 'plan' && <PlannerTab key={asked.n} initialDestination={asked.text} onShow={setShownPlan} />}
+          {tab === 'plan' && <PlannerTab key={asked.n} initialDestination={asked.text} onShow={setShownPlan} walks={walks} />}
           {(tab === 'routes' || tab === 'favorites') && <RoutesTab key={tab} selectedRoute={selectedRoute} onSelectRoute={setSelectedRoute} onlyFavorites={tab === 'favorites'} />}
         </ScrollView>
       </KeyboardAvoidingView>

@@ -1,7 +1,8 @@
 import { Pressable, View } from 'react-native'
 import { createLucideIcon } from 'lucide-react-native'
 import { BLIND_ICON } from '@/lib/blind-icon'
-import { buzz, stopSpeaking } from '~/lib/speech'
+import { SAY } from '@/lib/guide-script'
+import { buzz, speak } from '~/lib/speech'
 import { useAccessibilityMode } from '~/lib/store'
 import { C, R } from '~/lib/theme'
 
@@ -13,8 +14,8 @@ export function AccessibilityToggle() {
   function toggle() {
     buzz()
     setEnabled(!enabled)
-    // The other mode greets the rider itself.
-    if (enabled) stopSpeaking()
+    // The other mode greets the rider itself. Pressed by mistake, this one would leave them in silence.
+    if (enabled) speak(SAY.modeOff)
   }
   return (
     <Pressable
