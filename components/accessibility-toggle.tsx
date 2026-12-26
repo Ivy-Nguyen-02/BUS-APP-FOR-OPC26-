@@ -1,10 +1,13 @@
 'use client'
 
-import { Accessibility } from 'lucide-react'
+import { createLucideIcon } from 'lucide-react'
+import { BLIND_ICON } from '@/lib/blind-icon'
 import { useAccessibilityMode } from '@/lib/persistent-store'
 import { SAY } from '@/lib/guide-script'
 import { canListen, speak, stopSpeaking } from '@/lib/speech'
 import { cn } from '@/lib/utils'
+
+const BlindIcon = createLucideIcon('blind', BLIND_ICON)
 
 type Props = {
   className?: string
@@ -45,7 +48,7 @@ export function AccessibilityToggle({ className, compact }: Props) {
           enabled ? 'bg-white text-a11y-blue' : 'bg-a11y-blue text-white',
         )}
       >
-        <Accessibility className="size-4" aria-hidden="true" />
+        <BlindIcon className="size-4" aria-hidden="true" />
       </span>
       {!compact && <span className="hidden sm:inline">Hỗ trợ khiếm thị</span>}
       <span
