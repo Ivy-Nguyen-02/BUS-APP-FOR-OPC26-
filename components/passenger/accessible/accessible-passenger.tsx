@@ -22,6 +22,7 @@ import {
   useVoiceControl,
   useVoiceMute,
   useVoiceReady,
+  waysToInterrupt,
   type SpeechRate,
 } from '@/lib/speech'
 import { withdrawRequest } from '@/lib/use-assistance'
@@ -73,7 +74,7 @@ export function AccessiblePassenger() {
   const silent = useVoiceMute()
   const [home, setHome] = useHomePlace()
 
-  useVoiceReady(() => SAY.welcomeOpen(canListen()))
+  useVoiceReady(() => `${SAY.welcomeOpen(canListen())} ${SAY.gotIt}`)
   // A page opened with this mode on may not speak before it is touched.
   const nothingSaid = useRef(true)
   if (caption !== '') nothingSaid.current = false
@@ -110,6 +111,8 @@ export function AccessiblePassenger() {
     if (!screen.current?.(text)) void obey(text)
   }, { interrupt: true })
   const hears = mic !== 'unsupported' && mic !== 'denied'
+
+  const help = () => (hears ? { words: SAY.helpOpen, tone: SAY.helpOpenTone, touch: SAY.helpOpenTouch }[waysToInterrupt()] : SAY.helpByHand)
 
   // Said once, so a rider who cannot see knows why nothing answers.
   const toldMic = useRef('')
@@ -251,7 +254,7 @@ export function AccessiblePassenger() {
       case 'call':
         return callContact()
       case 'help':
-        return speak(SAY.helpOpen)
+        return speak(help())
       case 'repeat':
         return repeatLastMessage()
       case 'time':
@@ -304,7 +307,7 @@ export function AccessiblePassenger() {
                 />
               </li>
               <li>
-                <BigButton color="purple" icon={Volume2} label="Trợ giúp" hint="Nghe vị trí từng nút và cách ra lệnh bằng giọng nói." onClick={() => speak(hears ? SAY.helpOpen : SAY.helpByHand)} />
+                <BigButton color="purple" icon={Volume2} label="Trợ giúp" hint="Nghe vị trí từng nút và cách ra lệnh bằng giọng nói." onClick={() => speak(help())} />
               </li>
               <li>
                 <BigButton

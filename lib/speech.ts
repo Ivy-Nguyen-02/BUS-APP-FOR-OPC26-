@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { ECHO_MS, RESUME_MS, TALKING_MS, interrupts, riderWords } from './barge-in'
+import { ECHO_MS, LEVEL_MS, RESUME_MS, TALKING_MS, TalkDetector, interrupts, riderWords, settleMs } from './barge-in'
 import { CUE, longestReadingMs, type DialogueVoice, type Overheard } from './boarding-dialogue'
 import { SAY } from './guide-script'
 import { SPEECH_RATES, type SpeechRate } from './speech-text'
@@ -171,6 +171,7 @@ function resumeReading() {
   paused = false
   stoppedInVain = current
   if (!speaking) return
+  playThroughSilentMode(true)
   if (player?.src && !player.ended) player.play().catch(() => interrupt?.())
   if ('speechSynthesis' in window) window.speechSynthesis.resume()
 }
@@ -192,7 +193,8 @@ const loaded = new Map<string, Promise<string>>()
  */
 function playThroughSilentMode(on: boolean) {
   const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession
-  if (session) session.type = on ? 'playback' : 'auto'
+  // While somebody may talk over the voice the microphone is needed too. That way it is also heard with the switch on silent.
+  if (session) session.type = !on ? 'auto' : earWanted ? 'play-and-record' : 'playback'
 }
 
 function getPlayer() {
@@ -280,7 +282,8 @@ function playClip(url: string) {
     audio.onpause = () => {
       if (paused || audio.ended || putBack) return
       putBack = true
-      canHearWhileSpeaking = false
+      if (canHearWhileSpeaking) canHearWhileSpeaking = false
+      else closeEar(true)
       audio.play().catch(() => finish(false))
     }
     if (!paused) audio.play().catch(() => !paused && !putBack && finish(false))
@@ -400,6 +403,72 @@ export type VoiceControlState = 'off' | 'listening' | 'speaking' | 'unsupported'
  */
 let canHearWhileSpeaking = typeof navigator !== 'undefined' && 'userAgentData' in navigator
 
+// Where words cannot be recognised during the voice, the microphone only notices that somebody talks. Then the voice
+// stops, a tone says "speak now", and the recogniser starts. It cannot use the microphone at the same time as this.
+/** Some screen lets the rider talk over the voice in this way. */
+let earWanted = false
+/** It was refused, or stopped the voice itself: the rider touches the screen instead. */
+let earBroken = false
+let ear: { stop: () => void } | null = null
+/** Times in a row that the voice stopped although nobody said anything. */
+let falseAlarms = 0
+
+/** How the rider can stop the voice: by saying something, by making themselves heard and waiting for a tone, or by touch. */
+export function waysToInterrupt(): 'words' | 'tone' | 'touch' {
+  if (canHearWhileSpeaking) return 'words'
+  return earWanted && !earBroken ? 'tone' : 'touch'
+}
+
+function closeEar(broken = false) {
+  earBroken ||= broken
+  ear?.stop()
+  ear = null
+}
+
+function openEar(onTalk: () => void) {
+  let stopped = false
+  let stream: MediaStream | null = null
+  let source: MediaStreamAudioSourceNode | null = null
+  let timer: ReturnType<typeof setInterval> | undefined
+  const mine = {
+    stop() {
+      stopped = true
+      clearInterval(timer)
+      source?.disconnect()
+      stream?.getTracks().forEach((t) => t.stop())
+    },
+  }
+  ear = mine
+  void (async () => {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false } })
+      if (stopped) return mine.stop()
+      audio ??= new AudioContext()
+      if (audio.state !== 'running') await Promise.race([audio.resume(), new Promise((resolve) => setTimeout(resolve, 500))])
+      if (stopped) return mine.stop()
+      const analyser = audio.createAnalyser()
+      analyser.fftSize = 2048
+      source = audio.createMediaStreamSource(stream)
+      source.connect(analyser)
+      const samples = new Float32Array(analyser.fftSize)
+      const detector = new TalkDetector(falseAlarms)
+      timer = setInterval(() => {
+        // Between two sentences there is no voice to stop, and nothing to compare with.
+        if (paused || !player || player.paused) return
+        analyser.getFloatTimeDomainData(samples)
+        let sum = 0
+        for (const v of samples) sum += v * v
+        if (detector.push(Math.sqrt(sum / samples.length))) onTalk()
+      }, LEVEL_MS)
+    } catch {
+      if (ear === mine) closeEar(true)
+    }
+  })()
+}
+
+/** How long the rider has to say something after the tone, before the voice reads on. */
+const FLOOR_MS = 5000
+
 /** While the boarding question is read, it alone gets what the rider says. */
 let overhear: { isAnswer: (heard: string) => boolean; answer: (heard: Overheard) => void; cancel: () => void } | null = null
 /** Ends the session that listens during the voice, before another one starts. */
@@ -426,6 +495,10 @@ export function useVoiceControl(enabled: boolean, onHeard: (text: string) => voi
     let resumeTimer: ReturnType<typeof setTimeout> | undefined
     /** Until then the rider is taken to be talking over the voice. */
     let talkingUntil = 0
+    /** The voice stopped because somebody talked, and the recogniser has it now. */
+    let floor = false
+    /** What the rider has said since, in case the recogniser never calls it final. */
+    let unfinished = ''
     let nextTry = 0
     let retryMs = 0
     let refused = false
@@ -437,7 +510,26 @@ export function useVoiceControl(enabled: boolean, onHeard: (text: string) => voi
     }
     if (Ctor) awaitMic()
 
+    /** Acts on what was heard so far once nothing is added to it. */
+    let settling: { text: string; timer: ReturnType<typeof setTimeout> } | null = null
+    function unsettle() {
+      clearTimeout(settling?.timer)
+      settling = null
+    }
+    function settle(text: string) {
+      if (settling?.text === text) return
+      unsettle()
+      const timer = setTimeout(() => {
+        settling = null
+        // The recogniser would report the same words again as final.
+        end()
+        if (!speaking) handler.current(text)
+      }, settleMs(text))
+      settling = { text, timer }
+    }
+
     function end() {
+      unsettle()
       const old = session
       session = null
       overVoice = false
@@ -448,11 +540,57 @@ export function useVoiceControl(enabled: boolean, onHeard: (text: string) => voi
 
     function resumeAfter(ms: number) {
       clearTimeout(resumeTimer)
-      resumeTimer = setTimeout(resumeReading, ms)
+      resumeTimer = setTimeout(() => {
+        if (floor) {
+          const said = unfinished
+          giveBack(said !== '')
+          if (said) {
+            handler.current(said)
+            // Obeying it said something else, or it needs a moment to.
+            resumeTimer = setTimeout(resumeReading, RESUME_MS)
+            return
+          }
+        }
+        resumeReading()
+      }, ms)
+    }
+
+    /** Somebody talks over the voice, on a phone that has not understood a word of it. */
+    function takeFloor() {
+      if (floor || paused || !speaking || held) return
+      closeEar()
+      pauseReading()
+      floor = true
+      unfinished = ''
+      const sentence = current
+      talkingUntil = Infinity
+      void playCue().then(() => {
+        if (!floor) return
+        if (sentence !== current || !paused) return giveBack(true)
+        nextTry = 0
+        talkingUntil = Date.now() + FLOOR_MS
+        resumeAfter(FLOOR_MS)
+      })
+    }
+
+    function giveBack(understood: boolean) {
+      floor = false
+      unfinished = ''
+      falseAlarms = understood ? 0 : falseAlarms + 1
+      end()
     }
 
     /** Words heard while the app speaks, or that began then. */
     function heardOverVoice(heard: string, final: boolean) {
+      if (floor) {
+        // The voice is silent, so all of this is the rider.
+        const wait = final ? 0 : settleMs(heard)
+        if (!final && heard === unfinished) return
+        unfinished = heard
+        talkingUntil = Date.now() + wait + 1000
+        resumeAfter(wait)
+        return
+      }
       const words = riderWords(heard, justRead())
       if (overhear) {
         // Without the app's own words nothing is left of a plain "có": then it is asked for after the tone.
@@ -473,7 +611,7 @@ export function useVoiceControl(enabled: boolean, onHeard: (text: string) => voi
       const mine = new Recogniser()
       mine.lang = 'vi-VN'
       mine.continuous = true
-      mine.interimResults = canInterrupt && canHearWhileSpeaking
+      mine.interimResults = true
       mine.maxAlternatives = 1
       mine.onresult = (event) => {
         if (session !== mine || (speaking && !overVoice)) return
@@ -484,11 +622,15 @@ export function useVoiceControl(enabled: boolean, onHeard: (text: string) => voi
           if (!text) continue
           if (isInterim(event.results[i])) soFar += ` ${text}`
           else if (overVoice) heardOverVoice(text, true)
-          else handler.current(text)
+          else {
+            unsettle()
+            handler.current(text)
+          }
           // Obeying it may have closed this session.
           if (session !== mine) return
         }
         if (soFar && overVoice) heardOverVoice(soFar.trim(), false)
+        else if (soFar) settle(soFar.trim())
       }
       mine.onerror = ({ error }) => {
         if (session !== mine) return
@@ -502,6 +644,10 @@ export function useVoiceControl(enabled: boolean, onHeard: (text: string) => voi
       }
       mine.onend = () => {
         if (session !== mine) return
+        // It gave up without calling the last words final.
+        const left = settling?.text
+        unsettle()
+        if (left && !speaking) handler.current(left)
         session = null
         nextTry = Date.now() + Math.max(retryMs, 300)
         // The microphone was unplugged: look for it again.
@@ -526,7 +672,12 @@ export function useVoiceControl(enabled: boolean, onHeard: (text: string) => voi
     function tick() {
       if (!Ctor) return setState('unsupported')
       if (refused) return
-      const duringVoice = canInterrupt && canHearWhileSpeaking && speaking && (!held || overhear !== null)
+      const listenIn = earWanted && !earBroken && !canHearWhileSpeaking && speaking && !paused && !held && !answering && !document.hidden
+      // The recogniser needs the microphone for itself.
+      if (!listenIn) closeEar()
+      // Something else is being said now, or the rider touched the screen.
+      if (floor && (!paused || !speaking)) giveBack(true)
+      const duringVoice = canInterrupt && speaking && (floor ? talkingUntil !== Infinity : canHearWhileSpeaking && (!held || overhear !== null))
       if (answering || document.hidden || ((speaking || held) && !duringVoice)) {
         if (session) end()
       } else if (session && overVoice && !speaking && Date.now() >= talkingUntil) {
@@ -534,13 +685,17 @@ export function useVoiceControl(enabled: boolean, onHeard: (text: string) => voi
         end()
       } else if (!session && micReady && Date.now() >= nextTry) begin(Ctor)
       if (session && speaking) overVoice = true
-      if (speaking) setState('speaking')
+      if (speaking && !floor) setState('speaking')
+      if (listenIn && !ear && !session) openEar(takeFloor)
     }
+    earWanted = canInterrupt && Ctor !== null && Boolean(navigator.mediaDevices) && 'AudioContext' in window
     endOverhearing = end
     const timer = setInterval(tick, 150)
     return () => {
       clearInterval(timer)
       clearTimeout(resumeTimer)
+      earWanted = floor = false
+      closeEar()
       resumeReading()
       endOverhearing = null
       end()
@@ -580,13 +735,17 @@ function listenOnce(timeoutMs: number) {
   return new Promise<string | null>((resolve) => {
     const Ctor = getRecognitionCtor()
     if (!Ctor) return resolve(null)
+    closeEar()
     playThroughSilentMode(false)
     const recognition = new Ctor()
     answering = recognition
     recognition.lang = 'vi-VN'
-    recognition.interimResults = false
+    recognition.interimResults = true
     recognition.maxAlternatives = 1
+    let soFar = ''
+    let settled: ReturnType<typeof setTimeout> | undefined
     const finish = (heard: string | null) => {
+      clearTimeout(settled)
       clearTimeout(soft)
       clearTimeout(hard)
       if (answering === recognition) answering = null
@@ -596,11 +755,23 @@ function listenOnce(timeoutMs: number) {
     const soft = setTimeout(() => recognition.stop(), timeoutMs)
     const hard = setTimeout(() => {
       recognition.abort()
-      finish('')
+      finish(soFar)
     }, timeoutMs + 1500)
-    recognition.onresult = (event) => finish(event.results[0]?.[0]?.transcript ?? '')
-    recognition.onerror = (event) => finish(event.error === 'no-speech' || event.error === 'aborted' ? '' : null)
-    recognition.onend = () => finish('')
+    recognition.onresult = (event) => {
+      const text = Array.from(event.results, (result) => result[0]?.transcript ?? '')
+        .join(' ')
+        .trim()
+      if (!Array.from(event.results).some(isInterim)) return finish(text)
+      if (text === soFar) return
+      soFar = text
+      clearTimeout(settled)
+      settled = setTimeout(() => {
+        finish(text)
+        recognition.abort()
+      }, settleMs(text))
+    }
+    recognition.onerror = (event) => finish(event.error === 'no-speech' || event.error === 'aborted' ? soFar : null)
+    recognition.onend = () => finish(soFar)
     try {
       startListening(recognition)
     } catch {
