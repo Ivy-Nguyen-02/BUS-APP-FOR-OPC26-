@@ -1,20 +1,20 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { BusFront, Compass, QrCode, Route, Star, UserRound, type LucideIcon } from 'lucide-react'
+import { BusFront, Compass, LocateFixed, QrCode, Route, Star, UserRound, type LucideIcon } from 'lucide-react'
 import { AccessibilityToggle } from '@/components/accessibility-toggle'
-import { BusMap, type MapSegment, type MapStop } from '@/components/map'
-import { SwitchRoleButton } from '@/components/switch-role-button'
-import { MAP_COLORS, NEARBY_STOPS, type BusRoute, type LatLng } from '@/lib/bus-data'
+import { BusMap, MapLoading, PreloadMap, type MapSegment, type MapStop } from '@/components/map'
+import { directionColor, type BusRoute, type LatLng } from '@/lib/bus-data'
 import { lineArrivals, liveBuses, type PreparedLine } from '@/lib/live-arrivals'
+import { useBack } from '@/lib/use-back'
 import { useLiveStatus } from '@/lib/use-live-status'
-import { useNearby } from '@/lib/use-nearby'
+import { LISTED_STOPS, useNearby } from '@/lib/use-nearby'
+import { useMapStops, type MapView } from '@/lib/use-map-stops'
 import { useNow } from '@/lib/use-now'
-import { useStations } from '@/lib/use-stations'
-import { DEFAULT_HELP_MESSAGE } from '@/lib/speech'
+import { useSettled, useStationsState } from '@/lib/use-stations'
 import { cn } from '@/lib/utils'
-import { ExploreTab } from './explore-tab'
+import { ExploreTab, MapSearch } from './explore-tab'
 import { PlannerTab, type ShownPlan } from './planner-tab'
 import { RoutesTab, type RouteDetail } from './routes-tab'
 import { StopPanel } from './stop-panel'
@@ -29,10 +29,11 @@ const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: 'favorites', label: 'Yêu thích', icon: Star },
 ]
 
-const DEFAULT_IDS = NEARBY_STOPS.map((s) => s.id)
 
 /** Where to open the app, from the link that led here (home screen shortcuts). */
-export type PassengerStart = { tab?: Tab; destination?: string; tracking?: Tracking }
+const GPS_PATIENCE_MS = 1500
+
+export type PassengerStart = { tab?: Tab; destination?: string; stopId?: string; tracking?: Tracking }
 
 /** The buses still on their way to a stop, not the ones that have passed it. */
 function incomingBuses(p: PreparedLine, stopId: string, now: number) {
@@ -40,31 +41,55 @@ function incomingBuses(p: PreparedLine, stopId: string, now: number) {
   return liveBuses(p, now).filter((b) => coming.has(b.id))
 }
 
-export function NormalPassenger({ routes, start }: { routes: BusRoute[]; start?: PassengerStart }) {
+export function NormalPassenger({ routes, start, name }: { routes: BusRoute[]; start?: PassengerStart; name: string | null }) {
   const live = useLiveStatus()
-  const { here, fromGps, stops: nearby, note } = useNearby()
+  const { here, fromGps, stops: nearby, note, locating, at } = useNearby()
+  // A known position usually comes at once; starting the map there saves loading one area only to leave it.
+  const [waited, setWaited] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setWaited(true), GPS_PATIENCE_MS)
+    return () => clearTimeout(timer)
+  }, [])
+  const mapReady = waited || !locating || at !== null
+  const listed = nearby.slice(0, LISTED_STOPS)
   const waitingKey = nearby.map((s) => `${s.id}:${live?.stops[s.id]?.waiting ?? s.waiting}`).join()
-  const nearbyMarkers: MapStop[] = useMemo(
-    () =>
-      nearby.map((s) => ({
-        id: s.id,
-        name: `${s.name} · ${live?.stops[s.id]?.waiting ?? s.waiting} người đang chờ`,
-        position: s.position,
-      })),
+  // Every stop on the part of the map in view.
+  const [view, setView] = useState<MapView | null>(null)
+  const { stops: inView, tooFar, failed: stopsFailed } = useMapStops(view)
+  const viewMarkers: MapStop[] = useMemo(() => {
+    const waiting = new Map(nearby.map((s) => [s.id, live?.stops[s.id]?.waiting ?? s.waiting]))
+    return (inView ?? (view ? [] : nearby)).map((s) => ({
+      id: s.id,
+      name: waiting.has(s.id) ? `${s.name} · ${waiting.get(s.id)} người đang chờ` : s.name,
+      position: s.position,
+      size: view !== null && view.zoom < 17 ? ('small' as const) : undefined,
+    }))
     // Rebuild markers only when the stops or a waiting count change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [waitingKey],
-  )
+  }, [inView, view === null, view !== null && view.zoom < 17, waitingKey])
 
   // Once the rider's position is known, move the map from the default area to them.
   const nearbyKey = fromGps ? nearby.map((s) => s.id).join() : null
+  const [recenter, setRecenter] = useState(0)
+  // Once the rider moves the map or opens a stop on it, it stays there until they ask to go back.
+  const [roamed, setRoamed] = useState(false)
+  /** Where the map was before a stop or bus was opened on it, to go back to on closing. */
+  const [returnTo, setReturnTo] = useState<LatLng[] | undefined>(undefined)
   const nearbyFit = useMemo(
-    () => (nearbyKey ? [here, ...nearby.slice(0, 3).map((s) => s.position)] : undefined),
+    () =>
+      nearbyKey || recenter > 0
+        ? [
+            // The streets around the rider. Small enough for any screen to come in as close as the map allows here, where stops are shown.
+            [here[0] - 0.0015, here[1] - 0.0015] as LatLng,
+            [here[0] + 0.0015, here[1] + 0.0015] as LatLng,
+          ]
+        : undefined,
     // Refit only when the stops around the rider change, not on every GPS fix.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [nearbyKey],
+    [nearbyKey, recenter],
   )
 
+  const panel = useRef<HTMLElement>(null)
   const [tab, setTab] = useState<Tab>(start?.tracking ? 'explore' : (start?.tab ?? 'explore'))
   const [destination, setDestination] = useState(start?.destination ?? '')
   const [selectedRoute, setSelectedRoute] = useState<string | null>(null)
@@ -74,28 +99,35 @@ export function NormalPassenger({ routes, start }: { routes: BusRoute[]; start?:
 
   // Shape and stops of the selected route, from /api/routes/<number> (both directions).
   const [routeDetail, setRouteDetail] = useState<RouteDetail | null>(null)
+  const [routeFailed, setRouteFailed] = useState(false)
+  const [routeTry, setRouteTry] = useState(0)
   useEffect(() => {
     if (!selectedRoute) return
+    setRouteFailed(false)
     const controller = new AbortController()
     fetch(`/api/routes/${encodeURIComponent(selectedRoute)}`, { signal: controller.signal })
-      .then((res) => (res.ok ? (res.json() as Promise<RouteDetail>) : null))
+      .then((res) => (res.ok ? (res.json() as Promise<RouteDetail>) : Promise.reject(new Error(String(res.status)))))
       .then((detail) => setRouteDetail(detail))
-      .catch(() => {})
+      .catch(() => {
+        if (!controller.signal.aborted) setRouteFailed(true)
+      })
     return () => controller.abort()
-  }, [selectedRoute])
+  }, [selectedRoute, routeTry])
   const shownRoute = routeDetail && routeDetail.number === selectedRoute ? routeDetail : null
 
-  // A stop outside the nearby list cannot be followed here, so such a link just opens the app.
-  const [tracking, setTracking] = useState<Tracking | null>(start?.tracking && DEFAULT_IDS.includes(start.tracking.stationId) ? start.tracking : null)
+  const [tracking, setTracking] = useState<Tracking | null>(start?.tracking ?? null)
   // The stop opened from the map or a list, shown instead of the tab.
-  const [openStop, setOpenStop] = useState<string | null>(null)
-  const stationKey = nearby.map((s) => s.id).join('|')
+  const [openStop, setOpenStop] = useState<string | null>(start?.tracking ? null : (start?.stopId ?? null))
+  const stationKey = listed.map((s) => s.id).join('|')
   const stationIds = useMemo(() => stationKey.split('|'), [stationKey])
-  const stations = useStations(stationIds, { city: true })
+  const { stations: listedStations, failed: stationsFailed } = useStationsState(stationIds, { city: true, brief: true })
   // The stop being looked at or tracked, with all of its routes.
   const focusId = tracking?.stationId ?? openStop
   const focusIds = useMemo(() => (focusId ? [focusId] : []), [focusId])
-  const focused = useStations(focusIds, { city: true, all: true })
+  const { stations: focusedStations, failed: focusFailed } = useStationsState(focusIds, { city: true, all: true })
+  // Until the city has answered there are no buses to show: simulated ones would be swapped for real ones a moment later.
+  const stations = useSettled(listedStations, stationKey)
+  const focused = useSettled(focusedStations, focusId ?? '')
   // Bus markers need a fast tick to move smoothly; the countdowns alone only need one per second.
   const now = useNow(focusId ? 250 : 1000)
   const tracked = tracking ? focused[tracking.stationId] : undefined
@@ -115,8 +147,16 @@ export function NormalPassenger({ routes, start }: { routes: BusRoute[]; start?:
   }, [tracked?.station.id, awaitedTrip])
   const openedStation = opened?.station
   const showStop = openStop !== null && !tracking
+  /** The first screen: mostly map, with the search on it and the stops around the rider below. */
+  const exploring = tab === 'explore' && !showStop && !tracking
 
-  const { segments, stops, fitTo } = useMemo(() => {
+  const shownRouteStops = useMemo(() => {
+    const direction = shownRoute?.directions[routeDirection] ?? shownRoute?.directions[0]
+    return direction?.stops.map((st): MapStop => ({ id: st.id, name: st.name, position: [st.lat, st.lng], tone: direction.direction === 1 ? 'passenger' : 'driver' })) ?? null
+  }, [shownRoute, routeDirection])
+
+  // Must not depend on what the map shows, or moving the map would frame the route again.
+  const { segments, stops: ownStops, fitTo } = useMemo(() => {
     if (tracked && trackedLine) {
       const marker: MapStop = {
         id: tracked.station.id,
@@ -126,7 +166,7 @@ export function NormalPassenger({ routes, start }: { routes: BusRoute[]; start?:
         highlight: true,
       }
       return {
-        segments: [{ positions: trackedLine.points, color: trackedLine.line.color ?? MAP_COLORS.passenger, weight: 6 }],
+        segments: [{ positions: trackedLine.points, color: directionColor(trackedLine.line.direction), weight: 6 }],
         stops: [marker],
         fitTo: trackingFit,
       }
@@ -154,7 +194,7 @@ export function NormalPassenger({ routes, start }: { routes: BusRoute[]; start?:
       return {
         segments: [
           walk([result.from.position, first.from.position]),
-          ...option.legs.map((leg) => ({ positions: leg.path, color: leg.color ?? MAP_COLORS.passenger, weight: 6 })),
+          ...option.legs.map((leg) => ({ positions: leg.path, color: directionColor(leg.direction), weight: 6 })),
           ...(option.legs[1] ? [walk([first.to.position, option.legs[1].from.position])] : []),
           walk([last.to.position, result.to.position]),
         ],
@@ -162,50 +202,99 @@ export function NormalPassenger({ routes, start }: { routes: BusRoute[]; start?:
         fitTo: [result.from.position, ...option.legs.flatMap((leg) => leg.path), result.to.position],
       }
     }
-    if (!shownRoute || shownRoute.directions.length === 0) return { segments: [] as MapSegment[], stops: nearbyMarkers, fitTo: nearbyFit }
-    const color = shownRoute.color ?? MAP_COLORS.passenger
+    if (exploring || !shownRoute || shownRoute.directions.length === 0) return { segments: [] as MapSegment[], stops: null, fitTo: !exploring ? undefined : roamed ? returnTo : nearbyFit }
     const line = (d: RouteDetail['directions'][number]): LatLng[] => d.shape ?? d.stops.map((st) => [st.lat, st.lng])
-    // The chosen direction bold, the other faint underneath.
+    // The chosen direction wider and on top of the other.
     const outbound = shownRoute.directions[routeDirection] ?? shownRoute.directions[0]
     const inbound = shownRoute.directions.find((d) => d !== outbound)
     return {
       segments: [
-        ...(inbound ? [{ positions: line(inbound), color, weight: 4, opacity: 0.35 }] : []),
-        { positions: line(outbound), color, weight: 6 },
+        ...(inbound ? [{ positions: line(inbound), color: directionColor(inbound.direction), weight: 4 }] : []),
+        { positions: line(outbound), color: directionColor(outbound.direction), weight: 7 },
       ],
-      stops: outbound.stops.map((st) => ({ id: st.id, name: st.name, position: [st.lat, st.lng] as LatLng })),
+      stops: shownRouteStops,
       fitTo: [...line(outbound), ...(inbound ? line(inbound) : [])],
     }
-  }, [shownRoute, routeDirection, nearbyMarkers, nearbyFit, tracked, trackedLine, trackingFit, openedStation, tab, shownPlan])
+  }, [shownRoute, routeDirection, shownRouteStops, nearbyFit, returnTo, roamed, exploring, tracked, trackedLine, trackingFit, openedStation, tab, shownPlan])
+
+  // Along a route the dots stay small, and smaller still from far away, so that the line shows between them.
+  // With the whole city in view they would touch each other: then only the two ends are marked.
+  const showsRoute = ownStops !== null && ownStops === shownRouteStops
+  const dots = view === null || view.zoom < 13 ? 'ends' : view.zoom < 15 ? 'tiny' : 'small'
+  const stops: MapStop[] = useMemo(() => {
+    if (!ownStops) return viewMarkers
+    if (!showsRoute) return ownStops
+    return ownStops.flatMap((s, i): MapStop[] => {
+      if (i === 0 || i === ownStops.length - 1) return [{ ...s, size: 'small' }]
+      return dots === 'ends' ? [] : [{ ...s, size: dots }]
+    })
+  }, [ownStops, viewMarkers, showsRoute, dots])
+
+  /** Keep the place on the map while something opened on it is shown. */
+  function leaveMap() {
+    setRoamed(true)
+    if (!exploring || !view) return
+    const lat = (view.south + view.north) / 2
+    const lng = (view.west + view.east) / 2
+    // The middle of the view, so that framing it comes back to the same zoom.
+    const [dLat, dLng] = [(view.north - view.south) * 0.2, (view.east - view.west) * 0.2]
+    setReturnTo([[lat - dLat, lng - dLng], [lat + dLat, lng + dLng]])
+  }
 
   function openStopPanel(id: string) {
     setTracking(null)
+    leaveMap()
     setOpenStop(id)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    toTop()
+  }
+
+  /** The map on phones, and the top of the panel beside it on larger screens. */
+  function toTop() {
+    window.scrollTo({ top: 0 })
+    panel.current?.scrollTo({ top: 0 })
   }
 
   function openTab(next: Tab) {
     setOpenStop(null)
+    setTracking(null)
     setTab(next)
+    toTop()
   }
 
   function plan(value: string) {
+    goHome()
     setOpenStop(null)
     setTracking(null)
     setShownPlan(null)
     setDestination(value)
     setTab('plan')
+    toTop()
   }
 
   function track(stationId: string, lineKey: string) {
+    leaveMap()
     setTracking({ stationId, lineKey })
     setTab('explore')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    toTop()
+  }
+
+  function dragged() {
+    if (!exploring) return
+    setReturnTo(undefined)
+    setRoamed(true)
+  }
+
+  /** Back to the rider's surroundings the next time the first screen is shown. */
+  function goHome() {
+    setRoamed(false)
+    setRecenter((n) => n + 1)
   }
 
   function pickRoute(route: string) {
+    goHome()
     setSelectedRoute(route)
     setRouteDirection(0)
+    toTop()
   }
 
   function selectRoute(route: string) {
@@ -215,11 +304,26 @@ export function NormalPassenger({ routes, start }: { routes: BusRoute[]; start?:
     setTab('routes')
   }
 
+  // What is open, for the Back button and for a refresh.
+  const query = new URLSearchParams()
+  if (tracking) {
+    query.set('tram', tracking.stationId)
+    query.set('xe', tracking.lineKey)
+  } else {
+    if (tab !== 'explore') query.set('tab', tab)
+    if (tab === 'plan' && destination) query.set('den', destination)
+    if (openStop) query.set('tram', openStop)
+  }
+  const shownAs = query.toString()
+  useBack(shownAs || null, () => (tracking ? setTracking(null) : openStop ? setOpenStop(null) : openTab('explore')), shownAs ? `/hanh-khach?${shownAs}` : '/hanh-khach')
+
   const routesTab = {
     routes,
     selectedRoute,
     onSelectRoute: pickRoute,
     detail: shownRoute,
+    failed: routeFailed,
+    onRetry: () => setRouteTry((n) => n + 1),
     direction: routeDirection,
     onDirection: setRouteDirection,
     onOpenStop: openStopPanel,
@@ -227,37 +331,37 @@ export function NormalPassenger({ routes, start }: { routes: BusRoute[]; start?:
 
   return (
     <div className="flex min-h-dvh flex-col bg-white lg:h-dvh">
+      <PreloadMap />
       <header className="sticky top-0 z-[1100] border-b bg-white/95 backdrop-blur">
-        <div className="flex items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-2.5">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-passenger text-passenger-foreground">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 max-[359px]:gap-1 max-[359px]:px-3">
+          <Link href="/" aria-label="SmartBus – trang giới thiệu" className="flex items-center gap-2.5">
+            <span className="flex size-11 items-center justify-center rounded-xl bg-passenger text-passenger-foreground">
               <BusFront className="size-5" aria-hidden="true" />
             </span>
-            {/* The header holds five controls; on narrow phones the logo alone names the app. */}
+            {/* The header holds three controls; on narrow phones the logo alone names the app. */}
             <div className="hidden leading-tight min-[430px]:block">
               <p className="font-extrabold tracking-tight">SmartBus</p>
-              <p className="text-xs text-muted-foreground">Xin chào, hành khách</p>
+              <p className="max-w-40 truncate text-xs text-muted-foreground">Xin chào, {name ?? 'hành khách'}</p>
             </div>
-          </div>
-          <div className="flex items-center gap-2">
+          </Link>
+          <div className="flex items-center gap-2 max-[359px]:gap-1">
             <Link
               href="/hanh-khach/ma-qr"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-passenger px-3 text-sm font-semibold text-passenger-foreground hover:bg-passenger/90"
+              className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl bg-passenger px-3 text-sm font-semibold text-passenger-foreground hover:bg-passenger/90"
             >
               <QrCode className="size-4" aria-hidden="true" />
               <span className="hidden sm:inline">Mã QR đi xe</span>
               <span className="sr-only sm:hidden">Mã QR đi xe</span>
             </Link>
             <Link
-              href="/hanh-khach/tai-khoan"
-              aria-label="Tài khoản"
-              className="inline-flex size-9 items-center justify-center rounded-xl border text-muted-foreground hover:text-foreground"
+              href={name ? '/hanh-khach/tai-khoan' : '/dang-nhap'}
+              aria-label={name ? 'Tài khoản' : 'Đăng nhập'}
+              className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border text-sm font-semibold text-muted-foreground hover:text-foreground sm:px-3"
             >
               <UserRound className="size-4" aria-hidden="true" />
+              <span className="hidden sm:inline">{name ? 'Tài khoản' : 'Đăng nhập'}</span>
             </Link>
-            <AccessibilityToggle onEnabledMessage={`Đã bật chế độ hỗ trợ khiếm thị. ${DEFAULT_HELP_MESSAGE}`} />
-            <SwitchRoleButton tone="passenger" className="hidden sm:inline-flex" />
-            <SwitchRoleButton tone="passenger" className="px-3 sm:hidden [&>span]:sr-only" />
+            <AccessibilityToggle />
           </div>
         </div>
         <nav aria-label="Mục chính" className="hidden border-t px-4 lg:block">
@@ -272,10 +376,34 @@ export function NormalPassenger({ routes, start }: { routes: BusRoute[]; start?:
       </header>
 
       <div className="flex flex-1 flex-col lg:min-h-0 lg:flex-row-reverse">
-        <div className="relative h-[38dvh] shrink-0 lg:h-auto lg:flex-1">
-          <BusMap center={here} zoom={16} segments={segments} stops={stops} onStopClick={openStop || tracking || (tab === 'plan' && shownPlan) ? undefined : openStopPanel} buses={fleet} user={fromGps ? here : undefined} fitTo={fitTo} />
-          {selectedRoute && !tracking && !openStop && !(tab === 'plan' && shownPlan) && (
-            <div className="pointer-events-none absolute left-14 top-3 z-[1000] rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow-md">
+        {/* On phones the panel below overlaps the map a little, so the map keeps its own notes clear of it. */}
+        <div className={cn('relative shrink-0 lg:h-auto lg:flex-1 [&_.leaflet-bottom]:mb-5 lg:[&_.leaflet-bottom]:mb-0', exploring ? 'h-[60dvh]' : 'h-[38dvh]')}>
+          {!mapReady ? <MapLoading /> : <BusMap onViewChange={setView} onDragStart={dragged} zoomPosition="bottomright" center={at ?? here} zoom={16} segments={segments} stops={stops} onStopClick={openStop || tracking || (tab === 'plan' && shownPlan) ? undefined : openStopPanel} buses={fleet} user={fromGps ? here : undefined} fitTo={fitTo} />}
+          {exploring && (
+            <>
+              <div className="absolute inset-x-3 top-3 z-[1001] lg:right-auto lg:w-[26rem]">
+                <MapSearch onPlan={plan} />
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedRoute(null)
+                  goHome()
+                }}
+                aria-label="Về vị trí của tôi"
+                className="absolute bottom-[154px] right-2.5 z-[1001] flex size-11 items-center justify-center rounded-full border bg-white text-passenger shadow-md hover:bg-passenger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-passenger lg:bottom-[134px] [@media(max-height:500px)]:bottom-12 [@media(max-height:500px)]:right-[62px]"
+              >
+                <LocateFixed className="size-5" aria-hidden="true" />
+              </button>
+            </>
+          )}
+          {exploring && (tooFar || stopsFailed) && (
+            <p role="status" className="pointer-events-none absolute inset-x-0 bottom-12 z-[1000] mx-auto w-fit rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow-md lg:bottom-6">
+              {tooFar ? 'Phóng to để xem các trạm' : 'Chưa tải được trạm ở khu vực này'}
+            </p>
+          )}
+          {selectedRoute && !exploring && !tracking && !openStop && !(tab === 'plan' && shownPlan) && (
+            <div className="pointer-events-none absolute left-3 top-3 z-[1000] rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow-md">
               Đang xem tuyến <span className="text-passenger">{selectedRoute}</span>
               {shownRoute && shownRoute.directions.length === 0 && ' · chưa có dữ liệu lộ trình'}
               {shownRoute?.directions[routeDirection] && ` · đi ${shownRoute.directions[routeDirection].headsign}`}
@@ -283,7 +411,15 @@ export function NormalPassenger({ routes, start }: { routes: BusRoute[]; start?:
           )}
         </div>
 
-        <main className="flex-1 overflow-y-auto bg-muted/40 px-4 pb-28 pt-5 lg:w-[440px] lg:flex-none lg:border-r lg:pb-8">
+        <main ref={panel} className="relative z-[1002] -mt-5 flex-1 overflow-y-auto rounded-t-3xl bg-[color-mix(in_oklab,var(--muted)_40%,white)] px-4 pb-28 pt-5 lg:z-auto lg:mt-0 lg:w-[440px] lg:rounded-none lg:flex-none lg:border-r lg:pb-8">
+          {tracking && !tracked && (
+            <div role="status" className="mb-5 rounded-2xl border border-dashed p-4 text-center text-sm text-muted-foreground">
+              {focusFailed.length > 0 ? 'Chưa tải được chuyến xe này. Đang thử lại…' : 'Đang tải chuyến xe…'}
+              <button type="button" onClick={() => setTracking(null)} className="mt-3 h-11 w-full rounded-xl border bg-white font-semibold text-foreground">
+                Đóng
+              </button>
+            </div>
+          )}
           {tracking && tracked && now !== null && (
             <div className="mb-5">
               <TrackingPanel
@@ -296,9 +432,9 @@ export function NormalPassenger({ routes, start }: { routes: BusRoute[]; start?:
             </div>
           )}
           {showStop && (
-            <StopPanel key={openStop} loaded={opened} now={now} onClose={() => setOpenStop(null)} onTrack={track} />
+            <StopPanel key={openStop} loaded={opened} failed={focusFailed.length > 0} now={now} onClose={() => setOpenStop(null)} onTrack={track} />
           )}
-          {!showStop && tab === 'explore' && <ExploreTab live={live} nearby={nearby} note={note} now={now} stations={stations} onPlan={plan} onTrack={track} onOpenStop={openStopPanel} />}
+          {!showStop && tab === 'explore' && <ExploreTab failed={stationsFailed} live={live} nearby={listed} note={note} now={now} stations={stations} onTrack={track} onOpenStop={openStopPanel} />}
           {!showStop && tab === 'plan' && <PlannerTab key={destination} here={here} fromGps={fromGps} live={live} initialDestination={destination} onShow={setShownPlan} />}
           {!showStop && tab === 'routes' && <RoutesTab {...routesTab} />}
           {!showStop && tab === 'favorites' && (
@@ -339,9 +475,14 @@ function TabButton({
 }) {
   const Icon = tab.icon
   return (
-    <button
-      type="button"
-      onClick={onClick}
+    // A link, so that a tap before the page's code has arrived still opens the tab.
+    <a
+      href={tab.id === 'explore' ? '/hanh-khach' : `/hanh-khach?tab=${tab.id}`}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return
+        e.preventDefault()
+        onClick()
+      }}
       aria-current={active ? 'page' : undefined}
       className={cn(
         'flex items-center font-medium transition-colors',
@@ -359,6 +500,6 @@ function TabButton({
     >
       <Icon className={cn('size-5', active && tab.id === 'favorites' && 'fill-passenger')} aria-hidden="true" />
       {tab.label}
-    </button>
+    </a>
   )
 }

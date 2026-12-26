@@ -5,39 +5,11 @@ import { and, eq, inArray } from 'drizzle-orm'
 import { redirect } from 'next/navigation'
 import { getDb } from '@/lib/db'
 import { assistanceRequests, driverReports } from '@/lib/db/schema'
-import {
-  clearDriverSession,
-  createDriverSession,
-  getDriverSession,
-  loginLockedMinutes,
-  verifyCredentials,
-} from '@/lib/driver-auth'
-
-export type LoginState = { error?: string; username?: string }
-
-export async function loginDriver(_prev: LoginState, formData: FormData): Promise<LoginState> {
-  const username = String(formData.get('username') ?? '').slice(0, 64)
-  const password = String(formData.get('password') ?? '').slice(0, 128)
-
-  if (!username || !password) {
-    return { error: 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.', username }
-  }
-  const locked = loginLockedMinutes(username)
-  if (locked > 0) {
-    return { error: `Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau ${locked} phút.`, username }
-  }
-  const driver = await verifyCredentials(username, password)
-  if (!driver) {
-    return { error: 'Tên đăng nhập hoặc mật khẩu không đúng.', username }
-  }
-
-  await createDriverSession(driver.id, driver.sessionVersion)
-  redirect('/tai-xe')
-}
+import { clearDriverSession, getDriverSession } from '@/lib/driver-auth'
 
 export async function logoutDriver() {
   await clearDriverSession()
-  redirect('/tai-xe/dang-nhap')
+  redirect('/dang-nhap?next=/tai-xe')
 }
 
 // position is null when the device has no GPS fix: an SOS must still go out.

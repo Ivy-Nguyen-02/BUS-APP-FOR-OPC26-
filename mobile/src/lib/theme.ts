@@ -49,7 +49,7 @@ export const A11Y: Record<A11yColor, { bg: string; fg: string }> = {
   yellow: { bg: C.yellow, fg: C.foreground },
   green: { bg: C.green, fg: C.white },
   blue: { bg: C.blue, fg: C.white },
-  orange: { bg: C.orange, fg: C.white },
+  orange: { bg: C.orange, fg: C.foreground },
   purple: { bg: C.purple, fg: C.white },
   red: { bg: C.red, fg: C.white },
   dark: { bg: C.foreground, fg: C.white },

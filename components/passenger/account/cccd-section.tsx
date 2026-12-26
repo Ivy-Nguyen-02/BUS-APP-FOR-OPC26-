@@ -5,6 +5,7 @@ import { IdCard, Loader2, ScanLine, ShieldCheck, Unlink } from 'lucide-react'
 import { linkCccd, unlinkCccd } from '@/app/hanh-khach/actions'
 import { CodeScanner } from '@/components/scan/code-scanner'
 import { SAMPLE_CCCD_QR } from '@/lib/cccd'
+import { OFFLINE, tryAction } from '@/lib/try-action'
 
 type Props = { linked: boolean; last4: string | null; fullName: string; dateOfBirth: string | null }
 
@@ -21,7 +22,7 @@ export function CccdSection({ linked, last4, fullName, dateOfBirth }: Props) {
   function submit(text: string) {
     setScanning(false)
     startTransition(async () => {
-      const res = await linkCccd(text)
+      const res = await tryAction(() => linkCccd(text), { ok: false, error: OFFLINE })
       setMessage(res.ok ? { ok: true, text: res.message ?? 'Đã liên kết CCCD.' } : { ok: false, text: res.error })
     })
   }
@@ -29,7 +30,7 @@ export function CccdSection({ linked, last4, fullName, dateOfBirth }: Props) {
   function unlink() {
     if (!window.confirm('Huỷ liên kết CCCD? Mã QR đi xe sẽ không dùng được cho đến khi bạn liên kết lại.')) return
     startTransition(async () => {
-      const res = await unlinkCccd()
+      const res = await tryAction(() => unlinkCccd(), { ok: false, error: OFFLINE })
       setMessage(res.ok ? { ok: true, text: res.message ?? '' } : { ok: false, text: res.error })
     })
   }

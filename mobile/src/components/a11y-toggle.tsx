@@ -1,7 +1,6 @@
 import { Pressable, View } from 'react-native'
 import { Accessibility } from 'lucide-react-native'
-import { DEFAULT_HELP_MESSAGE } from '@/lib/speech-text'
-import { buzz, speak, stopSpeaking } from '~/lib/speech'
+import { buzz, stopSpeaking } from '~/lib/speech'
 import { useAccessibilityMode } from '~/lib/store'
 import { C, R } from '~/lib/theme'
 
@@ -11,8 +10,8 @@ export function AccessibilityToggle() {
   function toggle() {
     buzz()
     setEnabled(!enabled)
+    // The other mode greets the rider itself.
     if (enabled) stopSpeaking()
-    else speak(`Đã bật chế độ hỗ trợ khiếm thị. ${DEFAULT_HELP_MESSAGE}`)
   }
   return (
     <Pressable

@@ -1,4 +1,5 @@
-import { TIME_SCALE, type Arrival } from './live-arrivals'
+import { SAY } from './guide-script'
+import { TIME_SCALE, isCityTrip, type Arrival } from './live-arrivals'
 
 // Asks a visually impaired rider, hands-free, whether they board the bus that is coming.
 // No browser or phone API here: the web and the Android app each pass in their own voice.
@@ -7,6 +8,7 @@ import { TIME_SCALE, type Arrival } from './live-arrivals'
 const DIALOGUE_SEC = 30
 /** Asked two minutes ahead; on the sped-up demo clock that is too short to answer, so never later than DIALOGUE_SEC. */
 const ASK_AHEAD_SEC = Math.max(120 / TIME_SCALE, DIALOGUE_SEC)
+const ASK_AHEAD_REAL_SEC = 120
 export const LISTEN_MS = 5000
 /** The tone that says "speak now". */
 export const CUE = { hz: 880, ms: 150 }
@@ -15,7 +17,7 @@ export const VIBRATE_YES = [100, 50, 100]
 export const VIBRATE_NO = 200
 
 export function shouldAsk(a: Arrival) {
-  return a.status === 'at-stop' || a.etaSec <= ASK_AHEAD_SEC
+  return a.status === 'at-stop' || a.etaSec <= (isCityTrip(a.tripKey) ? ASK_AHEAD_REAL_SEC : ASK_AHEAD_SEC)
 }
 
 export type Answer = 'yes' | 'no'
@@ -24,6 +26,8 @@ export type Answer = 'yes' | 'no'
 export function interpretAnswer(spoken: string): Answer | null {
   const text = ` ${spoken.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `
   const has = (...phrases: string[]) => phrases.some((p) => text.includes(` ${p} `))
+  // "Bao lâu nữa có xe" holds a "có", but asks something else.
+  if (has('bao lâu', 'mấy phút', 'mấy giờ', 'xe nào', 'khi nào', 'chừng nào')) return null
   if (has('không biết', 'không nghe', 'chưa nghe', 'không rõ', 'chưa rõ')) return null
   const no = has('không', 'hủy', 'huỷ', 'bỏ qua', 'bỏ', 'khỏi', 'thôi', 'chưa', 'đừng')
   const yes = has('có', 'xác nhận', 'lên xe', 'đúng rồi', 'đúng', 'đồng ý')
@@ -33,6 +37,13 @@ export function interpretAnswer(spoken: string): Answer | null {
     return negated || !yes ? 'no' : null
   }
   return yes || has('ừ', 'vâng', 'dạ', 'ok', 'được') ? 'yes' : null
+}
+
+/** The same for a microphone that is always on: only a sentence that is nothing but an answer. */
+export function interpretHeardAnswer(spoken: string): Answer | null {
+  const text = ` ${spoken.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `
+  const isAnswer = /^ (?:(?:dạ|ừ|vâng|tôi|mình|em|con|cháu|thôi) )*(?:có|không|đúng|đồng ý|xác nhận|lên|hủy|huỷ|bỏ qua|khỏi|chưa|ừ|vâng|dạ|thôi)(?: (?:có|lên|xe|này|ạ|nhé|nha|đi|rồi|cần|đâu|muốn))* $/u.test(text)
+  return isAnswer ? interpretAnswer(spoken) : null
 }
 
 export type DialogueVoice = {
@@ -54,6 +65,8 @@ export type DialogueStage = 'asking' | 'listening' | 'buttons'
 type Options = {
   route: string
   atStop: boolean
+  /** The bus is simulated, which the rider is told. */
+  simulated: boolean
   voice: DialogueVoice
   onStage: (stage: DialogueStage) => void
   onAnswer: (answer: Answer, method: 'voice' | 'button') => void
@@ -62,7 +75,7 @@ type Options = {
 }
 
 /** Runs the dialogue. `answer` is for the two buttons, `cancel` for when the bus has left or the screen closes. */
-export function startBoardingDialogue({ route, atStop, voice, onStage, onAnswer, onEnd }: Options) {
+export function startBoardingDialogue({ route, atStop, simulated, voice, onStage, onAnswer, onEnd }: Options) {
   let over = false
 
   async function settle(answer: Answer, method: 'voice' | 'button') {
@@ -71,19 +84,19 @@ export function startBoardingDialogue({ route, atStop, voice, onStage, onAnswer,
     voice.hold()
     voice.stopListening()
     onAnswer(answer, method)
-    await voice.say(answer === 'yes' ? `Đã xác nhận lên tuyến ${route}.` : 'Đã bỏ qua chuyến này.')
+    await voice.say(answer === 'yes' ? SAY.boardYes(route) : SAY.boardNo)
     voice.release()
     onEnd()
   }
 
   async function run() {
     voice.hold()
-    const ask = `Tuyến số ${route} ${atStop ? 'đã tới' : 'sắp tới'} trạm. Bạn có muốn lên chuyến này không?`
-    const useButtons = 'Chạm nửa trên màn hình để xác nhận, nửa dưới để bỏ qua.'
+    const ask = SAY.askBoard(route, !simulated, atStop)
+    const useButtons = SAY.answerByHand
     let fallback = `${ask} ${useButtons}`
     if (voice.canListen()) {
       onStage('asking')
-      await voice.say(`${ask} Hãy nói "Có" để xác nhận, hoặc "Hủy" để bỏ qua.`)
+      await voice.say(`${ask} ${SAY.answerByVoice}`)
       for (let attempt = 1; attempt <= 2 && !over; attempt++) {
         await voice.cue()
         if (over) return
@@ -91,15 +104,15 @@ export function startBoardingDialogue({ route, atStop, voice, onStage, onAnswer,
         const heard = await voice.listen(LISTEN_MS)
         if (over) return
         if (heard === null) {
-          fallback = `Chưa dùng được micro. ${useButtons}`
+          fallback = `${SAY.micFailed} ${useButtons}`
           break
         }
         const answer = interpretAnswer(heard)
         if (answer) return settle(answer, 'voice')
-        fallback = `Mình vẫn chưa nghe rõ. ${useButtons}`
+        fallback = `${SAY.notHeardTwice} ${useButtons}`
         if (attempt === 1) {
           onStage('asking')
-          await voice.say('Mình chưa nghe rõ, bạn nói lại "Có" hoặc "Không" nhé.')
+          await voice.say(SAY.answerAgain)
         }
       }
     }

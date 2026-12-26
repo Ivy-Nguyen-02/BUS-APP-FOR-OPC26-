@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { BusFront, CalendarClock, Camera, LogOut, Satellite, UserRound } from 'lucide-react'
 import { logoutDriver } from '@/app/tai-xe/actions'
-import { SwitchRoleButton } from '@/components/switch-role-button'
 import { useDriverShifts } from '@/lib/driver-shift'
 import type { GpsStatus } from '@/lib/use-geolocation'
 import { cn } from '@/lib/utils'
@@ -94,9 +93,11 @@ type Props = {
   gpsStatus: GpsStatus
   gpsStale: boolean
   gpsAccuracy: number | null
+  /** The camera on this bus is sending counts. */
+  cameraLive: boolean
 }
 
-export function StatusBar({ route, vehicle, driverName, gpsStatus, gpsStale, gpsAccuracy }: Props) {
+export function StatusBar({ route, vehicle, driverName, gpsStatus, gpsStale, gpsAccuracy, cameraLive }: Props) {
   const gps = gpsPill(gpsStatus, gpsStale, gpsAccuracy)
   return (
     <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b bg-white px-3 py-2.5 sm:px-4">
@@ -119,19 +120,18 @@ export function StatusBar({ route, vehicle, driverName, gpsStatus, gpsStale, gps
 
       <div className="flex flex-wrap items-center gap-2">
         <ConnectionPill icon={Satellite} label="GPS" tone={gps.tone} detail={gps.detail} />
-        <ConnectionPill icon={Camera} label="Camera AI" />
+        <ConnectionPill icon={Camera} label="Camera AI" tone={cameraLive ? 'ok' : 'warn'} detail={cameraLive ? 'đang gửi số liệu' : 'chưa có số liệu'} />
       </div>
 
       <div className="ml-auto flex items-center gap-2 sm:gap-3">
         <LiveClock />
         <ShiftShortcut />
-        <SwitchRoleButton tone="driver" compact />
-        <form action={logoutDriver}>
+        <form action={logoutDriver} onSubmit={(e) => !window.confirm('Đăng xuất khỏi app tài xế?') && e.preventDefault()}>
           <button
             type="submit"
             aria-label="Đăng xuất"
             title="Đăng xuất"
-            className="flex size-10 shrink-0 items-center justify-center rounded-full border text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full border text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <LogOut className="size-4.5" aria-hidden="true" />
           </button>

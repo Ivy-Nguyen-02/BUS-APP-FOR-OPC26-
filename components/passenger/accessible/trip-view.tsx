@@ -1,7 +1,8 @@
 'use client'
 
 import { ArrowLeftRight, BusFront, Footprints, Heart, MapPinCheck, type LucideIcon } from 'lucide-react'
-import { tripToSpeech, type GuideStep, type Trip } from '@/lib/bus-data'
+import { type GuideStep, type Trip } from '@/lib/bus-data'
+import { SAY } from '@/lib/guide-script'
 import { useSavedTrips } from '@/lib/persistent-store'
 import { buzz, speak } from '@/lib/speech'
 import { cn } from '@/lib/utils'
@@ -30,18 +31,18 @@ export function TripView({ trip, onBack }: { trip: Trip; onBack: () => void }) {
     buzz()
     if (isSaved) {
       setSaved(saved.filter((t) => !sameTrip(t, trip)))
-      speak('Đã bỏ lộ trình này khỏi yêu thích.')
+      speak(SAY.favoriteRemoved)
     } else if (saved.length >= MAX_SAVED) {
-      speak(`Bạn đã lưu ${MAX_SAVED} lộ trình. Hãy bỏ bớt một lộ trình trước khi lưu thêm.`)
+      speak(SAY.favoritesFull(MAX_SAVED))
     } else {
       setSaved([...saved, trip])
-      speak(`Đã lưu ${trip.name} vào lộ trình yêu thích.`)
+      speak(SAY.favoriteSaved(trip.name))
     }
   }
 
   return (
     <div className="flex flex-1 flex-col">
-      <BackBar title={trip.name} onBack={onBack} onRepeat={() => speak(tripToSpeech(trip))} />
+      <BackBar title={trip.name} onBack={onBack} onRepeat={() => speak(SAY.trip(trip))} />
 
       <div className="mb-4 flex items-center gap-4 rounded-3xl bg-a11y-blue p-4 text-white">
         <span className="flex h-20 min-w-20 items-center justify-center rounded-2xl bg-white px-3 text-5xl font-extrabold text-a11y-blue">
@@ -73,7 +74,7 @@ export function TripView({ trip, onBack }: { trip: Trip; onBack: () => void }) {
             <li key={i}>
               <button
                 type="button"
-                onClick={() => speak(`Bước ${i + 1}: ${step.text}`)}
+                onClick={() => speak(step.text)}
                 className="flex w-full items-center gap-4 rounded-3xl border-4 border-foreground bg-white p-3 text-left focus-visible:outline-none focus-visible:ring-8 focus-visible:ring-foreground/30"
               >
                 <span

@@ -3,7 +3,7 @@
 import { randomInt } from 'node:crypto'
 import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
+import { redirect, RedirectType } from 'next/navigation'
 import { hashPassword, safeEqual, verifyPassword } from '@/lib/auth/password'
 import { hmac } from '@/lib/auth/secret'
 import { getDb } from '@/lib/db'
@@ -142,5 +142,5 @@ export async function resetPassword(_prev: ResetState, formData: FormData): Prom
   await db.update(passwordResets).set({ usedAt: new Date() }).where(eq(passwordResets.id, request.id))
   await db.update(passengers).set({ passwordHash: await hashPassword(next), sessionVersion: version }).where(eq(passengers.id, account.id))
   await createPassengerSession(account.id, version)
-  redirect('/hanh-khach/tai-khoan')
+  redirect('/hanh-khach/tai-khoan', RedirectType.replace)
 }

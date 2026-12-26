@@ -1,8 +1,10 @@
 'use client'
 
-import { useActionState } from 'react'
-import Link from 'next/link'
+import { useActionState, useState } from 'react'
 import { KeyRound, Loader2, Phone, Send } from 'lucide-react'
+import { BackLink } from '@/components/back-link'
+import { PasswordField } from '@/components/account/fields'
+import { formAction } from '@/lib/try-action'
 import { requestPasswordReset, resetPassword, type ResetState } from '@/app/hanh-khach/account-actions'
 
 const FIELD = 'h-12 w-full rounded-xl border bg-white px-3 outline-none focus:border-passenger focus:ring-2 focus:ring-passenger/20'
@@ -26,12 +28,13 @@ function Alert({ state }: { state: ResetState }) {
 }
 
 export function ForgotPasswordForm() {
-  const [sent, request, requesting] = useActionState<ResetState, FormData>(requestPasswordReset, { step: 'phone' })
-  const [reset, submit, resetting] = useActionState<ResetState, FormData>(resetPassword, { step: 'code' })
+  const [changing, setChanging] = useState(false)
+  const [sent, request, requesting] = useActionState<ResetState, FormData>(formAction(requestPasswordReset), { step: 'phone' })
+  const [reset, submit, resetting] = useActionState<ResetState, FormData>(formAction(resetPassword), { step: 'code' })
 
-  if (sent.step !== 'code') {
+  if (sent.step !== 'code' || changing) {
     return (
-      <form action={request} className="flex flex-col gap-4">
+      <form action={request} onSubmit={() => setChanging(false)} className="flex flex-col gap-4">
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-semibold">Số điện thoại đã đăng ký</span>
           <span className="relative">
@@ -44,9 +47,9 @@ export function ForgotPasswordForm() {
           {requesting ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <Send className="size-5" aria-hidden="true" />}
           Gửi mã qua SMS
         </button>
-        <Link href="/hanh-khach/dang-nhap" className="text-center text-sm font-semibold text-passenger hover:underline">
+        <BackLink fallback="/dang-nhap" named className="text-center text-sm font-semibold text-passenger hover:underline">
           Quay lại đăng nhập
-        </Link>
+        </BackLink>
       </form>
     )
   }
@@ -66,14 +69,8 @@ export function ForgotPasswordForm() {
         <span className="text-sm font-semibold">Mã 6 số</span>
         <input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required placeholder="••••••" className={`${FIELD} font-mono text-lg tracking-[0.4em]`} />
       </label>
-      <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-semibold">Mật khẩu mới</span>
-        <input name="next" type="password" autoComplete="new-password" minLength={8} required className={FIELD} />
-      </label>
-      <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-semibold">Nhập lại mật khẩu mới</span>
-        <input name="confirm" type="password" autoComplete="new-password" minLength={8} required className={FIELD} />
-      </label>
+      <PasswordField id="next" label="Mật khẩu mới" autoComplete="new-password" hint="Ít nhất 8 ký tự." />
+      <PasswordField id="confirm" label="Nhập lại mật khẩu mới" autoComplete="new-password" />
       <button type="submit" disabled={resetting} className={BUTTON}>
         {resetting ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <KeyRound className="size-5" aria-hidden="true" />}
         Đặt mật khẩu mới
@@ -82,6 +79,12 @@ export function ForgotPasswordForm() {
       <button type="submit" formAction={request} formNoValidate disabled={requesting} className="text-center text-sm font-semibold text-passenger hover:underline">
         Gửi lại mã
       </button>
+      <button type="button" onClick={() => setChanging(true)} className="text-center text-sm font-semibold text-passenger hover:underline">
+        Đổi số điện thoại
+      </button>
+      <BackLink fallback="/dang-nhap" named className="text-center text-sm font-semibold text-passenger hover:underline">
+        Quay lại đăng nhập
+      </BackLink>
     </form>
   )
 }

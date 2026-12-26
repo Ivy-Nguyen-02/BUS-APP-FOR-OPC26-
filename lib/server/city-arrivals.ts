@@ -16,9 +16,10 @@ const USER_AGENT = 'smartbus-live-arrivals/1.0'
 const CACHE_MS = 15_000
 /** Old records stay in the feed for hours after a bus stops reporting. */
 const MAX_AGE_MS = 3 * 60_000
-const TIMEOUT_MS = 6_000
-/** After a failure the city is left alone for this long. */
+const TIMEOUT_MS = 3_000
+/** After a failure the city is left alone for this long, twice as long each time it fails again. */
 const BACK_OFF_MS = 60_000
+const MAX_BACK_OFF_MS = 10 * 60_000
 /** Requests to the city per minute from this server, whatever our own traffic is. */
 const MAX_PER_MINUTE = 60
 
@@ -28,9 +29,9 @@ const LINE_KEYS: Record<string, string | undefined> = cityIds.variants
 
 type CityCall = { r: number; v: number; arrs?: { d: number; t: number; dts: string; v: string }[] | null }
 
-type State = { cache: Map<string, { at: number; feed: Promise<CityFeed | null> }>; sent: number[]; pausedUntil: number }
+type State = { cache: Map<string, { at: number; feed: Promise<CityFeed | null> }>; sent: number[]; pausedUntil: number; failures: number }
 const holder = globalThis as typeof globalThis & { __cityArrivals?: State }
-const state = (holder.__cityArrivals ??= { cache: new Map(), sent: [], pausedUntil: 0 })
+const state = (holder.__cityArrivals ??= { cache: new Map(), sent: [], pausedUntil: 0, failures: 0 })
 
 /** "50E61663" as painted on the bus: "50E-616.63". */
 function plateLabel(plate: string) {
@@ -48,6 +49,7 @@ async function load(cityStop: string): Promise<CityFeed | null> {
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const calls = (await res.json()) as CityCall[]
     if (!Array.isArray(calls)) throw new Error('unexpected answer')
+    state.failures = 0
     const now = Date.now()
     const buses: CityBus[] = []
     for (const call of calls) {
@@ -62,7 +64,11 @@ async function load(cityStop: string): Promise<CityFeed | null> {
     }
     return { now, buses }
   } catch (error) {
-    state.pausedUntil = Date.now() + BACK_OFF_MS
+    // Stops asked for together fail together; that counts once.
+    if (Date.now() >= state.pausedUntil) {
+      state.pausedUntil = Date.now() + Math.min(MAX_BACK_OFF_MS, BACK_OFF_MS * 2 ** state.failures)
+      state.failures++
+    }
     console.warn(`[city] no live arrivals: ${(error as Error).message}`)
     return null
   }

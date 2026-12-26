@@ -2,23 +2,23 @@
 
 import { Accessibility } from 'lucide-react'
 import { useAccessibilityMode } from '@/lib/persistent-store'
-import { speak, stopSpeaking } from '@/lib/speech'
+import { SAY } from '@/lib/guide-script'
+import { canListen, speak, stopSpeaking } from '@/lib/speech'
 import { cn } from '@/lib/utils'
 
 type Props = {
-  onEnabledMessage?: string
   className?: string
   compact?: boolean
 }
 
-export function AccessibilityToggle({ onEnabledMessage, className, compact }: Props) {
+export function AccessibilityToggle({ className, compact }: Props) {
   const [enabled, setEnabled] = useAccessibilityMode()
 
   function toggle() {
     const next = !enabled
     setEnabled(next)
     if (next) {
-      speak(onEnabledMessage ?? 'Đã bật chế độ hỗ trợ người khiếm thị.')
+      speak(SAY.welcomeOpen(canListen()), { asks: 'place' })
     } else {
       stopSpeaking()
     }

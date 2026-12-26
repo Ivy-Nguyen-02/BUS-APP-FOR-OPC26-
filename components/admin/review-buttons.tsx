@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { Check, Loader2, X } from 'lucide-react'
-import { reviewStudentRequest } from '@/app/quan-tri/actions'
+import { reviewStudentRequest } from '@/app/admin/actions'
 
 export function ReviewButtons({ requestId }: { requestId: number }) {
   const [pending, startTransition] = useTransition()

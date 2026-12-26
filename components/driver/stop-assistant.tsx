@@ -25,9 +25,12 @@ export type DriverStop = {
   boarding?: BoardingEntry
 }
 
+/** From here on the driver is told to slow down and pull in. */
+const PULL_IN_M = 300
+
 function formatDistance(m: number | null) {
   if (m === null) return '--'
-  return m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m / 10) * 10} m`
+  return m >= 1000 ? `${(m / 1000).toFixed(1).replace('.', ',')} km` : `${Math.round(m / 10) * 10} m`
 }
 
 function crowdTone(n: number) {
@@ -70,6 +73,7 @@ export function StopAssistant({ nextStop, stops, atStop = false }: { nextStop: D
   const upcoming = stops.filter((s) => !s.passed && s.id !== nextStop.id).slice(0, 4)
   // Only the two button systems decide whether to stop; visually impaired passengers press them too.
   const mustStop = nextStop.pickupRequested || nextStop.alightRequested
+  const near = atStop || (nextStop.meters !== null && nextStop.meters <= PULL_IN_M)
 
   return (
     <section aria-labelledby="stop-assistant-title" className="flex flex-col gap-3">
@@ -105,10 +109,10 @@ export function StopAssistant({ nextStop, stops, atStop = false }: { nextStop: D
           )}
         >
           <p className="text-2xl font-extrabold uppercase leading-tight tracking-wide sm:text-3xl">
-            {mustStop ? 'Dừng đón / trả khách' : 'Đi tiếp'}
+            {!mustStop ? 'Đi tiếp' : near ? 'Dừng đón / trả khách' : 'Trạm tới có khách'}
           </p>
           <p className="mt-1 text-sm font-semibold opacity-95">
-            {mustStop ? 'Chuẩn bị giảm tốc và tấp vào trạm' : 'Không có khách đón hoặc xuống tại trạm này'}
+            {!mustStop ? 'Không có khách đón hoặc xuống tại trạm này' : near ? 'Chuẩn bị giảm tốc và tấp vào trạm' : 'Sẽ cần dừng đón / trả khách'}
           </p>
         </div>
 
@@ -118,14 +122,14 @@ export function StopAssistant({ nextStop, stops, atStop = false }: { nextStop: D
             icon={UsersRound}
             on="Có khách đón"
             off="Không có khách đón"
-            source="Nút bấm tại trạm"
+            source={nextStop.assisted || nextStop.boarding ? 'Khách đã báo từ trạm' : 'Nút bấm tại trạm (mô phỏng)'}
           />
           <StopSignal
             active={nextStop.alightRequested}
             icon={ArrowDownToLine}
             on="Có khách xuống"
             off="Không có khách xuống"
-            source="Nút báo xuống trên xe"
+            source="Nút báo xuống trên xe (mô phỏng)"
           />
         </div>
 

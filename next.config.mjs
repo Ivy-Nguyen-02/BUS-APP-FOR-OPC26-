@@ -1,13 +1,24 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // PGlite loads its WebAssembly Postgres from its own package files, so it must not be bundled.
-  // ws picks its optional native helpers at run time.
-  serverExternalPackages: ['@electric-sql/pglite', 'ws'],
+  // ws picks its optional native helpers at run time. sherpa-onnx reads its WebAssembly file the same way as PGlite.
+  serverExternalPackages: ['@electric-sql/pglite', 'ws', 'sherpa-onnx'],
+  outputFileTracingIncludes: {
+    '/api/tts': ['./data/voice/**/*', './node_modules/sherpa-onnx/*', './lib/server/voice-worker.mjs'],
+  },
   typescript: {
     ignoreBuildErrors: true,
   },
   images: {
     unoptimized: true,
+  },
+  async redirects() {
+    // Riders and drivers used to have a login page each, and the app a home page before the map.
+    return [
+      { source: '/trang-chu', destination: '/hanh-khach', permanent: false },
+      { source: '/hanh-khach/dang-nhap', destination: '/dang-nhap', permanent: false },
+      { source: '/tai-xe/dang-nhap', destination: '/dang-nhap?next=/tai-xe', permanent: false },
+    ]
   },
   async headers() {
     return [
@@ -19,6 +30,8 @@ const nextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), geolocation=(self)' },
         ],
       },
+      // Not linked from anywhere public, and kept out of search engines. Not named in a robots.txt, which anyone can read.
+      { source: '/admin/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
     ]
   },
 }

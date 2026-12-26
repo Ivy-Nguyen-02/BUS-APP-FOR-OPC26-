@@ -42,7 +42,7 @@ const GPS_MESSAGE: Record<Exclude<GpsStatus, 'active'>, { title: string; body: s
 }
 
 function formatMeters(m: number) {
-  return m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m)} m`
+  return m >= 1000 ? `${(m / 1000).toFixed(1).replace('.', ',')} km` : `${Math.round(m)} m`
 }
 
 export function DriverDashboard({ driver, route }: { driver: DriverProfile; route: SimRoute }) {
@@ -103,12 +103,14 @@ export function DriverDashboard({ driver, route }: { driver: DriverProfile; rout
         gpsStatus={gps.status}
         gpsStale={gps.stale}
         gpsAccuracy={fix?.accuracy ?? null}
+        cameraLive={Boolean(live?.vehicles[driver.vehicleId])}
       />
 
       <main className="flex flex-1 flex-col gap-3 p-3 lg:min-h-0 lg:flex-row">
         <section aria-label="Bản đồ lộ trình thông minh" className="flex flex-col gap-3 lg:min-h-0 lg:flex-1">
-          <div className="relative h-[55dvh] overflow-hidden rounded-2xl border bg-white lg:h-auto lg:flex-1">
+          <div className="relative h-[38dvh] min-h-72 overflow-hidden rounded-2xl border bg-white lg:h-auto lg:min-h-0 lg:flex-1">
             <BusMap
+              zoomPosition={null}
               center={position}
               zoom={16}
               segments={trip.segments}
@@ -190,8 +192,8 @@ export function DriverDashboard({ driver, route }: { driver: DriverProfile; rout
         </section>
 
         <aside className="flex flex-col gap-3 lg:w-[380px] lg:overflow-y-auto">
-          <LivePanel vehicle={live?.vehicles[driver.vehicleId]} assistance={assistance} />
           <StopAssistant nextStop={nextStop} stops={stops} atStop={!fix && sim.atStop} />
+          <LivePanel vehicle={live?.vehicles[driver.vehicleId]} assistance={assistance} />
         </aside>
       </main>
     </div>

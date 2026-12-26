@@ -1,12 +1,15 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { BellRing, BusFront, Check, MapPin, X } from 'lucide-react'
-import { arrivalAnnouncement, etaLabel, lineArrivals } from '@/lib/live-arrivals'
+import Link from 'next/link'
+import { BellRing, BusFront, Check, MapPin, QrCode, X } from 'lucide-react'
+import { arrivalAnnouncement, etaLabel, hasArrived, lineArrivals } from '@/lib/live-arrivals'
 import { useBoarding } from '@/lib/use-boarding'
+import { useBoardingPass } from '@/lib/use-boarding-pass'
 import type { LoadedStation } from '@/lib/use-stations'
 import { speak } from '@/lib/speech'
 import { cn } from '@/lib/utils'
+import { BoardingPassDialog } from '../boarding-pass-dialog'
 import { RouteBadge } from './route-badge'
 
 export type Tracking = { stationId: string; lineKey: string }
@@ -19,14 +22,18 @@ type Props = {
   onViewRoute: (route: string) => void
 }
 
-type Choice = { tripKey: string; value: 'board' | 'skip' }
+type Boarding = 'idle' | 'sending' | 'boarding' | 'cancelling' | 'failed' | 'cancel-failed'
+
+/** Buses this rider said they board. Kept while the panel is closed, so that opening it again does not count them twice. */
+const boarded = new Set<string>()
 
 export function TrackingPanel({ loaded, lineKey, now, onStop, onViewRoute }: Props) {
   const { station } = loaded
   const line = loaded.lines.find((p) => p.key === lineKey)
   const arrival = line ? lineArrivals(line, station.id, now)[0] : undefined
   const boarding = useBoarding(station.id)
-  const [saved, setSaved] = useState<Choice | null>(null)
+  const [saved, setSaved] = useState<{ tripKey: string; state: Boarding } | null>(null)
+  const boardButton = useRef<HTMLButtonElement>(null)
   const alerted = useRef(new Set<string>())
 
   const alertKey = arrival && arrival.status !== 'scheduled' ? `${arrival.tripKey}:${arrival.status}` : ''
@@ -40,9 +47,19 @@ export function TrackingPanel({ loaded, lineKey, now, onStop, onViewRoute }: Pro
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [alertKey])
 
+  // The answer belongs to one bus; once that bus leaves, the next one starts afresh.
+  const route = arrival?.route ?? ''
+  const tripKey = arrival?.tripKey ?? ''
+  const key = `${station.id}:${tripKey}`
+  const state: Boarding = saved?.tripKey === tripKey ? saved.state : boarded.has(key) ? 'boarding' : 'idle'
+  const going = state === 'boarding' || state === 'cancelling' || state === 'cancel-failed'
+  const qr = useBoardingPass(arrival && going ? { tripKey: key, route, etaSec: arrival.etaSec, here: hasArrived(arrival) } : null)
+  const qrDialog = qr.pass && qr.open !== null && <BoardingPassDialog pass={qr.pass} route={qr.open} onClose={qr.close} />
+
   if (!arrival) {
     return (
       <section className="rounded-2xl border bg-white p-4 shadow-sm">
+        {qrDialog}
         <p className="text-sm text-muted-foreground">
           Hiện chưa có xe {line?.line.route} đón khách tại trạm {station.name}.
         </p>
@@ -53,15 +70,24 @@ export function TrackingPanel({ loaded, lineKey, now, onStop, onViewRoute }: Pro
     )
   }
 
-  // A choice belongs to one bus; once that bus leaves, the next one starts unanswered.
-  const choice = saved?.tripKey === arrival.tripKey ? saved.value : null
   const live = arrival.status !== 'scheduled'
 
-  function choose(value: 'board' | 'skip') {
-    if (!arrival || choice === value) return
-    if (value === 'board') boarding.send(arrival.route, arrival.tripKey, 'board')
-    else if (choice === 'board') boarding.send(arrival.route, arrival.tripKey, 'unboard')
-    setSaved({ tripKey: arrival.tripKey, value })
+  async function board() {
+    if (state !== 'idle' && state !== 'failed') return
+    setSaved({ tripKey, state: 'sending' })
+    const ok = await boarding.send(route, tripKey, 'board')
+    if (ok) boarded.add(key)
+    setSaved({ tripKey, state: ok ? 'boarding' : 'failed' })
+  }
+
+  async function cancel() {
+    if (state === 'cancelling') return
+    setSaved({ tripKey, state: 'cancelling' })
+    const ok = await boarding.send(route, tripKey, 'unboard')
+    if (ok) boarded.delete(key)
+    setSaved({ tripKey, state: ok ? 'idle' : 'cancel-failed' })
+    // The cancel button is about to go away.
+    if (ok) boardButton.current?.focus()
   }
 
   return (
@@ -72,6 +98,7 @@ export function TrackingPanel({ loaded, lineKey, now, onStop, onViewRoute }: Pro
         arrival.status === 'at-stop' ? 'border-passenger' : live ? 'border-amber-400' : 'border-passenger/30',
       )}
     >
+      {qrDialog}
       <div aria-live="assertive">
         {live && (
           <p
@@ -113,39 +140,59 @@ export function TrackingPanel({ loaded, lineKey, now, onStop, onViewRoute }: Pro
             : 'Vị trí và giờ đến là mô phỏng.'}
         </p>
 
-        <p className="mt-4 text-sm font-semibold">Bạn có lên xe này không?</p>
-        <div className="mt-2 grid grid-cols-2 gap-2">
+        <div className="mt-4 flex gap-2">
           <button
+            ref={boardButton}
             type="button"
-            onClick={() => choose('board')}
-            aria-pressed={choice === 'board'}
+            onClick={board}
+            // Not `disabled`: that would drop the focus of a keyboard or screen reader.
+            aria-disabled={going || state === 'sending'}
             className={cn(
-              'flex h-14 items-center justify-center gap-2 rounded-xl border-2 text-base font-bold transition-transform active:scale-[0.97]',
-              choice === 'board'
-                ? 'border-passenger bg-passenger text-passenger-foreground'
-                : 'border-passenger/40 text-passenger hover:bg-passenger-soft',
+              'flex h-14 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-passenger text-base font-bold transition-transform active:scale-[0.97]',
+              going ? 'bg-passenger-soft text-passenger' : 'bg-passenger text-passenger-foreground hover:bg-passenger/90',
             )}
           >
-            <Check className="size-5" strokeWidth={3} aria-hidden="true" />
-            Lên xe
+            {going ? <Check className="size-5" strokeWidth={3} aria-hidden="true" /> : <BusFront className="size-5" aria-hidden="true" />}
+            {going ? 'Đã báo tài xế' : state === 'sending' ? 'Đang báo…' : 'Lên xe'}
           </button>
-          <button
-            type="button"
-            onClick={() => choose('skip')}
-            aria-pressed={choice === 'skip'}
-            className={cn(
-              'flex h-14 items-center justify-center gap-2 rounded-xl border-2 text-base font-bold transition-transform active:scale-[0.97]',
-              choice === 'skip' ? 'border-foreground bg-foreground text-white' : 'border-border hover:bg-muted',
-            )}
-          >
-            <X className="size-5" strokeWidth={3} aria-hidden="true" />
-            Không lên
-          </button>
+          {going && (
+            <button
+              type="button"
+              onClick={cancel}
+              aria-label={`Huỷ lên xe ${route}`}
+              aria-disabled={state === 'cancelling'}
+              className="flex h-14 items-center justify-center gap-2 rounded-xl border-2 border-border px-5 text-base font-bold transition-transform hover:bg-muted active:scale-[0.97]"
+            >
+              <X className="size-5" strokeWidth={3} aria-hidden="true" />
+              Huỷ
+            </button>
+          )}
         </div>
         <p role="status" className="mt-2 min-h-5 text-sm text-muted-foreground">
-          {choice === 'board' && 'Đã báo tài xế: bạn sẽ lên xe này.'}
-          {choice === 'skip' && 'Đã xác nhận: bạn không lên xe này.'}
+          {going && state !== 'cancel-failed' && 'Tài xế biết bạn sẽ lên xe này.'}
+          {state === 'failed' && 'Chưa báo được cho tài xế. Bạn nhấn lại nhé.'}
+          {state === 'cancel-failed' && 'Chưa huỷ được. Bạn nhấn lại nhé.'}
         </p>
+
+        {going && qr.pass && (
+          <button
+            type="button"
+            onClick={() => qr.show(route)}
+            className="mt-1 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-passenger-soft text-sm font-bold text-passenger hover:bg-passenger-soft/70"
+          >
+            <QrCode className="size-5" aria-hidden="true" />
+            {hasArrived(arrival) ? 'Mở mã QR' : 'Mã QR sẽ tự mở khi xe đến'}
+          </button>
+        )}
+        {going && (qr.status === 'signed-out' || qr.status === 'no-cccd') && (
+          <Link
+            href={qr.status === 'signed-out' ? `/dang-nhap?next=${encodeURIComponent(`/hanh-khach?tram=${station.id}&xe=${lineKey}`)}` : '/hanh-khach/tai-khoan'}
+            className="mt-1 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-passenger-soft px-3 text-center text-sm font-bold text-passenger hover:bg-passenger-soft/70"
+          >
+            <QrCode className="size-5 shrink-0" aria-hidden="true" />
+            {qr.status === 'signed-out' ? 'Đăng nhập để mã QR tự mở khi xe đến' : 'Liên kết CCCD để mã QR tự mở khi xe đến'}
+          </Link>
+        )}
 
         <div className="mt-2 grid grid-cols-2 gap-2">
           <button

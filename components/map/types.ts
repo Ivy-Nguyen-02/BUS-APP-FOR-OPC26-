@@ -1,4 +1,5 @@
 import type { LatLng } from '@/lib/bus-data'
+import type { MapView } from '@/lib/use-map-stops'
 
 export type MapSegment = { positions: LatLng[]; color: string; weight?: number; opacity?: number; /** Dotted, for the parts on foot. */ dashed?: boolean }
 export type MapStop = {
@@ -7,6 +8,8 @@ export type MapStop = {
   position: LatLng
   badge?: string
   tone?: 'passenger' | 'driver' | 'muted'
+  /** A smaller dot, for when many stops are in view or a line must stay visible under them. It is just as easy to tap. */
+  size?: 'small' | 'tiny'
   highlight?: boolean
 }
 
@@ -17,6 +20,12 @@ export type BusMapProps = {
   stops?: MapStop[]
   /** Tapping a stop marker. */
   onStopClick?: (id: string) => void
+  /** What the map shows, once at the start and again after every move or zoom. */
+  onViewChange?: (view: MapView) => void
+  /** The user starts dragging the map themselves. */
+  onDragStart?: () => void
+  /** Tapping the map itself. */
+  onMapClick?: (position: LatLng) => void
   bus?: { position: LatLng; label: string }
   /** Several live buses, for screens that watch a stop instead of riding one bus. */
   buses?: { id: string; position: LatLng; label: string }[]
@@ -25,6 +34,8 @@ export type BusMapProps = {
   follow?: LatLng
   /** Zoom to fit these points when they change, e.g. a route the user picked. */
   fitTo?: LatLng[]
+  /** Where the zoom buttons go, when something else sits in the top left corner; null for none (pinching and the wheel still zoom). */
+  zoomPosition?: 'topleft' | 'bottomright' | null
 }
 
 export const BUS_SVG =

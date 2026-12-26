@@ -3,10 +3,10 @@
 import { useState } from 'react'
 import { Check, Headset } from 'lucide-react'
 import { useEmergencyContact } from '@/lib/persistent-store'
+import { SAY } from '@/lib/guide-script'
 import { speak } from '@/lib/speech'
 import { BackBar } from './back-bar'
 
-const INTRO = 'Lưu số người thân. Nhập tên và số điện thoại, sau đó nhấn nút Lưu màu xanh lá ở cuối màn hình.'
 const BUS_HOTLINE = '1022'
 
 type Props = { onDone: () => void; onBack: () => void }
@@ -22,21 +22,21 @@ export function CallSetupView({ onDone, onBack }: Props) {
     const digits = phone.replace(/[^\d+]/g, '')
     if (!/^\+?\d{9,12}$/.test(digits)) {
       setError('Số điện thoại chưa đúng')
-      speak('Số điện thoại chưa đúng. Vui lòng nhập lại.')
+      speak(SAY.contactWrong)
       return
     }
     const savedName = name.trim() || 'Người thân'
     setContact({ name: savedName, phone: digits })
-    speak(`Đã lưu số của ${savedName}. Nhấn nút đỏ Gọi người thân để gọi.`, { onEnd: onDone })
+    speak(SAY.contactSaved(savedName), { onEnd: onDone, personal: true })
   }
 
   return (
     <div className="flex flex-1 flex-col">
-      <BackBar title="Số người thân" onBack={onBack} onRepeat={() => speak(INTRO)} />
+      <BackBar title="Số người thân" onBack={onBack} onRepeat={() => speak(SAY.contactIntro)} />
 
       <a
         href={`tel:${BUS_HOTLINE}`}
-        onClick={() => speak('Đang gọi tổng đài xe buýt.', { remember: false })}
+        onClick={() => speak(SAY.callingHotline, { remember: false })}
         aria-label={`Gọi tổng đài xe buýt, số ${BUS_HOTLINE.split('').join(' ')}`}
         className="mb-5 flex items-center gap-4 rounded-3xl bg-a11y-red p-4 text-white shadow-md focus-visible:outline-none focus-visible:ring-8 focus-visible:ring-a11y-red/40"
       >

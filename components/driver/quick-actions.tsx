@@ -1,11 +1,12 @@
 'use client'
 
 import { useEffect, useRef, useState, useTransition } from 'react'
-import { CheckCircle2, Loader2, Siren, X } from 'lucide-react'
+import { CheckCircle2, Loader2, Siren, TriangleAlert, X } from 'lucide-react'
 import { sendSosAlert } from '@/app/tai-xe/actions'
 import type { LatLng } from '@/lib/bus-data'
 import { useDriverShifts } from '@/lib/driver-shift'
 import { pushSosToInbox } from '@/lib/sos-inbox'
+import { tryAction } from '@/lib/try-action'
 import { cn } from '@/lib/utils'
 
 const HOLD_MS = 2000
@@ -32,9 +33,10 @@ export function QuickActions({ position }: { position: LatLng | null }) {
   function sendSos() {
     const coords = positionRef.current
     startTransition(async () => {
-      const res = await sendSosAlert(coords)
+      const res = await tryAction(() => sendSosAlert(coords), { ok: false, error: 'Mất mạng, chưa gửi được SOS' })
       if (!res.ok) {
-        setFeedback({ ok: false, message: res.error })
+        setFeedback({ ok: false, message: res.error, detail: 'Trung tâm chưa nhận được. Bạn nhấn giữ lại nút SOS, hoặc gọi điện ngay cho trung tâm.' })
+        if ('vibrate' in navigator) navigator.vibrate([600, 150, 600])
         return
       }
       pushSosToInbox({
@@ -95,7 +97,7 @@ export function QuickActions({ position }: { position: LatLng | null }) {
             feedback.ok ? 'bg-red-600 text-white' : 'bg-foreground text-background',
           )}
         >
-          <CheckCircle2 className="mt-0.5 size-6 shrink-0" aria-hidden="true" />
+          {feedback.ok ? <CheckCircle2 className="mt-0.5 size-6 shrink-0" aria-hidden="true" /> : <TriangleAlert className="mt-0.5 size-6 shrink-0" aria-hidden="true" />}
           <div className="min-w-0 flex-1">
             <p className="font-bold">{feedback.message}</p>
             {feedback.detail && <p className="mt-0.5 text-sm opacity-90">{feedback.detail}</p>}

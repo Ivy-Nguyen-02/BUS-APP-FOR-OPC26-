@@ -1,12 +1,16 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { KeyboardAvoidingView, Pressable, ScrollView, View, type ScrollViewInstance } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
-import { BusFront, Compass, Route, Star, type LucideIcon } from 'lucide-react-native'
-import { MAP_COLORS, type BusRoute, type LatLng } from '@/lib/bus-data'
+import { BusFront, Compass, QrCode, Route, Star, UserRound, type LucideIcon } from 'lucide-react-native'
+import type { BoardingPassAnswer } from '@/lib/boarding-pass'
+import { directionColor, type BusRoute, type LatLng } from '@/lib/bus-data'
 import { lineArrivals, liveBuses } from '@/lib/live-arrivals'
 import { AccessibilityToggle } from '~/components/a11y-toggle'
+import { AccountScreen } from '~/components/account-screen'
+import { BoardingPassDialog } from '~/components/boarding-pass-dialog'
 import { BusMap, type MapSegment, type MapStop } from '~/components/bus-map'
 import { T } from '~/components/ui'
+import { fetchPass } from '~/lib/boarding-pass'
 import { useApi, useBack, useKeyboardOpen, useLiveStatus, useNearStops, useNow, useStations } from '~/lib/hooks'
 import { useRiderLocation } from '~/lib/location'
 import { C, R } from '~/lib/theme'
@@ -42,12 +46,27 @@ export function NormalPassenger({ onEditServer }: { onEditServer: () => void }) 
   const [shownPlan, setShownPlan] = useState<ShownPlan | null>(null)
   const [selectedRoute, setSelectedRoute] = useState<string | null>(null)
   const [tracking, setTracking] = useState<Tracking | null>(null)
+  const [accountOpen, setAccountOpen] = useState(false)
+  /** Counts visits to the account page, after which the rider may be someone else. */
+  const [accountVersion, setAccountVersion] = useState(0)
+  const [pass, setPass] = useState<BoardingPassAnswer | null>(null)
+  const [passOpen, setPassOpen] = useState(false)
+  useEffect(() => {
+    let over = false
+    fetchPass().then(
+      (next) => !over && setPass(next),
+      () => {},
+    )
+    return () => {
+      over = true
+    }
+  }, [accountVersion])
   const routeDetail = useApi<RouteDetail>(selectedRoute && `/api/routes/${encodeURIComponent(selectedRoute)}`).data
 
   // The stop being followed stays loaded even when the rider walks closer to other stops.
   const stationKey = [...new Set([...(tracking ? [tracking.stationId] : []), ...(near.data ?? []).map((s) => s.id)])].join('|')
   const stationIds = useMemo(() => (stationKey ? stationKey.split('|') : []), [stationKey])
-  const { stations, failed: stationsFailed, retry: retryStations } = useStations(stationIds)
+  const { stations, failed: stationsFailed, retry: retryStations } = useStations(stationIds, { city: true })
 
   // Bus markers need a faster tick to move smoothly; countdowns only need one per second.
   const now = useNow(tracking ? 500 : 1000)
@@ -67,7 +86,7 @@ export function NormalPassenger({ onEditServer }: { onEditServer: () => void }) 
   const { segments, stops, fitTo } = useMemo((): { segments: MapSegment[]; stops: MapStop[]; fitTo?: LatLng[] } => {
     if (tracked && line) {
       return {
-        segments: [{ positions: line.points, color: line.line.color ?? MAP_COLORS.passenger }],
+        segments: [{ positions: line.points, color: directionColor(line.line.direction) }],
         stops: [{ id: tracked.station.id, name: `Trạm ${tracked.station.name}`, position: tracked.station.position, tone: 'driver', highlight: true }],
         fitTo: trackingFit,
       }
@@ -80,7 +99,7 @@ export function NormalPassenger({ onEditServer }: { onEditServer: () => void }) 
       return {
         segments: [
           walk([result.from.position, first.from.position]),
-          ...option.legs.map((leg) => ({ positions: leg.path, color: leg.color ?? MAP_COLORS.passenger })),
+          ...option.legs.map((leg) => ({ positions: leg.path, color: directionColor(leg.direction) })),
           ...(option.legs[1] ? [walk([first.to.position, option.legs[1].from.position])] : []),
           walk([last.to.position, result.to.position]),
         ],
@@ -95,13 +114,12 @@ export function NormalPassenger({ onEditServer }: { onEditServer: () => void }) 
       }
     }
     if ((tab === 'routes' || tab === 'favorites') && routeDetail?.directions.length) {
-      const color = routeDetail.color ?? MAP_COLORS.passenger
       const path = (d: RouteDetail['directions'][number]): LatLng[] => d.shape ?? d.stops.map((s) => [s.lat, s.lng])
-      // Lượt đi bold, lượt về faint underneath.
+      // Lượt đi wider and on top of lượt về.
       const [outbound, inbound] = routeDetail.directions
       return {
-        segments: [...(inbound ? [{ positions: path(inbound), color, width: 4, opacity: 0.35 }] : []), { positions: path(outbound), color }],
-        stops: outbound.stops.map((s) => ({ id: s.id, name: s.name, position: [s.lat, s.lng] })),
+        segments: [...(inbound ? [{ positions: path(inbound), color: directionColor(inbound.direction), width: 4 }] : []), { positions: path(outbound), color: directionColor(outbound.direction), width: 7 }],
+        stops: outbound.stops.map((s) => ({ id: s.id, name: s.name, position: [s.lat, s.lng], tone: outbound.direction === 1 ? 'passenger' : 'driver' })),
         fitTo: [...path(outbound), ...(inbound ? path(inbound) : [])],
       }
     }
@@ -132,12 +150,16 @@ export function NormalPassenger({ onEditServer }: { onEditServer: () => void }) 
           </View>
           <View style={{ flexShrink: 1 }}>
             <T weight={800}>SmartBus</T>
-            <T size={12} color={C.mutedForeground}>
-              Xin chào, hành khách
+            <T size={12} color={C.mutedForeground} numberOfLines={1}>
+              Xin chào{pass?.status === 'ready' ? `, ${pass.pass.fullName}` : ''}
             </T>
           </View>
         </View>
-        <AccessibilityToggle />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <HeaderButton icon={QrCode} label="Mã QR đi xe" filled onPress={() => (pass?.status === 'ready' ? setPassOpen(true) : setAccountOpen(true))} />
+          <HeaderButton icon={UserRound} label={pass && pass.status !== 'signed-out' ? 'Tài khoản' : 'Đăng nhập'} onPress={() => setAccountOpen(true)} />
+          <AccessibilityToggle />
+        </View>
       </View>
 
       {/* While typing, the map gives its room to the suggestions. */}
@@ -154,6 +176,8 @@ export function NormalPassenger({ onEditServer }: { onEditServer: () => void }) 
               lineKey={tracking.lineKey}
               now={now}
               onStop={() => setTracking(null)}
+              onAccount={() => setAccountOpen(true)}
+              accountVersion={accountVersion}
               onViewRoute={(route) => {
                 setTracking(null)
                 setSelectedRoute(route)
@@ -182,6 +206,16 @@ export function NormalPassenger({ onEditServer }: { onEditServer: () => void }) 
         </ScrollView>
       </KeyboardAvoidingView>
 
+      {passOpen && pass?.status === 'ready' && <BoardingPassDialog pass={pass.pass} onClose={() => setPassOpen(false)} />}
+      {accountOpen && (
+        <AccountScreen
+          onClose={() => {
+            setAccountOpen(false)
+            setAccountVersion((n) => n + 1)
+          }}
+        />
+      )}
+
       {!keyboard && (
         <View accessibilityRole="tablist" style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: C.border, backgroundColor: C.white, paddingBottom: insets.bottom }}>
           {TABS.map((t) => {
@@ -209,5 +243,18 @@ export function NormalPassenger({ onEditServer }: { onEditServer: () => void }) 
         </View>
       )}
     </SafeAreaView>
+  )
+}
+
+function HeaderButton({ icon: Icon, label, filled, onPress }: { icon: LucideIcon; label: string; filled?: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={{ width: 48, height: 48, borderRadius: R.xl, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: filled ? C.passenger : C.border, backgroundColor: filled ? C.passenger : C.white }}
+    >
+      <Icon size={20} color={filled ? C.white : C.mutedForeground} />
+    </Pressable>
   )
 }

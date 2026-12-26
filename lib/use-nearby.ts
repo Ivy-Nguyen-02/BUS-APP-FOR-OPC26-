@@ -6,7 +6,10 @@ import { simulatedWaitingAt } from './crowd-sim'
 import type { NearStop } from './plan-types'
 import { useGeolocation } from './use-geolocation'
 
-const LIMIT = 6
+/** Stops put on the map. */
+const LIMIT = 40
+/** The nearest of them, listed with their buses. Live arrivals can be asked for 8 stops at a time. */
+export const LISTED_STOPS = 8
 
 const metersLabel = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1).replace('.', ',')} km` : `${Math.round(m / 10) * 10} m`)
 
@@ -14,7 +17,7 @@ const metersLabel = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1).replace
  * The rider's position and the stops around it: real GPS where there is a fix and a stop in
  * reach, otherwise the default area around ĐH Bách khoa with `note` saying why.
  */
-export function useNearby(): { here: LatLng; fromGps: boolean; stops: NearbyStop[]; note: string | null } {
+export function useNearby(): { here: LatLng; fromGps: boolean; stops: NearbyStop[]; note: string | null; /** The position, or the stops around it, may still come. */ locating: boolean; /** The position is known, but no bus stop is within reach of it. */ nothingNear: boolean; /** The position itself, even before the stops around it are known. */ at: LatLng | null } {
   const { status, fix } = useGeolocation()
   // ~100 m steps, so GPS jitter does not reload the list.
   const near = fix ? fix.position.map((v) => v.toFixed(3)).join(',') : null
@@ -42,7 +45,7 @@ export function useNearby(): { here: LatLng; fromGps: boolean; stops: NearbyStop
     return () => controller.abort()
   }, [near])
 
-  if (fix && found?.stops?.length) return { here: fix.position, fromGps: true, stops: found.stops, note: null }
+  if (fix && found?.stops?.length) return { here: fix.position, fromGps: true, stops: found.stops, note: null, locating: false, nothingNear: false, at: fix.position }
 
   const area = 'Đang hiển thị quanh ĐH Bách khoa.'
   const note =
@@ -57,7 +60,7 @@ export function useNearby(): { here: LatLng; fromGps: boolean; stops: NearbyStop
             : found && found.stops === null
               ? `Không tải được trạm quanh bạn. ${area}`
               : found
-                ? `Không có trạm xe buýt nào trong 2 km quanh bạn. ${area}`
+                ? `Không có trạm xe buýt nào trong 5 km quanh bạn. ${area}`
                 : `Đang lấy vị trí của bạn… ${area}`
-  return { here: USER_LOCATION, fromGps: false, stops: NEARBY_STOPS, note }
+  return { here: USER_LOCATION, fromGps: false, stops: NEARBY_STOPS, note, locating: status === 'pending' || (fix !== null && found === null), nothingNear: fix !== null && found?.stops?.length === 0, at: fix?.position ?? null }
 }

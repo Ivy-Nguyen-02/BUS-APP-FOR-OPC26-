@@ -8,6 +8,12 @@ export type PlanStop = { id: string; name: string; street: string | null; positi
 /** A stop near the rider, as served by /api/stops?near=. */
 export type NearStop = PlanStop & { meters: number }
 
+/** A map area in degrees. */
+export type MapBox = { south: number; west: number; north: number; east: number }
+
+/** A stop on the map, as served by /api/stops?box=. */
+export type BoxStop = Pick<PlanStop, 'id' | 'name' | 'position'>
+
 export type PlanLeg = {
   route: string
   direction: number

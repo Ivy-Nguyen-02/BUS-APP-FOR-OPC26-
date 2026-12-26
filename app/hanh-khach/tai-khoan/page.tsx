@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { ArrowLeft, LogOut, QrCode } from 'lucide-react'
+import { BackLink } from '@/components/back-link'
 import { logoutPassenger } from '@/app/hanh-khach/actions'
 import { AccountSettings } from '@/components/passenger/account/account-settings'
 import { CccdSection } from '@/components/passenger/account/cccd-section'
@@ -13,15 +14,15 @@ export const metadata: Metadata = { title: 'Tài khoản – SmartBus' }
 
 export default async function PassengerAccountPage() {
   const passenger = await getPassengerSession()
-  if (!passenger) redirect('/hanh-khach/dang-nhap?next=/hanh-khach/tai-khoan')
+  if (!passenger) redirect('/dang-nhap?next=/hanh-khach/tai-khoan')
 
   return (
     <main className="min-h-dvh bg-muted/40">
       <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b bg-white/95 px-4 py-3 backdrop-blur">
-        <Link href="/hanh-khach" className="inline-flex items-center gap-1.5 rounded-xl px-2 py-2 text-sm font-semibold hover:bg-muted">
+        <BackLink fallback="/hanh-khach" className="inline-flex items-center gap-1.5 rounded-xl px-2 py-2 text-sm font-semibold hover:bg-muted">
           <ArrowLeft className="size-4" aria-hidden="true" />
-          Trang hành khách
-        </Link>
+          Quay lại
+        </BackLink>
         <form action={logoutPassenger}>
           <button type="submit" className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-muted">
             <LogOut className="size-4" aria-hidden="true" />

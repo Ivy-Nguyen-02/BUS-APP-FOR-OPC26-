@@ -1,35 +1,45 @@
 import { useEffect, useRef } from 'react'
 import { View } from 'react-native'
 import { FAVORITE_TRIPS, type Trip } from '@/lib/bus-data'
-import { parseSpokenNumber } from '@/lib/speech-text'
+import { SAY } from '@/lib/guide-script'
+import { interpretChoice } from '@/lib/voice-command'
 import { T } from '~/components/ui'
 import { speak, useSpeechRecognition } from '~/lib/speech'
 import { useSavedTrips } from '~/lib/store'
 import type { A11yColor } from '~/lib/theme'
-import { BackBar, BigRow, MicButton, Tile } from './controls'
+import { BackBar, BigRow, MicButton, OpenMicButton, Tile } from './controls'
+import { useHeard, useVoiceInput } from './voice-input'
 
 const TILE_COLORS: A11yColor[] = ['yellow', 'green', 'blue', 'orange', 'purple']
 
 export function FavoritesView({ onSelect, onBack }: { onSelect: (trip: Trip) => void; onBack: () => void }) {
+  const { hears } = useVoiceInput()
   const { listening, transcript, start } = useSpeechRecognition()
   const [saved] = useSavedTrips()
   // The built-in trips first, then the ones the rider saved from the voice guide.
   const trips = [...FAVORITE_TRIPS, ...saved]
-  const listSpeech = `Lộ trình yêu thích. ${trips.map((t, i) => `Số ${i + 1}: ${t.name}`).join('. ')}. Hãy nói số lộ trình bạn muốn đi.`
+  const listSpeech = SAY.favorites(trips.map((t) => t.name))
   const mounted = useRef(true)
 
   function listen() {
     void start((text) => {
-      const n = parseSpokenNumber(text)
-      const trip = n ? trips[n - 1] : undefined
-      if (trip) onSelect(trip)
-      else speak(`Không nhận ra số. Bạn có ${trips.length} lộ trình, hãy nhấn micro và nói lại.`)
+      const choice = interpretChoice(text, trips.map((t) => t.name))
+      if (typeof choice === 'number') onSelect(trips[choice])
+      else speak(SAY.favoriteUnknown(trips.length), { remember: false })
     })
   }
 
+  useHeard((text) => {
+    const choice = interpretChoice(text, trips.map((t) => t.name))
+    if (choice === null) return false
+    if (choice === 'unknown') speak(SAY.favoriteUnknown(trips.length), { remember: false })
+    else onSelect(trips[choice])
+    return true
+  })
+
   useEffect(() => {
     mounted.current = true
-    speak(listSpeech, { onEnd: () => mounted.current && listen() })
+    speak(listSpeech, { onEnd: () => mounted.current && !hears && listen() })
     return () => {
       mounted.current = false
     }
@@ -50,7 +60,7 @@ export function FavoritesView({ onSelect, onBack }: { onSelect: (trip: Trip) => 
         ))}
       </View>
       <View style={{ marginTop: 24, gap: 12 }}>
-        <MicButton listening={listening} onPress={listen} color="yellow" label="Nói số" />
+        {hears ? <OpenMicButton color="yellow" /> : <MicButton listening={listening} onPress={listen} color="yellow" label="Nói số" />}
         {transcript !== '' && (
           <T size={19} weight={700} style={{ textAlign: 'center' }}>
             Bạn nói: “{transcript}”

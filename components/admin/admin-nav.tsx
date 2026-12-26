@@ -6,11 +6,11 @@ import { BusFront, Eye, GraduationCap, ShieldCheck, UserRound } from 'lucide-rea
 import { cn } from '@/lib/utils'
 
 const ITEMS = [
-  { href: '/quan-tri', label: 'Xác thực sinh viên', icon: GraduationCap },
-  { href: '/quan-tri/khach-cho', label: 'Khách khiếm thị đang chờ', icon: Eye },
-  { href: '/quan-tri/tai-xe', label: 'Tài xế', icon: UserRound },
-  { href: '/quan-tri/xe', label: 'Xe buýt', icon: BusFront },
-  { href: '/quan-tri/quan-tri-vien', label: 'Quản trị viên', icon: ShieldCheck },
+  { href: '/admin', label: 'Xác thực sinh viên', icon: GraduationCap },
+  { href: '/admin/khach-cho', label: 'Khách khiếm thị đang chờ', icon: Eye },
+  { href: '/admin/tai-xe', label: 'Tài xế', icon: UserRound },
+  { href: '/admin/xe', label: 'Xe buýt', icon: BusFront },
+  { href: '/admin/quan-tri-vien', label: 'Quản trị viên', icon: ShieldCheck },
 ]
 
 export function AdminNav() {

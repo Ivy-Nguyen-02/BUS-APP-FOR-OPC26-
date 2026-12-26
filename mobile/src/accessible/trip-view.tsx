@@ -1,6 +1,7 @@
 import { View } from 'react-native'
 import { ArrowLeftRight, BusFront, Footprints, Heart, MapPinCheck, type LucideIcon } from 'lucide-react-native'
-import { tripToSpeech, type GuideStep, type Trip } from '@/lib/bus-data'
+import { type GuideStep, type Trip } from '@/lib/bus-data'
+import { SAY } from '@/lib/guide-script'
 import { T } from '~/components/ui'
 import { speak } from '~/lib/speech'
 import { useSavedTrips } from '~/lib/store'
@@ -27,18 +28,18 @@ export function TripView({ trip, onBack }: { trip: Trip; onBack: () => void }) {
   function toggleSaved() {
     if (isSaved) {
       setSaved(saved.filter((t) => !sameTrip(t, trip)))
-      speak('Đã bỏ lộ trình này khỏi yêu thích.')
+      speak(SAY.favoriteRemoved)
     } else if (saved.length >= MAX_SAVED) {
-      speak(`Bạn đã lưu ${MAX_SAVED} lộ trình. Hãy bỏ bớt một lộ trình trước khi lưu thêm.`)
+      speak(SAY.favoritesFull(MAX_SAVED))
     } else {
       setSaved([...saved, trip])
-      speak(`Đã lưu ${trip.name} vào lộ trình yêu thích.`)
+      speak(SAY.favoriteSaved(trip.name))
     }
   }
 
   return (
     <View>
-      <BackBar title={trip.name} onBack={onBack} onRepeat={() => speak(tripToSpeech(trip))} />
+      <BackBar title={trip.name} onBack={onBack} onRepeat={() => speak(SAY.trip(trip))} />
       <View style={{ gap: 16 }}>
         <View accessible style={{ flexDirection: 'row', alignItems: 'center', gap: 16, borderRadius: R.xl3, backgroundColor: C.blue, padding: 16 }}>
           <View style={{ minWidth: 76, minHeight: 76, borderRadius: R.xl2, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 }}>
@@ -64,7 +65,7 @@ export function TripView({ trip, onBack }: { trip: Trip; onBack: () => void }) {
         </T>
         <View style={{ gap: 12 }}>
           {trip.steps.map((step, i) => (
-            <BigRow key={i} label={`Bước ${i + 1}: ${step.text}`} onPress={() => speak(`Bước ${i + 1}: ${step.text}`)}>
+            <BigRow key={i} label={`Bước ${i + 1}: ${step.text}`} onPress={() => speak(step.text)}>
               <Tile {...STEP_STYLE[step.kind]} />
               <T size={19} weight={700} style={{ flex: 1 }}>
                 {step.text}

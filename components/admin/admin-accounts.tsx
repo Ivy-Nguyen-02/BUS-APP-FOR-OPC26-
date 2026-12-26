@@ -9,7 +9,7 @@ import {
   setAdminActive,
   type AdminFormState,
   type RowResult,
-} from '@/app/quan-tri/account-actions'
+} from '@/app/admin/account-actions'
 import { cn } from '@/lib/utils'
 import { Field, INPUT, Message, PRIMARY, SECONDARY, SecretBox } from './ui'
 

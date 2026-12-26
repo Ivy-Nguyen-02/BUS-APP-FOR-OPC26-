@@ -1,5 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
+import dynamic from 'next/dynamic'
 import { Be_Vietnam_Pro } from 'next/font/google'
 import './globals.css'
 
@@ -9,10 +10,14 @@ const beVietnam = Be_Vietnam_Pro({
   variable: '--font-be-vietnam',
 })
 
+// Testing only: not part of a build.
+const DevLocationPanel =
+  process.env.NODE_ENV === 'development' ? dynamic(() => import('@/components/dev-location-panel').then((m) => m.DevLocationPanel)) : null
+
 export const metadata: Metadata = {
   title: 'SmartBus – Xe buýt thông minh cho mọi người',
   description:
-    'Ứng dụng xe buýt thông minh: tra cứu tuyến, tìm đường, chế độ hỗ trợ người khiếm thị bằng giọng nói và bảng điều khiển tài xế tích hợp Camera AI.',
+    'Ứng dụng xe buýt thông minh: tra cứu tuyến, tìm đường, xem xe sắp đến và chế độ hỗ trợ người khiếm thị bằng giọng nói.',
   generator: 'v0.app',
   icons: {
     icon: [
@@ -41,6 +46,7 @@ export default function RootLayout({
       <body className="font-sans antialiased">
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
+        {DevLocationPanel && <DevLocationPanel />}
       </body>
     </html>
   )

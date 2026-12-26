@@ -1,54 +1,66 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { withCityFeed, type CityFeed, type PreparedLine } from './live-arrivals'
+import { dropOldFeeds, mergeCityFeeds, withCityFeed, type CityFeeds, type PreparedLine } from './live-arrivals'
 
 const POLL_MS = 15_000
-/** A feed this old is dropped, so a lost connection does not leave buses frozen on screen. */
-const KEEP_MS = 60_000
+const TIMEOUT_MS = 10_000
 
 /** Real buses heading for each of `ids` (a stable array), refreshed while the page is visible. */
-export function useCityFeeds(ids: readonly string[]): Record<string, CityFeed | null> {
-  const [feeds, setFeeds] = useState<{ at: number; byStop: Record<string, CityFeed | null> }>({ at: 0, byStop: {} })
+export function useCityFeeds(ids: readonly string[], pollMs = POLL_MS): CityFeeds {
+  const [feeds, setFeeds] = useState<CityFeeds>({})
 
   useEffect(() => {
     if (ids.length === 0) return
-    const controller = new AbortController()
+    let stopped = false
+    let request: AbortController | undefined
     async function poll() {
       if (document.visibilityState === 'hidden') return
+      request?.abort()
+      const mine = (request = new AbortController())
+      const timer = setTimeout(() => mine.abort(), TIMEOUT_MS)
+      setFeeds((previous) => dropOldFeeds(previous, Date.now()))
+      let answer: CityFeeds | null = null
       try {
-        const res = await fetch(`/api/arrivals?stops=${ids.map(encodeURIComponent).join(',')}`, { signal: controller.signal })
-        if (!res.ok) throw new Error(String(res.status))
-        const body = (await res.json()) as Record<string, CityFeed | null>
-        const at = Date.now()
-        // Times are on the server's clock; move them to this device's.
-        const byStop = Object.fromEntries(
-          Object.entries(body).map(([id, feed]) => [
-            id,
-            feed && { now: at, buses: feed.buses.map((b) => ({ ...b, at: b.at + at - feed.now })) },
-          ]),
-        )
-        setFeeds({ at, byStop })
+        const res = await fetch(`/api/arrivals?stops=${ids.map(encodeURIComponent).join(',')}`, { signal: mine.signal })
+        if (res.ok) answer = (await res.json()) as CityFeeds
       } catch {
-        if (!controller.signal.aborted) setFeeds((prev) => (Date.now() - prev.at > KEEP_MS ? { at: prev.at, byStop: {} } : prev))
+        // Offline: the last answer is kept for a while, then the simulation takes over.
       }
+      clearTimeout(timer)
+      if (!stopped && request === mine) setFeeds((previous) => mergeCityFeeds(previous, ids, answer, Date.now()))
     }
     void poll()
-    const id = setInterval(poll, POLL_MS)
+    const id = setInterval(poll, pollMs)
     document.addEventListener('visibilitychange', poll)
     return () => {
-      controller.abort()
+      stopped = true
+      request?.abort()
       clearInterval(id)
       document.removeEventListener('visibilitychange', poll)
     }
-  }, [ids])
+  }, [ids, pollMs])
 
-  return feeds.byStop
+  return feeds
+}
+
+/** How long a screen waits to hear whether there are real buses before it shows simulated ones. */
+export const PATIENCE_MS = 3500
+
+/** True for the first moments, while simulated buses would only flash by before the real ones. */
+export function useWaitForCity() {
+  const [waiting, setWaiting] = useState(true)
+  useEffect(() => {
+    const timer = setTimeout(() => setWaiting(false), PATIENCE_MS)
+    return () => clearTimeout(timer)
+  }, [])
+  return waiting
 }
 
 /** One stop's lines, running on real buses when the city reports any for the stop. */
 export function useCityLines(stopId: string, lines: PreparedLine[]) {
   const ids = useMemo(() => [stopId], [stopId])
   const feed = useCityFeeds(ids)[stopId]
-  return useMemo(() => withCityFeed(lines, stopId, feed), [lines, stopId, feed])
+  const waiting = useWaitForCity() && feed === undefined
+  return useMemo(() => ({ ...withCityFeed(lines, stopId, feed), waiting }), [lines, stopId, feed, waiting])
 }

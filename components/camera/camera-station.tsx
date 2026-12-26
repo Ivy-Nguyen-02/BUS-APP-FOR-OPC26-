@@ -1,13 +1,13 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
 import type { ObjectDetector } from '@mediapipe/tasks-vision'
 import { ArrowLeft, BusFront, Camera, CameraOff, Loader2, MapPin, Play, Square, SwitchCamera, UsersRound } from 'lucide-react'
+import { BackLink } from '@/components/back-link'
 import { CROWD_LABEL, type CrowdLevel } from '@/lib/crowd'
 import { createPersonDetector, detectPeople, isCameraBlocked, median, type PersonBox } from '@/lib/person-detector'
 import type { CameraOption } from '@/lib/server/cameras'
-import { cn } from '@/lib/utils'
+import { cn, normalizeSearch } from '@/lib/utils'
 
 const REPORT_EVERY_MS = 2000 // same rhythm as the Python scripts
 const DETECT_EVERY_MS = 100 // ~10 detections per second is plenty and keeps phones cool
@@ -49,6 +49,8 @@ export function CameraStation({ cameras }: { cameras: CameraOption[] }) {
   const defaultCamera = stations.find((c) => c.id === 'STATION_BKHCMC_01') ?? stations[0] ?? cameras[0]
   const [cameraId, setCameraId] = useState(defaultCamera?.id ?? '')
   const [apiKey, setApiKey] = useState('')
+  const [cameraQuery, setCameraQuery] = useState('')
+  const matches = (option: CameraOption) => option.id === cameraId || normalizeSearch(option.label).includes(normalizeSearch(cameraQuery))
   const [phase, setPhase] = useState<Phase>('idle')
   const [error, setError] = useState<string | null>(null)
   const [count, setCount] = useState(0)
@@ -238,9 +240,9 @@ export function CameraStation({ cameras }: { cameras: CameraOption[] }) {
   return (
     <div className="flex min-h-dvh flex-col bg-neutral-950 text-white">
       <header className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
-        <Link href="/trang-chu" aria-label="Về trang chủ" className="flex size-10 items-center justify-center rounded-xl hover:bg-white/10">
+        <BackLink fallback="/hanh-khach" aria-label="Quay lại" className="flex size-10 items-center justify-center rounded-xl hover:bg-white/10">
           <ArrowLeft className="size-5" aria-hidden="true" />
-        </Link>
+        </BackLink>
         <div className="min-w-0 flex-1 leading-tight">
           <h1 className="flex items-center gap-2 text-lg font-extrabold">
             <Camera className="size-5 text-emerald-400" aria-hidden="true" />
@@ -329,8 +331,20 @@ export function CameraStation({ cameras }: { cameras: CameraOption[] }) {
 
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-2 text-sm font-bold">Thiết bị này là camera của</legend>
-              <CameraGroup title="Trạm xe buýt" icon={MapPin} options={stations} value={cameraId} onChange={setCameraId} />
-              {buses.length > 0 && <CameraGroup title="Trên xe buýt" icon={BusFront} options={buses} value={cameraId} onChange={setCameraId} />}
+              <label className="mb-1 flex flex-col gap-1.5">
+                <span className="sr-only">Tìm trạm hoặc xe</span>
+                <input
+                  type="search"
+                  value={cameraQuery}
+                  onChange={(e) => setCameraQuery(e.target.value)}
+                  placeholder="Tìm trạm hoặc xe"
+                  className="h-11 rounded-xl border px-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
+                />
+              </label>
+              <div className="flex max-h-72 flex-col gap-3 overflow-y-auto">
+                <CameraGroup title="Trạm xe buýt" icon={MapPin} options={stations.filter(matches)} value={cameraId} onChange={setCameraId} />
+                {buses.length > 0 && <CameraGroup title="Trên xe buýt" icon={BusFront} options={buses.filter(matches)} value={cameraId} onChange={setCameraId} />}
+              </div>
             </fieldset>
 
             <label className="flex flex-col gap-1.5">

@@ -1,18 +1,37 @@
 'use client'
 
-import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
-import { useEffect, useMemo } from 'react'
-import { Circle, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap } from 'react-leaflet'
+import { useEffect, useMemo, useRef } from 'react'
+import { Circle, MapContainer, Marker, Polyline, TileLayer, Tooltip, ZoomControl, useMap, useMapEvents } from 'react-leaflet'
 import type { LatLng } from '@/lib/bus-data'
+import type { MapView } from '@/lib/use-map-stops'
 import { BUS_SVG, stopToneClass, type BusMapProps, type MapStop } from './types'
 
+const stopIcons = new Map<string, L.DivIcon>()
+
+/** Stops that look the same share one icon, so redrawing the map leaves their markers alone. */
 function stopIcon(stop: MapStop) {
+  const key = [stop.tone, stop.badge, stop.highlight, stop.size].join('|')
+  const icon = stopIcons.get(key) ?? newStopIcon(stop)
+  stopIcons.set(key, icon)
+  return icon
+}
+
+function newStopIcon(stop: MapStop) {
   const toneClass = stopToneClass(stop)
   const ring = stop.highlight ? 'ring-4 ring-traffic-busy' : 'ring-2 ring-white'
   const content = stop.badge
     ? `<span class="text-[11px] font-bold leading-none">${stop.badge}</span>`
     : '<span class="block size-2 rounded-full bg-white"></span>'
+  if (stop.size) {
+    const dot = stop.size === 'tiny' ? 'size-1.5 ring-1 ring-white' : `size-3.5 shadow-md ${ring}`
+    return L.divIcon({
+      className: '',
+      html: `<div class="flex size-6 items-center justify-center"><span class="block rounded-full ${toneClass} ${dot}"></span></div>`,
+      iconSize: [24, 24],
+      iconAnchor: [12, 12],
+    })
+  }
   return L.divIcon({
     className: '',
     html: `<div class="flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 shadow-md ${toneClass} ${ring}">${content}</div>`,
@@ -45,11 +64,48 @@ function FollowPosition({ position }: { position?: LatLng }) {
   return null
 }
 
+function ViewChanges({ onChange, onDragStart }: { onChange: (view: MapView) => void; onDragStart?: () => void }) {
+  const report = () => {
+    const b = map.getBounds()
+    onChange({ south: b.getSouth(), west: b.getWest(), north: b.getNorth(), east: b.getEast(), zoom: map.getZoom() })
+  }
+  const map = useMapEvents({ moveend: report, dragstart: () => onDragStart?.() })
+  useEffect(() => {
+    report()
+    // Only the first view; the events report the rest.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map])
+  return null
+}
+
+function MapClicks({ onClick }: { onClick: (position: LatLng) => void }) {
+  useMapEvents({ click: (e) => onClick([e.latlng.lat, e.latlng.lng]) })
+  return null
+}
+
+/** Leaflet only notices when the window changes size, not when the layout gives the map more or less room. */
+function KeepSize() {
+  const map = useMap()
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize({ pan: false }))
+    observer.observe(map.getContainer())
+    return () => observer.disconnect()
+  }, [map])
+  return null
+}
+
 /** Zooms to show all of `points` whenever a different set is passed. */
 function FitTo({ points }: { points?: LatLng[] }) {
   const map = useMap()
+  const framed = useRef(false)
   useEffect(() => {
-    if (points && points.length >= 2) map.flyToBounds(points, { padding: [32, 32], duration: 0.8, maxZoom: 16 })
+    if (!points || points.length < 2) return
+    // The layout may have just given the map another size; without this it would aim with the old one.
+    map.invalidateSize({ pan: false })
+    // The first time there is nothing to fly from: only tiles on the way that nobody looks at.
+    if (framed.current) map.flyToBounds(points, { padding: [32, 32], duration: 0.8, maxZoom: 16 })
+    else map.fitBounds(points, { padding: [32, 32], maxZoom: 16, animate: false })
+    framed.current = true
   }, [map, points])
   return null
 }
@@ -61,16 +117,19 @@ export default function LeafletMap({
   segments = [],
   stops = [],
   onStopClick,
+  onMapClick,
+  onViewChange,
+  onDragStart,
   bus,
   buses,
   user,
   radiusMeters,
   follow,
   fitTo,
+  zoomPosition = 'topleft',
 }: BusMapProps) {
   // A loop route passes the same stop twice; one marker per stop is enough.
-  const shownStops = useMemo(() => stops.filter((s, i) => stops.findIndex((o) => o.id === s.id) === i), [stops])
-  const icons = useMemo(() => new Map(shownStops.map((s) => [s.id, stopIcon(s)])), [shownStops])
+  const shownStops = useMemo(() => [...new Map(stops.map((s) => [s.id, s])).values()], [stops])
   const busLabel = bus?.label
   const currentBusIcon = useMemo(() => (busLabel ? busIcon(busLabel) : null), [busLabel])
   const fleetLabels = buses?.map((b) => b.label).join('|') ?? ''
@@ -86,7 +145,10 @@ export default function LeafletMap({
       scrollWheelZoom
       className="size-full"
       attributionControl
+      zoomControl={false}
     >
+      {zoomPosition && <ZoomControl position={zoomPosition} />}
+      <KeepSize />
       {/* OpenStreetMap France tile server: free, no key. tile.openstreetmap.org is not used because
           some Vietnamese networks block its DNS, which leaves the map blank. */}
       <TileLayer
@@ -95,6 +157,17 @@ export default function LeafletMap({
         subdomains="abc"
         maxZoom={20}
       />
+      {/* A white edge, all of it under all of the lines, keeps them apart from the streets. */}
+      {segments.map((segment, i) =>
+        segment.dashed ? null : (
+          <Polyline
+            key={`edge-${i}`}
+            positions={segment.positions}
+            interactive={false}
+            pathOptions={{ color: '#ffffff', weight: (segment.weight ?? 7) + 5, opacity: segment.opacity ?? 1, lineCap: 'round', lineJoin: 'round' }}
+          />
+        ),
+      )}
       {segments.map((segment, i) => (
         <Polyline
           key={i}
@@ -117,7 +190,7 @@ export default function LeafletMap({
         />
       ) : null}
       {shownStops.map((stop) => (
-        <Marker key={stop.id} position={stop.position} icon={icons.get(stop.id)} eventHandlers={onStopClick ? { click: () => onStopClick(stop.id) } : undefined}>
+        <Marker key={stop.id} position={stop.position} keyboard={false} icon={stopIcon(stop)} eventHandlers={onStopClick ? { click: () => onStopClick(stop.id) } : undefined}>
           <Tooltip direction="top" offset={[0, -12]}>
             {stop.name}
           </Tooltip>
@@ -132,6 +205,8 @@ export default function LeafletMap({
       ))}
       <FollowPosition position={follow} />
       <FitTo points={fitTo} />
+      {onViewChange && <ViewChanges onChange={onViewChange} onDragStart={onDragStart} />}
+      {onMapClick && <MapClicks onClick={onMapClick} />}
     </MapContainer>
   )
 }

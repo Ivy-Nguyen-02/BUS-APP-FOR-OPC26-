@@ -47,7 +47,16 @@ export async function loadStores() {
 export type EmergencyContact = { name: string; phone: string }
 export type AssistanceRequestRef = { id: number; token: string; stopId: string; stopName: string; routeNumber: string; createdAt: string }
 
-export const useAccessibilityMode = createStore('smartbus:a11y-mode', false).use
+/** Null until the rider chooses. */
+const accessibilityMode = createStore<boolean | null>('smartbus:a11y-mode', null)
+export function useAccessibilityMode() {
+  const [mode, setMode] = accessibilityMode.use()
+  return [mode ?? false, setMode] as const
+}
+/** Someone who uses TalkBack gets the spoken mode at once, without having to find the switch first. */
+export function preferAccessibility() {
+  if (accessibilityMode.get() === null) accessibilityMode.set(true)
+}
 export const useSpeechRatePreference = createStore<SpeechRate>('smartbus:speech-rate', 'normal').use
 export const useSavedTrips = createStore<Trip[]>('smartbus:saved-trips', []).use
 export const useEmergencyContact = createStore<EmergencyContact | null>('smartbus:emergency-contact', null).use

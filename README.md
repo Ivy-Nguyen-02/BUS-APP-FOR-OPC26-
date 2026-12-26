@@ -15,14 +15,14 @@ pnpm install
 pnpm dev
 ```
 
-Mở http://localhost:3000 (trang giới thiệu); bấm **Vào ứng dụng** để tới trang chủ `/trang-chu`: xe sắp đến trạm gần bạn, lối tắt vào các mục của hành khách và lối vào cho tài xế, điều hành, camera. Lần chạy đầu, server tự tạo database (PGlite, lưu ở `.data/pglite`) và dữ liệu mẫu.
+Mở http://localhost:3000 (trang giới thiệu); bấm **Vào ứng dụng** để tới `/hanh-khach`: bản đồ quanh bạn, ô tìm đường và các trạm gần nhất. Đăng nhập ở `/dang-nhap`: chọn **Hành khách** (số điện thoại) hoặc **Tài xế** (tên đăng nhập) để vào đúng app. Các trang của hành khách không có đường dẫn sang app tài xế. Lần chạy đầu, server tự tạo database (PGlite, lưu ở `.data/pglite`) và dữ liệu mẫu.
 
 Tài khoản tài xế mẫu (chỉ để chạy thử): `busapp` / `oisp2026` (xe 51B-12345), `taixe2` / `oisp2026` (xe 51B-67890) và `demo` / `oisp2026` (xe demo 4 chỗ).
 
 Tài khoản mẫu khác: hành khách `0900000001` / `oisp2026`, quản trị `admin` / `oisp2026`.
 
 - **Hành khách** tự đăng ký ở `/hanh-khach/dang-ky`; trong `/hanh-khach/tai-khoan` có liên kết CCCD, xác thực sinh viên, sửa họ tên, đổi mật khẩu, xoá tài khoản. Quên mật khẩu: `/hanh-khach/quen-mat-khau` (mã 6 số qua SMS; khi chạy local mã hiện ngay trên màn hình vì chưa nối dịch vụ SMS).
-- **Quản trị** (`/quan-tri`): duyệt xác thực sinh viên; tạo/khoá tài xế, đặt lại mật khẩu, đổi xe; thêm xe buýt và tạo khoá API cho camera AI trên xe; tạo/khoá quản trị viên. Mật khẩu tạm và khoá camera chỉ hiện một lần.
+- **Quản trị** (`/admin`): duyệt xác thực sinh viên; tạo/khoá tài xế, đặt lại mật khẩu, đổi xe; thêm xe buýt và tạo khoá API cho camera AI trên xe; tạo/khoá quản trị viên. Mật khẩu tạm và khoá camera chỉ hiện một lần.
 - Đổi/đặt lại mật khẩu hoặc khoá tài khoản sẽ đăng xuất tài khoản đó trên mọi thiết bị.
 
 ### Tìm đường
@@ -31,18 +31,22 @@ Mục **Tìm đường** của hành khách (và "Dẫn đường" bằng giọn
 
 - API: `/api/places?q=<tên>` gợi ý địa điểm, `/api/plan?from=<lat>,<lng>&toq=<tên>` trả các phương án. Mã nguồn: `lib/server/planner.ts`.
 - **Thời gian là ước tính**: xe chạy trung bình 20 km/h theo chuỗi trạm, chờ bằng nửa giãn cách chuyến, đi bộ 75 m/phút; chưa dùng lịch từng chuyến và chưa tính kẹt xe. Giá vé là vé lượt cả tuyến.
-- Vị trí hành khách vẫn là điểm cố định gần ĐH Bách Khoa (`USER_LOCATION`), chưa lấy GPS.
+- Vị trí hành khách là GPS của điện thoại; chưa có thì dùng điểm mẫu gần ĐH Bách Khoa (`USER_LOCATION`) và ghi rõ.
+
+### Mã QR tự mở khi xe đến
+
+Hành khách đã đăng nhập và liên kết CCCD, bấm (hoặc nói) **Lên xe** cho một chuyến, thì lúc xe đó tới trạm màn hình tự mở mã QR đi xe để đưa vào máy quét. Mã được tải sẵn từ lúc bấm nên mở được ngay, chỉ giữ trong bộ nhớ, mỗi chuyến tự mở một lần. Khoảng 5 phút trước khi xe đến, màn hình được giữ sáng. Chưa đăng nhập hoặc chưa liên kết CCCD thì thẻ theo dõi xe nhắc trước. Có cả trên web và app Android.
 
 ### Chế độ hỗ trợ người khiếm thị
 
-Bật công tắc **Hỗ trợ khiếm thị** ở góc màn hình. Màn hình chính có sáu nút lớn, nút **Nói lệnh** ("về nhà", "xe sắp đến", "đi chợ Bến Thành"…) và ba mức tốc độ đọc.
+Bật công tắc **Hỗ trợ khiếm thị** ở góc màn hình. Màn hình chính có sáu nút lớn và ba mức tốc độ đọc. Micro **luôn bật** trong chế độ này: cứ nói "về nhà", "xe sắp đến", "tôi muốn đi chợ Bến Thành", "quay lại"…, không cần bấm nút. App chỉ làm theo câu ngắn, đúng lệnh, nên không trả lời chuyện người bên cạnh. Trình duyệt gửi tiếng nói cho dịch vụ nhận giọng nói của nó (Chrome dùng Google).
 
 - **Dẫn suốt chuyến đi** (`journey-guide.tsx`): sau khi chọn một lộ trình, ứng dụng đọc xe còn mấy phút, báo và rung khi xe sắp vào trạm và khi xe đến; khi hành khách xác nhận lên xe thì tài xế được báo và khi xe rời trạm ứng dụng đếm trạm, nhắc trước một trạm và báo khi đến trạm xuống. Lộ trình hai tuyến được dẫn tiếp sang xe thứ hai.
 - **Xác nhận lên xe bằng giọng nói** (`lib/boarding-dialogue.ts`, dùng chung với app Android): khi xe sắp tới, ứng dụng hỏi "Bạn có muốn lên chuyến này không?", phát tiếng bíp 880 Hz rồi nghe tối đa 5 giây. Nói "Có", "Xác nhận", "Lên xe", "Đúng rồi" để lên; "Không", "Hủy", "Bỏ qua" để chờ chuyến sau. Nghe không rõ thì hỏi lại một lần, sau đó chuyển sang hai nút nửa màn hình (hai nút này bấm được bất cứ lúc nào).
   - Hỏi trước khi xe đến 2 phút. Vì giờ mô phỏng chạy nhanh gấp 10, bản demo hỏi trước 30 giây thật (màn hình ghi khoảng 5 phút) để đủ thời gian trả lời.
   - Trong lúc hỏi và nghe, mọi thông báo khác phải chờ để micro không thu nhầm tiếng loa.
 - **Xe sắp đến**: liệt kê xe sắp tới trạm gần nhất, chạm một xe để được báo khi xe đến.
-- **Dẫn đường** và **Nói lệnh** dùng bộ tìm đường ở trên; lộ trình tìm được có thể **lưu vào yêu thích** (lưu trên thiết bị).
+- **Dẫn đường** và lệnh nói dùng bộ tìm đường ở trên; lộ trình tìm được có thể **lưu vào yêu thích** (lưu trên thiết bị).
 - Dòng chữ lớn cuối màn hình hiện câu đang đọc. Cần trình duyệt có giọng đọc tiếng Việt; nhận giọng nói chỉ chạy trên trình duyệt hỗ trợ (Chrome, Safari).
 
 ### Báo khách chờ theo thời gian thực (`/ws`)
@@ -57,7 +61,7 @@ Mỗi xác nhận từ chế độ khiếm thị được gửi tới `POST /api
 
 Server báo ngay qua `ws://<server>:3001/ws` (đổi cổng bằng biến môi trường `SMARTBUS_WS_PORT`):
 
-- **Trang quản trị** `/quan-tri/khach-cho`: số khách khiếm thị đang chờ ở từng trạm. Không nối được `/ws` thì trang tự hỏi lại mỗi 3 giây.
+- **Trang quản trị** `/admin/khach-cho`: số khách khiếm thị đang chờ ở từng trạm. Không nối được `/ws` thì trang tự hỏi lại mỗi 3 giây.
 - **Thiết bị tại trạm (ESP32)**: nối `ws://<server>:3001/ws?key=<API key camera của trạm>`, chỉ nhận tin của trạm đó. Khi chạy local, key mẫu của trạm ĐH Bách Khoa là `dev-key-STATION_BKHCMC_01`.
 
 ```json
@@ -74,11 +78,13 @@ App hành khách bằng React Native (Expo) nằm trong [`mobile/`](mobile/READM
 
 ### Bảng điện tử tại trạm
 
-Mở http://localhost:3000/tram (mặc định trạm ĐH Bách Khoa) hoặc `/tram?tram=<id trạm trong data/bus/stops.csv>`. Bảng hiện các xe sắp đến của mọi tuyến đón khách tại trạm, vị trí xe trên bản đồ, báo khi xe sắp vào trạm (bấm **Bật loa thông báo** để nghe đọc), và hai nút **Lên xe** / **Không lên** cho từng xe.
+Mở http://localhost:3000/tram (mặc định trạm ĐH Bách Khoa) hoặc `/tram?tram=<id trạm trong data/bus/stops.csv>`. Bảng hiện các xe sắp đến của mọi tuyến đón khách tại trạm, vị trí xe trên bản đồ, báo khi xe sắp vào trạm (bấm **Bật loa thông báo** để nghe đọc), và nút **Lên xe** cho từng xe: mỗi khách nhấn một lần, bảng đếm số khách và hiện nút **Huỷ** bên cạnh để bớt một khách.
 
+- **Giọng nói**: bấm **Bật giọng nói** rồi nói “Lên xe 08”, “Huỷ xe 08”, “Bao lâu nữa có xe?”, “Xe 94 tới chưa?”, “Bật loa”, “Tắt loa” (`lib/station-voice.ts`). Khi bật, micro nghe liên tục; Chrome gửi âm thanh lên máy chủ của Google để nhận giọng nói, nên cần có mạng và nên báo cho khách biết.
 - Hành khách cũng theo dõi và xác nhận được trên điện thoại: `/hanh-khach` → mục "Trạm gần bạn" → chạm vào một xe.
 - Xác nhận lưu trong bảng `boarding_confirmations` (API `/api/boarding`), nên bảng trạm, điện thoại và màn hình tài xế thấy nhau dù ở thiết bị khác nhau.
-- **Vị trí xe và giờ đến đang là mô phỏng** (`lib/live-arrivals.ts`): tính theo đồng hồ trên lộ trình thật trong database, chạy nhanh gấp 10. Chưa có GPS xe thật.
+- **Vị trí xe và giờ đến**: nơi nào hệ thống xe buýt thành phố báo có xe thật đang đến trạm thì dùng dữ liệu đó (`lib/server/city-arrivals.ts`, chỉ gọi được từ máy chủ ở Việt Nam); không thì dùng mô phỏng (`lib/live-arrivals.ts`), tính theo đồng hồ trên lộ trình thật, chạy nhanh gấp 10. Mỗi trạm chỉ dùng một nguồn và luôn ghi rõ nguồn nào.
+- Chế độ khiếm thị chỉ đếm trạm trên xe mô phỏng. Khi đi xe thật, ứng dụng chỉ báo giờ đến trạm xuống nếu thành phố có dữ liệu của xe đó, và luôn nhắc hỏi tài xế.
 
 ### Giả lập camera (không cần camera thật)
 

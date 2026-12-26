@@ -1,11 +1,12 @@
 import 'server-only'
 
-import { and, asc, desc, eq, gt, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gt, or, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { getDb } from '@/lib/db'
 import { boardingConfirmations, routes, stops } from '@/lib/db/schema'
-import { prepareLine, tripDepartureMs } from '@/lib/live-arrivals'
+import { isCityTrip, prepareLine, tripDepartureMs, withCityFeed } from '@/lib/live-arrivals'
 import type { BoardingEntry, BoardingMap, StationWaiting } from '@/lib/live-types'
+import { getCityFeed } from './city-arrivals'
 import { getStationData } from './stations'
 
 /** A confirmation is about one bus that leaves within minutes; older rows are ignored. */
@@ -76,13 +77,16 @@ export async function getBoardingForStop(stopId: string): Promise<BoardingMap> {
   return Object.fromEntries(rows.map((r) => [r.tripKey, { riders: r.riders, noRiders: r.noRiders }]))
 }
 
-/** For a driver: the most recent confirmation at each stop of their route. */
+/**
+ * For a driver: the most recent confirmation at each stop of their route. A visually impaired rider's stays until
+ * the bus has left, since a real bus may be confirmed long before it comes.
+ */
 export async function getRecentBoardingForRoute(routeNumber: string): Promise<Record<string, BoardingEntry>> {
   const since = new Date(Date.now() - DRIVER_WINDOW_MINUTES * 60 * 1000)
   const rows = await getDb()
     .select()
     .from(boardingConfirmations)
-    .where(and(eq(boardingConfirmations.routeNumber, routeNumber), gt(boardingConfirmations.updatedAt, since)))
+    .where(and(eq(boardingConfirmations.routeNumber, routeNumber), or(gt(boardingConfirmations.updatedAt, since), and(gt(boardingConfirmations.assisted, 0), gt(boardingConfirmations.departsAt, new Date())))))
     .orderBy(desc(boardingConfirmations.updatedAt))
   const byStop: Record<string, BoardingEntry> = {}
   for (const r of rows) byStop[r.stopId] ??= { riders: r.riders, noRiders: r.noRiders }
@@ -105,18 +109,23 @@ export type ConfirmPayload = z.infer<typeof confirmSchema>
 
 /** Phone and server clocks may differ a little. */
 const CLOCK_GRACE_MS = 10_000
+/** A real bus may run later than predicted; the driver is told about its rider this much longer. */
+const LATE_MS = 5 * 60_000
 
 export async function recordConfirmation({ station_id: stopId, route_id: routeNumber, bus_id: tripKey, confirmed }: ConfirmPayload) {
   const station = await getStationData(stopId)
   const line = station?.lines.find((l) => l.route === routeNumber && tripKey.startsWith(`${l.route}.${l.direction}.`))
   if (!line) return { ok: false as const, status: 404, error: 'Không tìm thấy trạm, tuyến hoặc chuyến xe.' }
-  const departsMs = tripDepartureMs(prepareLine(line), stopId, tripKey)
+  const real = isCityTrip(tripKey)
+  const [prepared] = withCityFeed([prepareLine(line)], stopId, real ? await getCityFeed(stopId) : null).lines
+  // Taking a confirmation back must work even when the city no longer reports the bus.
+  const departsMs = tripDepartureMs(prepared, stopId, tripKey) ?? (real && !confirmed ? Date.now() : null)
   if (departsMs === null) return { ok: false as const, status: 404, error: 'Không tìm thấy trạm, tuyến hoặc chuyến xe.' }
   if (departsMs < Date.now() - CLOCK_GRACE_MS) return { ok: false as const, status: 409, error: 'Xe đã rời trạm.' }
 
   const db = getDb()
   const { riders, assisted } = boardingConfirmations
-  const departsAt = new Date(departsMs)
+  const departsAt = new Date(departsMs + (real && confirmed ? LATE_MS : 0))
   if (confirmed) {
     await db
       .insert(boardingConfirmations)

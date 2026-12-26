@@ -12,7 +12,8 @@ import { AccessiblePassenger } from './accessible/accessible-passenger'
 import { ServerScreen } from './components/server-screen'
 import { getServerUrl } from './lib/api'
 import { LocationProvider } from './lib/location'
-import { loadStores, useAccessibilityMode } from './lib/store'
+import { screenReaderKnown, usesScreenReader } from './lib/speech'
+import { loadStores, preferAccessibility, useAccessibilityMode } from './lib/store'
 import { NormalPassenger } from './normal/normal-passenger'
 
 void SplashScreen.preventAutoHideAsync()
@@ -27,7 +28,10 @@ export function App() {
   })
   const [stored, setStored] = useState(false)
   useEffect(() => {
-    void loadStores().then(() => setStored(true))
+    void Promise.all([loadStores(), screenReaderKnown]).then(() => {
+      if (usesScreenReader()) preferAccessibility()
+      setStored(true)
+    })
   }, [])
 
   const ready = stored && (fontsLoaded || fontError !== null)
