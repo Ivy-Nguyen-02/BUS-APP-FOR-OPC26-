@@ -13,6 +13,8 @@ const BUSES_PER_ROUTE = 3
 type Props = {
   /** Absent while the stop is loading. */
   loaded: LoadedStation | undefined
+  /** It could not be loaded; it is being tried again. */
+  failed: boolean
   now: number | null
   onClose: () => void
   onTrack: (stationId: string, lineKey: string) => void
@@ -23,7 +25,7 @@ function distanceLabel(meters: number) {
 }
 
 /** One stop: every route calling there, with the buses on their way under each, and an alert when one is close. */
-export function StopPanel({ loaded, now, onClose, onTrack }: Props) {
+export function StopPanel({ loaded, failed, now, onClose, onTrack }: Props) {
   const [sound, setSound] = useState(true)
   const alerted = useRef(new Set<string>())
 
@@ -97,7 +99,7 @@ export function StopPanel({ loaded, now, onClose, onTrack }: Props) {
       {!loaded ? (
         <p className="flex items-center justify-center gap-2 rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          Đang tải các tuyến…
+          {failed ? 'Chưa tải được trạm này. Đang thử lại…' : 'Đang tải các tuyến…'}
         </p>
       ) : groups.length === 0 ? (
         <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">Chưa có tuyến nào đón khách tại trạm này.</p>

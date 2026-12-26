@@ -1,8 +1,7 @@
 'use client'
 
 import { useEffect, useId, useRef, useState } from 'react'
-import Link from 'next/link'
-import { ArrowLeftRight, ArrowUpDown, BusFront, ChevronDown, ChevronRight, Clock, Footprints, LocateFixed, MapPin, MapPinCheck, MonitorPlay, Ticket, type LucideIcon } from 'lucide-react'
+import { ArrowLeftRight, ArrowUpDown, BusFront, ChevronDown, ChevronRight, Clock, Footprints, LocateFixed, MapPin, MapPinCheck, Ticket, type LucideIcon } from 'lucide-react'
 import type { GuideStep, LatLng } from '@/lib/bus-data'
 import { useCrowdClock } from '@/lib/crowd-sim'
 import type { LiveSnapshot, LiveVehicle } from '@/lib/live-types'
@@ -81,6 +80,15 @@ export function PlannerTab({ here, fromGps, live, initialDestination, onShow }: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // Planned from the sample area because the position was not known yet: plan again from the real one.
+  const plannedFromGps = useRef(fromGps)
+  useEffect(() => {
+    if (!fromGps || plannedFromGps.current) return
+    plannedFromGps.current = true
+    if (state.status !== 'idle' && !from.place && from.text === HERE) void search(from, to)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fromGps])
+
   function toggle(result: PlanResult, option: PlanOption) {
     const next = open === option.id ? null : option.id
     setOpen(next)
@@ -153,7 +161,7 @@ export function PlannerTab({ here, fromGps, live, initialDestination, onShow }: 
               Lộ trình đến <span className="text-passenger">{result.to.name}</span>
             </h2>
             <p className="mb-3 text-sm text-muted-foreground">
-              Từ {result.from.name}
+              Từ {!fromGps && result.from.name === HERE ? 'khu vực ĐH Bách khoa (chưa có GPS)' : result.from.name}
               {result.to.detail ? ` · điểm đến ở ${result.to.detail}` : ''}
             </p>
 
@@ -249,13 +257,6 @@ export function PlannerTab({ here, fromGps, live, initialDestination, onShow }: 
                                   now={crowdNow}
                                 />
                               ))}
-                            <Link
-                              href={`/tram?tram=${encodeURIComponent(first.from.id)}`}
-                              className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-semibold hover:border-passenger hover:text-passenger"
-                            >
-                              <MonitorPlay className="size-4" aria-hidden="true" />
-                              Xem xe sắp đến tại trạm {first.from.name}
-                            </Link>
                           </div>
                         )}
                       </article>

@@ -5,6 +5,7 @@ import { CameraOff, Check, Eye, Loader2, TriangleAlert, UsersRound } from 'lucid
 import { acknowledgeAssistance } from '@/app/tai-xe/actions'
 import { CROWD_LABEL } from '@/lib/crowd'
 import type { AssistanceRequestView, LiveVehicle } from '@/lib/live-types'
+import { OFFLINE, tryAction } from '@/lib/try-action'
 import { cn } from '@/lib/utils'
 
 const LOAD_TONE = {
@@ -67,7 +68,7 @@ function AssistanceList({ requests }: { requests: AssistanceRequestView[] }) {
     setBusyId(id)
     setError(null)
     startTransition(async () => {
-      const res = await acknowledgeAssistance(id)
+      const res = await tryAction(() => acknowledgeAssistance(id), { ok: false, error: OFFLINE })
       setBusyId(null)
       if (!res.ok) setError(res.error)
     })

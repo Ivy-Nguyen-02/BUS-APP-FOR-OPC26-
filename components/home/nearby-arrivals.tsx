@@ -6,7 +6,7 @@ import { RouteBadge } from '@/components/passenger/normal/route-badge'
 import { NEARBY_STOPS } from '@/lib/bus-data'
 import { etaLabel, stationArrivals } from '@/lib/live-arrivals'
 import { useNow } from '@/lib/use-now'
-import { useStations } from '@/lib/use-stations'
+import { useSettled, useStations } from '@/lib/use-stations'
 import { cn } from '@/lib/utils'
 
 const STOP = NEARBY_STOPS[0]
@@ -17,7 +17,7 @@ const STOP_IDS = [STOP.id]
  * Each row opens the passenger app already following that bus.
  */
 export function NearbyArrivals({ max = 4, className }: { max?: number; className?: string }) {
-  const stations = useStations(STOP_IDS, { city: true })
+  const stations = useSettled(useStations(STOP_IDS, { city: true, brief: true }), STOP.id)
   const now = useNow(1000)
   const loaded = stations[STOP.id]
   const arrivals = loaded && now !== null ? stationArrivals(loaded.lines, STOP.id, now).slice(0, max) : null

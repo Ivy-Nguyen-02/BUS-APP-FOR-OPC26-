@@ -4,7 +4,7 @@ import { asc, eq } from 'drizzle-orm'
 import type { LatLng } from '@/lib/bus-data'
 import { getDb } from '@/lib/db'
 import { routeDirections, routeStops, routes, stops } from '@/lib/db/schema'
-import type { NearStop, Place, PlanLeg, PlanOption, PlanResult, PlanStop } from '@/lib/plan-types'
+import type { BoxStop, MapBox, NearStop, Place, PlanLeg, PlanOption, PlanResult, PlanStop } from '@/lib/plan-types'
 
 /**
  * Trip planner over the routes and stops in the database: walk to a stop, ride one bus or two, walk on.
@@ -39,7 +39,7 @@ type Direction = {
   /** Kilometres from the first stop along the chain of stops. */
   km: number[]
 }
-type Network = { stops: Stop[]; directions: Direction[]; grid: Map<string, Stop[]>; loadedAt: number }
+type Network = { stops: Stop[]; directions: Direction[]; grid: Map<string, Stop[]>; /** Stops where a bus can be boarded, not only left. */ boardable: Set<Stop>; loadedAt: number }
 
 function meters(aLat: number, aLng: number, bLat: number, bLng: number) {
   const toRad = Math.PI / 180
@@ -48,14 +48,21 @@ function meters(aLat: number, aLng: number, bLat: number, bLng: number) {
 }
 
 /** Stops around a point where a bus can be boarded, nearest first. Distances are straight lines, in metres. */
-export async function nearestStops(lat: number, lng: number, limit = 3, radius = 2000): Promise<NearStop[]> {
+export async function nearestStops(lat: number, lng: number, limit = 3, radius = 5000): Promise<NearStop[]> {
   const network = await getNetwork()
-  const boardable = new Set(network.directions.flatMap((d) => d.stops.slice(0, -1)))
   return [...near(network, lat, lng, radius)]
-    .filter(([s]) => boardable.has(s))
+    .filter(([s]) => network.boardable.has(s))
     .sort((a, b) => a[1] - b[1])
     .slice(0, limit)
     .map(([s, m]) => ({ id: s.id, name: s.name, street: s.street, position: [s.lat, s.lng], meters: Math.round(m) }))
+}
+
+/** Every stop inside a map area where a bus can be boarded. */
+export async function stopsInBox({ south, west, north, east }: MapBox): Promise<BoxStop[]> {
+  const { boardable } = await getNetwork()
+  return [...boardable]
+    .filter((s) => s.lat >= south && s.lat <= north && s.lng >= west && s.lng <= east)
+    .map((s) => ({ id: s.id, name: s.name, position: [s.lat, s.lng] }))
 }
 
 /** "Đại học Bách Khoa" → "dai hoc bach khoa" */
@@ -126,7 +133,8 @@ async function getNetwork(): Promise<Network> {
     if (cell) cell.push(s)
     else grid.set(key, [s])
   }
-  cached = { stops: [...used], directions: [...directions.values()].filter((d) => d.stops.length >= 2), grid, loadedAt: Date.now() }
+  const usable = [...directions.values()].filter((d) => d.stops.length >= 2)
+  cached = { stops: [...used], directions: usable, grid, boardable: new Set(usable.flatMap((d) => d.stops.slice(0, -1))), loadedAt: Date.now() }
   return cached
 }
 
@@ -157,6 +165,9 @@ const ABBREVIATIONS: [RegExp, string][] = [
   [/\bthpt\b/g, 'trung hoc pho thong'],
   [/\bubnd\b/g, 'uy ban nhan dan'],
   [/\btp\b/g, 'thanh pho'],
+  // Names people use that no stop carries.
+  [/\bga (sai gon|xe lua)\b/g, 'ga hoa hung'],
+  [/^san bay$/, 'san bay tan son nhat'],
 ]
 
 /** Words that say what kind of place it is; a stop name may leave them out ("Bến Thành" for "chợ Bến Thành"). */

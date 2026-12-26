@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { CheckCircle2, HandHelping, Loader2, X } from 'lucide-react'
 import type { Trip } from '@/lib/bus-data'
+import { SAY } from '@/lib/guide-script'
 import { useAssistanceRequest, type AssistanceRequestRef } from '@/lib/persistent-store'
 import { speak } from '@/lib/speech'
 import { cn } from '@/lib/utils'
@@ -51,7 +52,7 @@ export function AssistanceRequest({ trip }: { trip: Trip }) {
           setStatus(next)
           if (next === 'acknowledged' && announced.current !== request!.id) {
             announced.current = request!.id
-            speak(`Tài xế xe số ${request!.routeNumber} đã nhận yêu cầu. Tài xế sẽ hỗ trợ bạn lên xe tại trạm ${request!.stopName}.`)
+            speak(SAY.helpAccepted(request!.routeNumber, request!.stopName))
           }
           if (next !== 'pending') return
         }
@@ -82,11 +83,11 @@ export function AssistanceRequest({ trip }: { trip: Trip }) {
       announced.current = null
       setStatus('pending')
       setRequest(data as AssistanceRequestRef)
-      speak(`Đã gửi yêu cầu hỗ trợ đến tài xế xe số ${trip.route} tại trạm ${data.stopName}. Ứng dụng sẽ báo khi tài xế xác nhận.`)
+      speak(SAY.helpSent(trip.route, data.stopName))
     } catch (e) {
       const message = e instanceof Error ? e.message : 'Không gửi được yêu cầu.'
       setError(message)
-      speak(message + ' Vui lòng thử lại.')
+      speak(SAY.helpFailed(message))
     } finally {
       setSending(false)
     }
@@ -96,7 +97,7 @@ export function AssistanceRequest({ trip }: { trip: Trip }) {
     if (!request) return
     await cancelRequest(request)
     setRequest(null)
-    speak('Đã huỷ yêu cầu hỗ trợ.')
+    speak(SAY.helpCancelled)
   }
 
   const active = forThisTrip && (status === 'pending' || status === 'acknowledged' || status === null)
@@ -108,7 +109,7 @@ export function AssistanceRequest({ trip }: { trip: Trip }) {
           type="button"
           onClick={send}
           disabled={sending}
-          className="flex w-full items-center gap-4 rounded-3xl border-4 border-foreground bg-a11y-orange p-4 text-left text-white focus-visible:outline-none focus-visible:ring-8 focus-visible:ring-foreground/30 disabled:opacity-80"
+          className="flex w-full items-center gap-4 rounded-3xl border-4 border-foreground bg-a11y-orange p-4 text-left text-foreground focus-visible:outline-none focus-visible:ring-8 focus-visible:ring-foreground/30 disabled:opacity-80"
         >
           {sending ? (
             <Loader2 className="size-12 shrink-0 animate-spin" aria-hidden="true" />

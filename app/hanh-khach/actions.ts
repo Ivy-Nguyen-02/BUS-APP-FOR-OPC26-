@@ -3,7 +3,7 @@
 import { randomInt } from 'node:crypto'
 import { and, desc, eq, gt, ne } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
+import { redirect, RedirectType } from 'next/navigation'
 import { hashPassword, safeEqual } from '@/lib/auth/password'
 import { encrypt, hmac } from '@/lib/auth/secret'
 import { parseCccdQr } from '@/lib/cccd'
@@ -14,18 +14,10 @@ import {
   createPassengerSession,
   getPassengerSession,
   normalizePhone,
-  passengerLoginLimiter,
-  verifyPassengerCredentials,
 } from '@/lib/passenger-auth'
 import { sendEmail } from '@/lib/server/email'
 
 export type FormState = { error?: string; phone?: string; fullName?: string }
-
-/** Only redirect back into the passenger area after signing in. */
-function safeNext(value: FormDataEntryValue | null) {
-  const next = String(value ?? '')
-  return next.startsWith('/hanh-khach') && !next.startsWith('//') ? next : '/hanh-khach/tai-khoan'
-}
 
 export async function registerPassenger(_prev: FormState, formData: FormData): Promise<FormState> {
   const rawPhone = String(formData.get('phone') ?? '').slice(0, 20)
@@ -47,23 +39,7 @@ export async function registerPassenger(_prev: FormState, formData: FormData): P
   if (!created) return { error: 'Số điện thoại này đã có tài khoản. Hãy đăng nhập.', phone: rawPhone, fullName }
 
   await createPassengerSession(created.id, 0)
-  redirect('/hanh-khach/tai-khoan')
-}
-
-export async function loginPassenger(_prev: FormState, formData: FormData): Promise<FormState> {
-  const rawPhone = String(formData.get('phone') ?? '').slice(0, 20)
-  const password = String(formData.get('password') ?? '').slice(0, 128)
-  const phone = normalizePhone(rawPhone)
-  if (!phone || !password) return { error: 'Vui lòng nhập số điện thoại và mật khẩu.', phone: rawPhone }
-
-  const locked = passengerLoginLimiter.lockedMinutes(phone)
-  if (locked > 0) return { error: `Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau ${locked} phút.`, phone: rawPhone }
-
-  const passenger = await verifyPassengerCredentials(phone, password)
-  if (!passenger) return { error: 'Số điện thoại hoặc mật khẩu không đúng.', phone: rawPhone }
-
-  await createPassengerSession(passenger.id, passenger.sessionVersion)
-  redirect(safeNext(formData.get('next')))
+  redirect('/hanh-khach/tai-khoan', RedirectType.replace)
 }
 
 export async function logoutPassenger() {

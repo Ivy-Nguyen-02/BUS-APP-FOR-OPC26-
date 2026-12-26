@@ -1,55 +1,43 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Search } from 'lucide-react'
-import { KNOWN_DESTINATIONS, type Trip } from '@/lib/bus-data'
-import { findTripTo } from '@/lib/plan-client'
-import { speak, useSpeechRecognition } from '@/lib/speech'
+import { SAY } from '@/lib/guide-script'
+import { speak } from '@/lib/speech'
 import { BackBar } from './back-bar'
 import { MicButton } from './mic-button'
+import { useVoiceInput } from './voice-input'
 
-const INTRO = 'Dẫn đường. Nhấn nút micro lớn ở giữa màn hình, sau đó nói tên nơi bạn muốn đến.'
+type Props = {
+  /** Looks the place up and opens the trip, or says why there is none and returns that sentence. */
+  onSearch: (place: string) => Promise<string | null>
+  onBack: () => void
+}
 
-type Props = { onFound: (trip: Trip) => void; onBack: () => void }
-
-export function NavigateView({ onFound, onBack }: Props) {
-  const { supported, listening, transcript, start } = useSpeechRecognition()
+export function NavigateView({ onSearch, onBack }: Props) {
+  const { hears } = useVoiceInput()
   const [typed, setTyped] = useState('')
   const [notFound, setNotFound] = useState<string | null>(null)
 
   async function search(place: string) {
     setNotFound(null)
-    speak(`Đang tìm đường đến ${place.trim()}.`, { remember: false })
-    const trip = await findTripTo(place)
-    if (trip) return onFound(trip)
-    // No route is made up for a place the guide does not know.
-    const message = `Chưa tìm được lộ trình đến ${place.trim()}. Hãy thử tên một trạm, bến xe, trường, bệnh viện hoặc chợ, ví dụ: ${KNOWN_DESTINATIONS.join(', ')}.`
-    setNotFound(message)
-    speak(message)
+    setNotFound(await onSearch(place))
   }
 
-  function listen() {
-    setNotFound(null)
-    const ok = start((text) => {
-      if (text.trim()) void search(text)
-      else speak('Không nghe rõ. Hãy nhấn micro và nói lại.')
-    })
-    if (!ok) speak('Trình duyệt này chưa hỗ trợ nhận giọng nói. Hãy nhờ người bên cạnh nhập địa điểm.')
-  }
+  // The microphone is on already, so the answer is heard as soon as the question has been read.
+  const ask = () => (hears ? speak(SAY.whereToOpen, { asks: 'place' }) : speak(SAY.whereToByHand))
+
+  useEffect(() => {
+    ask()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   return (
     <div className="flex flex-1 flex-col">
-      <BackBar title="Dẫn đường" onBack={onBack} onRepeat={() => speak(INTRO)} />
+      <BackBar title="Dẫn đường" onBack={onBack} onRepeat={() => ask()} />
 
       <div className="flex flex-1 flex-col items-center justify-center gap-5">
-        <MicButton listening={listening} onClick={listen} color="blue" label="Nói nơi đến" />
-        {transcript && (
-          <p className="text-xl font-bold" aria-live="polite">
-            {'Bạn nói: "'}
-            {transcript}
-            {'"'}
-          </p>
-        )}
+        <MicButton color="blue" />
         {notFound && (
           <p className="text-center text-xl font-bold text-a11y-red" role="alert">
             {notFound}
@@ -57,33 +45,32 @@ export function NavigateView({ onFound, onBack }: Props) {
         )}
       </div>
 
-      {!supported && (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (typed.trim()) void search(typed)
-          }}
-          className="mt-6 flex gap-3"
+      {/* Always there: the microphone may be refused, or the place too noisy. */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (typed.trim()) void search(typed)
+        }}
+        className="mt-6 flex gap-3"
+      >
+        <label htmlFor="a11y-destination" className="sr-only">
+          Hoặc nhập nơi muốn đến
+        </label>
+        <input
+          id="a11y-destination"
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+          placeholder="Hoặc nhập nơi muốn đến"
+          className="h-16 min-w-0 flex-1 rounded-2xl border-4 border-foreground px-4 text-xl font-semibold outline-none focus:ring-8 focus:ring-a11y-blue/30"
+        />
+        <button
+          type="submit"
+          aria-label="Tìm đường"
+          className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-a11y-blue text-white focus-visible:outline-none focus-visible:ring-8 focus-visible:ring-a11y-blue/40"
         >
-          <label htmlFor="a11y-destination" className="sr-only">
-            Nhập nơi muốn đến
-          </label>
-          <input
-            id="a11y-destination"
-            value={typed}
-            onChange={(e) => setTyped(e.target.value)}
-            placeholder="Nhập nơi muốn đến"
-            className="h-16 min-w-0 flex-1 rounded-2xl border-4 border-foreground px-4 text-xl font-semibold outline-none focus:ring-8 focus:ring-a11y-blue/30"
-          />
-          <button
-            type="submit"
-            aria-label="Tìm đường"
-            className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-a11y-blue text-white focus-visible:outline-none focus-visible:ring-8 focus-visible:ring-a11y-blue/40"
-          >
-            <Search className="size-9" strokeWidth={2.6} aria-hidden="true" />
-          </button>
-        </form>
-      )}
+          <Search className="size-9" strokeWidth={2.6} aria-hidden="true" />
+        </button>
+      </form>
     </div>
   )
 }

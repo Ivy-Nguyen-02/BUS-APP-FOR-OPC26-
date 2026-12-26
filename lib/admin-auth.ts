@@ -42,6 +42,6 @@ export async function getAdminSession(): Promise<AdminProfile | null> {
 /** For admin pages: the signed-in admin, or a redirect to the login page. */
 export async function requireAdmin(): Promise<AdminProfile> {
   const admin = await getAdminSession()
-  if (!admin) redirect('/quan-tri/dang-nhap')
+  if (!admin) redirect('/admin/dang-nhap')
   return admin
 }

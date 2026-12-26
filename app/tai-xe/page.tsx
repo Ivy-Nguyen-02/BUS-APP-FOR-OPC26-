@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default async function DriverPage() {
   const driver = await getDriverSession()
-  if (!driver) redirect('/tai-xe/dang-nhap')
+  if (!driver) redirect('/dang-nhap?next=/tai-xe')
   // The bus drives lượt đi of its own route, as stored from data/bus/.
   const [outbound] = await getRouteDirections(driver.route)
   const route: SimRoute =

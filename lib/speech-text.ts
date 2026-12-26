@@ -4,9 +4,6 @@ export const SPEECH_RATES = { slow: 0.75, normal: 0.95, fast: 1.25 } as const
 export type SpeechRate = keyof typeof SPEECH_RATES
 export const SPEECH_RATE_LABEL: Record<SpeechRate, string> = { slow: 'Chậm', normal: 'Vừa', fast: 'Nhanh' }
 
-export const DEFAULT_HELP_MESSAGE =
-  'Màn hình có sáu nút lớn và một nút dài ở dưới cùng. Hàng thứ nhất: nút vàng là Lộ trình yêu thích, nút xanh lá là Về nhà. Hàng thứ hai: nút xanh dương là Dẫn đường, nút cam là Xe sắp đến. Hàng thứ ba: nút tím là Trợ giúp, nút đỏ là Gọi người thân. Dưới cùng là nút đen Nói lệnh: nhấn rồi nói, ví dụ: về nhà, xe sắp đến, hoặc tên nơi bạn muốn đến.'
-
 const NUMBER_WORDS: Record<string, number> = {
   một: 1,
   mốt: 1,

@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import Link from 'next/link'
 import {
   ArrowLeft,
   BusFront,
@@ -18,6 +17,8 @@ import {
   UserRound,
   X,
 } from 'lucide-react'
+import { BackLink } from '@/components/back-link'
+import { PassengerAppLink } from './passenger-app-link'
 import type { DriverProfile } from '@/lib/driver-auth'
 import { formatDuration, shiftDurationMs, useDriverShifts, type Shift } from '@/lib/driver-shift'
 import {
@@ -28,6 +29,7 @@ import {
   type RosterRoute,
   type RosterSlot,
 } from '@/lib/shift-roster'
+import { useBack } from '@/lib/use-back'
 import { cn } from '@/lib/utils'
 
 function useNow(intervalMs = 1000) {
@@ -101,6 +103,9 @@ export function ShiftCenter({ driver }: { driver: DriverProfile }) {
     setSlot(null)
   }
 
+  // The phone's Back button goes one step back instead of leaving the page and losing the choices.
+  useBack(step === 'idle' ? null : step, () => setStep(step === 'review' ? 'slot' : step === 'slot' ? 'route' : 'idle'), '/tai-xe/ca-lam-viec')
+
   function confirmStart() {
     if (!slot) return
     startShift(slot)
@@ -126,13 +131,13 @@ export function ShiftCenter({ driver }: { driver: DriverProfile }) {
   return (
     <div className="flex min-h-dvh flex-col bg-muted/40">
       <header className="flex items-center gap-3 border-b bg-white px-3 py-2.5 sm:px-4">
-        <Link
-          href="/tai-xe"
+        <BackLink
+          fallback="/tai-xe"
           className="flex h-10 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold hover:bg-muted"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
-          Bảng điều khiển
-        </Link>
+          Quay lại
+        </BackLink>
         <h1 className="flex items-center gap-2 text-lg font-extrabold">
           <CalendarClock className="size-5 text-driver" aria-hidden="true" />
           Ca làm việc
@@ -304,6 +309,7 @@ export function ShiftCenter({ driver }: { driver: DriverProfile }) {
             </ul>
           )}
         </section>
+        <PassengerAppLink />
       </main>
     </div>
   )

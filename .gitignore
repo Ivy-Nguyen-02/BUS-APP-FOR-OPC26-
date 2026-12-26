@@ -30,6 +30,8 @@ __pycache__/
 *.pyc
 *.pt
 *.onnx
+# The voice the server speaks with (data/voice/README.md)
+!data/voice/model.onnx
 runs/
 # Bỏ qua mọi thứ trong bus_ai_core
 bus_ai_core/*
@@ -46,3 +48,4 @@ bus_ai_core/*
 .osm-cache/
 .idea/
 .city-cache/
+.neon

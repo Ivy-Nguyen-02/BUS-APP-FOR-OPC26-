@@ -1,4 +1,5 @@
 import type { LatLng } from './bus-data'
+import { atStop } from './guide-script'
 import { prepareRoute } from './route-geometry'
 
 /**
@@ -65,6 +66,8 @@ export type CityBus = {
 }
 /** `now` is the server's clock when the feed was read. */
 export type CityFeed = { now: number; buses: CityBus[] }
+/** What a device knows of each stop: a feed, null when there is no live data, absent until the first answer. */
+export type CityFeeds = Record<string, CityFeed | null>
 
 const CITY_APPROACH_SEC = 60
 /** Reported this close to the stop, the bus counts as being there. */
@@ -80,6 +83,34 @@ export function withCityFeed(lines: PreparedLine[], stopId: string, feed: CityFe
   const known = feed?.buses.filter((b) => lines.some((p) => p.key === b.lineKey)) ?? []
   if (known.length === 0) return { lines, real: false }
   return { lines: lines.map((p) => ({ ...p, city: { stopId, buses: known.filter((b) => b.lineKey === p.key) } })), real: true }
+}
+
+/** Between two good answers the last one is kept this long: one failed request to the city pauses it for a minute. */
+const CITY_KEEP_MS = 100_000
+/** A bus that has not reported for this long is no longer shown as real. */
+const CITY_MAX_AGE_MS = 3 * 60_000
+
+function keepFeed(feed: CityFeed | null | undefined, nowMs: number): CityFeed | null {
+  if (!feed || nowMs - feed.now > CITY_KEEP_MS) return null
+  const buses = feed.buses.filter((b) => nowMs - b.at < CITY_MAX_AGE_MS)
+  return buses.length > 0 ? { now: feed.now, buses } : null
+}
+
+/** The feeds after /api/arrivals answered for `ids`; `answer` is null when it could not be reached. */
+export function mergeCityFeeds(previous: CityFeeds, ids: readonly string[], answer: CityFeeds | null, nowMs: number): CityFeeds {
+  return Object.fromEntries(
+    ids.map((id) => {
+      const feed = answer?.[id]
+      // Times are on the server's clock; move them to this device's.
+      if (feed) return [id, { now: nowMs, buses: feed.buses.map((b) => ({ ...b, at: b.at + nowMs - feed.now })) }]
+      return [id, keepFeed(previous[id], nowMs)]
+    }),
+  )
+}
+
+/** The feeds without those too old to show, for a screen that was asleep; those stops wait for an answer again. */
+export function dropOldFeeds(feeds: CityFeeds, nowMs: number): CityFeeds {
+  return Object.fromEntries(Object.entries(feeds).filter(([, feed]) => feed === null || nowMs - feed.now <= CITY_KEEP_MS))
 }
 
 function hash(text: string) {
@@ -103,6 +134,18 @@ export function prepareLine(line: StationLine): PreparedLine {
   // Each line gets its own rhythm so buses of different routes do not arrive in lockstep.
   const fleet = Math.min(MAX_FLEET, Math.max(1, Math.round(period / (70 + (seed % 60)))))
   return { key, line, points, cumulative, stopM, stopT, period, fleet, headway: period / fleet, phase: seed % 1000 }
+}
+
+/**
+ * A line reduced to what the countdown at one stop needs: no road, no other stops. Lists of several stops use it
+ * instead of downloading every road; buses cannot be put on a map with it.
+ */
+export function briefLine(line: StationLine, stopId: string): PreparedLine {
+  const p = prepareLine(line)
+  const k = line.stops.findIndex((s) => s.id === stopId)
+  // A second stop, because nobody boards at a line's last one.
+  const stops = [line.stops[k], { id: '', name: '', position: line.stops[k].position }]
+  return { ...p, points: [], cumulative: [], stopM: [], stopT: [p.stopT[k]], line: { ...line, shape: null, stops } }
 }
 
 function positionAt(p: PreparedLine, meters: number): LatLng {
@@ -170,6 +213,12 @@ function cityArrivals(p: PreparedLine, { buses }: NonNullable<PreparedLine['city
       ]
     })
     .sort((a, b) => a.etaSec - b.etaSec)
+}
+
+/** The real bus the rider is on, heading for the stop where they get off; undefined when the city does not report it there. */
+export function cityRide(p: PreparedLine, stopId: string, feed: CityFeed | null | undefined, busId: string, nowMs: number): Arrival | undefined {
+  const buses = feed?.buses.filter((b) => b.lineKey === p.key) ?? []
+  return cityArrivals(p, { stopId, buses }, nowMs).find((a) => a.busId === busId)
 }
 
 export function liveBuses(p: PreparedLine, nowMs: number): LiveBus[] {
@@ -242,8 +291,18 @@ export function stationArrivals(lines: PreparedLine[], stopId: string, nowMs: nu
   return lines.flatMap((p) => lineArrivals(p, stopId, nowMs).slice(0, perLine)).sort((a, b) => a.etaSec - b.etaSec)
 }
 
-/** When the bus `tripKey` (from lineArrivals) pulls away from the stop, in ms. Null for a key of another line. */
+/** A trip key of a real bus, as made by cityArrivals. */
+export const isCityTrip = (tripKey: string) => /\.live-[^.]+$/.test(tripKey)
+
+/**
+ * When the bus `tripKey` (from lineArrivals) pulls away from the stop, in ms; for a real bus, when it is taken to
+ * have left. Null for a key of another line, or a real bus the city does not report.
+ */
 export function tripDepartureMs(p: PreparedLine, stopId: string, tripKey: string): number | null {
+  if (isCityTrip(tripKey)) {
+    const bus = p.city?.buses.find((b) => tripKey === `${p.key}.live-${b.id}`)
+    return bus ? bus.at + (bus.seconds + CITY_GONE_SEC) * 1000 : null
+  }
   const k = p.line.stops.findIndex((s) => s.id === stopId)
   const [loop, bus] = tripKey.split('.').reverse().map(Number)
   if (k === -1 || !tripKey.startsWith(`${p.key}.`) || !Number.isInteger(loop) || !Number.isInteger(bus)) return null
@@ -272,6 +331,9 @@ export function rideStatus(p: PreparedLine, from: number, to: number, leftAtMs: 
   return { at, remaining: to - at, minutes: Math.ceil((left * TIME_SCALE) / 60), arrived: at >= to }
 }
 
+/** At the stop, or due there now: the city does not always report the last metres of a real bus. */
+export const hasArrived = (a: Arrival) => a.status === 'at-stop' || a.etaSec <= 0
+
 export function etaLabel(a: Arrival) {
   if (a.status === 'at-stop') return 'Đã đến'
   if (a.status === 'approaching') return 'Sắp đến'
@@ -280,7 +342,7 @@ export function etaLabel(a: Arrival) {
 
 /** Spoken announcement for a status change, or null when nothing should be said. */
 export function arrivalAnnouncement(a: Arrival, stationName: string) {
-  if (a.status === 'approaching') return `Xe buýt số ${a.route} sắp đến trạm ${stationName}.`
-  if (a.status === 'at-stop') return `Xe buýt số ${a.route} đã đến trạm ${stationName}. Xin mời hành khách lên xe.`
+  if (a.status === 'approaching') return `Xe buýt số ${a.route} sắp đến ${atStop(stationName)}.`
+  if (a.status === 'at-stop') return `Xe buýt số ${a.route} đã đến ${atStop(stationName)}. Xin mời hành khách lên xe.`
   return null
 }

@@ -9,7 +9,7 @@ export const A11Y_COLORS = {
   yellow: 'bg-a11y-yellow text-foreground focus-visible:ring-a11y-yellow/50',
   green: 'bg-a11y-green text-white focus-visible:ring-a11y-green/50',
   blue: 'bg-a11y-blue text-white focus-visible:ring-a11y-blue/50',
-  orange: 'bg-a11y-orange text-white focus-visible:ring-a11y-orange/50',
+  orange: 'bg-a11y-orange text-foreground focus-visible:ring-a11y-orange/50',
   purple: 'bg-a11y-purple text-white focus-visible:ring-a11y-purple/50',
   red: 'bg-a11y-red text-white focus-visible:ring-a11y-red/50',
   dark: 'bg-foreground text-white focus-visible:ring-foreground/40',

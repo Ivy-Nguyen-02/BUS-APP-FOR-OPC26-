@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { BadgeCheck, Camera, Clock, GraduationCap, Loader2, Mail, ScanLine, Send } from 'lucide-react'
 import { confirmStudentEmail, startStudentEmail, submitStudentCardCode, submitStudentPhoto, type ActionResult } from '@/app/hanh-khach/actions'
 import { CodeScanner } from '@/components/scan/code-scanner'
+import { OFFLINE, tryAction } from '@/lib/try-action'
 import { cn } from '@/lib/utils'
 
 type Method = 'email' | 'photo' | 'card_code'
@@ -43,7 +44,7 @@ export function StudentSection({ status, school }: Props) {
   function run(action: () => Promise<ActionResult>, onOk?: (res: Extract<ActionResult, { ok: true }>) => void) {
     setMessage(null)
     startTransition(async () => {
-      const res = await action()
+      const res = await tryAction(action, { ok: false, error: OFFLINE })
       if (!res.ok) return setMessage({ ok: false, text: res.error })
       setMessage(res.message ? { ok: true, text: res.message } : null)
       onOk?.(res)

@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { LatLng } from './bus-data'
+import { DEV_LOCATION, useDevLocation } from './dev-location'
 
 /**
  * - pending: waiting for the first fix (or for the permission prompt)
@@ -35,7 +36,7 @@ function metersBetween(a: LatLng, b: LatLng) {
   return 2 * R * Math.asin(Math.sqrt(h))
 }
 
-export function useGeolocation() {
+function useGps() {
   const [state, setState] = useState<GeoState>({ status: 'pending', fix: null })
   const [now, setNow] = useState(() => Date.now())
 
@@ -90,3 +91,16 @@ export function useGeolocation() {
   const stale = state.fix ? now - state.fix.timestamp > STALE_AFTER_MS : false
   return { ...state, stale }
 }
+
+/** The GPS, or under `pnpm dev` the position chosen in the test panel. */
+function useGpsOrTestPosition(): ReturnType<typeof useGps> {
+  const gps = useGps()
+  const [position] = useDevLocation()
+  const chosen = useMemo<GpsFix | null>(
+    () => position && { position, accuracy: 5, speedKmh: null, heading: null, timestamp: Date.now() },
+    [position],
+  )
+  return chosen ? { status: 'active', fix: chosen, stale: false } : gps
+}
+
+export const useGeolocation = DEV_LOCATION ? useGpsOrTestPosition : useGps

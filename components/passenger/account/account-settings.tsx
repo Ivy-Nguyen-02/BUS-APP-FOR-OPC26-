@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react'
 import { KeyRound, Loader2, Save, Settings, Trash2 } from 'lucide-react'
 import { changePassword, deleteAccount, updateProfile, type AccountFormState } from '@/app/hanh-khach/account-actions'
+import { formAction } from '@/lib/try-action'
 import { cn } from '@/lib/utils'
 
 const FIELD = 'h-11 w-full rounded-xl border px-3 outline-none focus:border-passenger focus:ring-2 focus:ring-passenger/20'
@@ -26,9 +27,9 @@ type Panel = 'profile' | 'password' | 'delete' | null
 
 export function AccountSettings({ fullName, phone, nameLocked }: { fullName: string; phone: string; nameLocked: boolean }) {
   const [open, setOpen] = useState<Panel>(null)
-  const [profile, saveProfile, savingProfile] = useActionState<AccountFormState, FormData>(updateProfile, {})
-  const [password, savePassword, savingPassword] = useActionState<AccountFormState, FormData>(changePassword, {})
-  const [removal, remove, removing] = useActionState<AccountFormState, FormData>(deleteAccount, {})
+  const [profile, saveProfile, savingProfile] = useActionState<AccountFormState, FormData>(formAction(updateProfile), {})
+  const [password, savePassword, savingPassword] = useActionState<AccountFormState, FormData>(formAction(changePassword), {})
+  const [removal, remove, removing] = useActionState<AccountFormState, FormData>(formAction(deleteAccount), {})
 
   const toggle = (panel: Panel) => setOpen((current) => (current === panel ? null : panel))
   const tab = (panel: Panel) =>

@@ -61,7 +61,25 @@ export const useSpeechRatePreference = createPersistentStore<'slow' | 'normal' |
 /** Trips the rider saved from the voice guide, shown after the built-in favourites. */
 export const useSavedTrips = createPersistentStore<import('./bus-data').Trip[]>('smartbus:saved-trips', [])
 
-export const useAccessibilityMode = createPersistentStore<boolean>('smartbus:a11y-mode', false)
+const useStoredAccessibilityMode = createPersistentStore<boolean>('smartbus:a11y-mode', false)
+
+/** Copied into a cookie, so that the server already sends the right screen. */
+const A11Y_COOKIE = 'smartbus_a11y'
+export const rememberAccessibilityMode = (on: boolean) => {
+  document.cookie = `${A11Y_COOKIE}=${on ? 1 : 0}; path=/; max-age=31536000; samesite=lax`
+}
+
+export function useAccessibilityMode() {
+  const [on, setOn] = useStoredAccessibilityMode()
+  const set = useCallback(
+    (next: boolean) => {
+      rememberAccessibilityMode(next)
+      setOn(next)
+    },
+    [setOn],
+  )
+  return [on, set] as const
+}
 export const useEmergencyContact = createPersistentStore<EmergencyContact | null>(
   'smartbus:emergency-contact',
   null,

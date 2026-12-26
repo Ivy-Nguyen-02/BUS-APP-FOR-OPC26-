@@ -191,7 +191,7 @@ export function DispatchCenter() {
             <p className="font-mono text-lg font-bold tabular-nums">{time}</p>
             <p className="text-[11px] font-semibold text-amber-700">Dữ liệu giả lập</p>
           </div>
-          <Link href="/" aria-label="Về trang chọn vai trò" className="flex size-9 items-center justify-center rounded-lg border hover:bg-slate-50">
+          <Link href="/" aria-label="Về trang chủ" className="flex size-9 items-center justify-center rounded-lg border hover:bg-slate-50">
             <Home className="size-4" aria-hidden="true" />
           </Link>
         </div>

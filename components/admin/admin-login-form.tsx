@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react'
 import { Info, Loader2, LogIn } from 'lucide-react'
-import { loginAdmin, type AdminLoginState } from '@/app/quan-tri/actions'
+import { loginAdmin, type AdminLoginState } from '@/app/admin/actions'
 
 const INPUT = 'h-12 w-full rounded-xl border px-3 outline-none focus:border-foreground focus:ring-2 focus:ring-foreground/10'
 

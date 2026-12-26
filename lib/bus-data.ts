@@ -2,7 +2,13 @@ import { ROUTE_SEGMENTS, STOP_COORDS } from './route-08-geometry'
 
 export type LatLng = [number, number]
 
+// Bus lines are drawn in our own colours: the ones that come with the city data include white, grey and orange,
+// which disappear among the streets of the map.
 export const MAP_COLORS = {
+  /** Lượt đi, on every map. */
+  outbound: '#1d4ed8',
+  /** Lượt về, on every map. */
+  inbound: '#008c45',
   passenger: '#16a34a',
   driver: '#1d4ed8',
   passed: '#9ca3af',
@@ -10,6 +16,9 @@ export const MAP_COLORS = {
   busy: '#eab308',
   jam: '#dc2626',
 } as const
+
+/** Line colour of one direction of a route: 0 is lượt đi, 1 is lượt về. */
+export const directionColor = (direction: number) => (direction === 1 ? MAP_COLORS.inbound : MAP_COLORS.outbound)
 
 export const ROUTE_08_STOPS = [
   { id: 'bx-q8', name: 'Bến xe Quận 8' },
@@ -150,10 +159,10 @@ export const HOME_TRIP: Trip = {
 }
 
 const KNOWN_PLACES: { keywords: string[]; trip: Omit<Trip, 'id'> }[] = [
-  // Checked first: "chợ rẫy" also contains the generic keyword "chợ" used for Bến Thành below.
-  { keywords: ['chợ rẫy', 'cho ray', 'bệnh viện'], trip: FAVORITE_TRIPS[2] },
-  { keywords: ['quận 8', 'quan 8', 'về nhà', 'nhà'], trip: HOME_TRIP },
-  { keywords: ['bến thành', 'ben thanh', 'hàm nghi', 'chợ'], trip: FAVORITE_TRIPS[1] },
+  // Only names of these very places: "bệnh viện" or "nhà" alone would send a rider to the wrong one.
+  { keywords: ['chợ rẫy', 'cho ray'], trip: FAVORITE_TRIPS[2] },
+  { keywords: ['quận 8', 'quan 8', 'về nhà'], trip: HOME_TRIP },
+  { keywords: ['bến thành', 'ben thanh', 'hàm nghi'], trip: FAVORITE_TRIPS[1] },
   { keywords: ['quốc gia', 'làng đại học', 'khu a'], trip: FAVORITE_TRIPS[0] },
   {
     keywords: ['hàng xanh'],
@@ -197,10 +206,4 @@ export function findTripForPlace(spoken: string): Trip | null {
   const text = spoken.toLowerCase()
   const match = KNOWN_PLACES.find((place) => place.keywords.some((k) => text.includes(k)))
   return match ? { ...match.trip, id: -1 } : null
-}
-
-export function tripToSpeech(trip: Trip) {
-  return `${trip.name}. Tổng thời gian khoảng ${trip.duration.replace(/^khoảng /, '')}. ${trip.steps
-    .map((step, i) => `Bước ${i + 1}: ${step.text}`)
-    .join(' ')}`
 }

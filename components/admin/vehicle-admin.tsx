@@ -2,7 +2,7 @@
 
 import { useActionState, useState, useTransition } from 'react'
 import { BusFront, Camera, Loader2, Save } from 'lucide-react'
-import { createVehicle, rotateVehicleCameraKey, updateVehicle, type AdminFormState, type RowResult } from '@/app/quan-tri/account-actions'
+import { createVehicle, rotateVehicleCameraKey, updateVehicle, type AdminFormState, type RowResult } from '@/app/admin/account-actions'
 import { cn } from '@/lib/utils'
 import { Field, INPUT, Message, PRIMARY, SECONDARY, SecretBox } from './ui'
 

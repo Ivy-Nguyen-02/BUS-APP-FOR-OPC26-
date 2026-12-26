@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
+import { cookies } from 'next/headers'
 import { connection } from 'next/server'
 import { PassengerApp } from '@/components/passenger/passenger-app'
+import { getPassengerSession } from '@/lib/passenger-auth'
 import { getRoutes } from '@/lib/server/routes'
 
 export const metadata: Metadata = {
@@ -11,7 +13,7 @@ export const metadata: Metadata = {
 const TABS = ['explore', 'plan', 'routes', 'favorites'] as const
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)
 
-/** Links from the home screen: ?tab=plan&den=<nơi đến>, ?tab=routes, ?tram=<id trạm>&xe=<tuyến.chiều>. */
+/** Links that open it on something: ?tab=plan&den=<nơi đến>, ?tab=routes, ?tram=<id trạm>, ?tram=<id trạm>&xe=<tuyến.chiều>. */
 export default async function PassengerPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   // Read routes from the database on each request, not once at build time.
   await connection()
@@ -19,11 +21,13 @@ export default async function PassengerPage({ searchParams }: { searchParams: Pr
   const tab = TABS.find((t) => t === one(params.tab))
   const stationId = one(params.tram)
   const lineKey = one(params.xe)
-  const routes = await getRoutes()
+  const [routes, passenger, cookie] = await Promise.all([getRoutes(), getPassengerSession(), cookies()])
   return (
     <PassengerApp
       routes={routes}
-      start={{ tab, destination: one(params.den)?.slice(0, 120), tracking: stationId && lineKey ? { stationId, lineKey } : undefined }}
+      name={passenger?.fullName ?? null}
+      a11yAtStart={cookie.get('smartbus_a11y')?.value === '1'}
+      start={{ tab, destination: one(params.den)?.slice(0, 120), stopId: stationId, tracking: stationId && lineKey ? { stationId, lineKey } : undefined }}
     />
   )
 }

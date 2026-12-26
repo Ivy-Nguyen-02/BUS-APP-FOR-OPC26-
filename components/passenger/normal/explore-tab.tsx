@@ -33,6 +33,8 @@ function liveRouteCrowd(live: LiveSnapshot | null, route: string) {
 }
 
 type Props = {
+  /** Stops that could not be loaded; they are being tried again. */
+  failed: readonly string[]
   live: LiveSnapshot | null
   /** Stops around the rider, nearest first. */
   nearby: NearbyStop[]
@@ -42,57 +44,15 @@ type Props = {
   now: number | null
   /** Nearby stops with the routes calling there, once loaded from the database. */
   stations: Record<string, LoadedStation>
-  onPlan: (destination: string) => void
   onTrack: (stationId: string, lineKey: string) => void
   onOpenStop: (stationId: string) => void
 }
 
 const MAX_ARRIVALS = 4
 
-export function ExploreTab({ live, nearby, note, now, stations, onPlan, onTrack, onOpenStop }: Props) {
+export function ExploreTab({ failed, live, nearby, note, now, stations, onTrack, onOpenStop }: Props) {
   const anyLive = nearby.some((s) => live?.stops[s.id])
   return (
-    <div className="flex flex-col gap-6">
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          const value = new FormData(e.currentTarget).get('q')?.toString() ?? ''
-          onPlan(value)
-        }}
-        className="flex items-center gap-2 rounded-2xl border bg-white p-1.5 pl-4 shadow-sm focus-within:border-passenger focus-within:ring-2 focus-within:ring-passenger/20"
-      >
-        <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <label htmlFor="explore-search" className="sr-only">
-          Bạn muốn đi đâu?
-        </label>
-        <input
-          id="explore-search"
-          name="q"
-          placeholder="Bạn muốn đi đâu?"
-          className="h-10 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
-        />
-        <button
-          type="submit"
-          className="h-10 rounded-xl bg-passenger px-4 text-sm font-semibold text-passenger-foreground hover:bg-passenger/90"
-        >
-          Tìm
-        </button>
-      </form>
-
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        {QUICK_PLACES.map((place) => (
-          <button
-            key={place.label}
-            type="button"
-            onClick={() => onPlan(place.destination)}
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border bg-white px-4 py-2 text-sm font-medium hover:border-passenger hover:text-passenger"
-          >
-            <place.icon className="size-4 text-passenger" aria-hidden="true" />
-            {place.label}
-          </button>
-        ))}
-      </div>
-
       <section aria-labelledby="nearby-heading">
         <div className="mb-3 flex items-center justify-between">
           <h2 id="nearby-heading" className="text-lg font-bold">
@@ -141,7 +101,7 @@ export function ExploreTab({ live, nearby, note, now, stations, onPlan, onTrack,
                 </span>
               </div>
               {arrivals === null ? (
-                <p className="mt-3 rounded-xl bg-muted/60 px-3 py-3 text-sm text-muted-foreground">Đang tải xe sắp đến…</p>
+                <p className="mt-3 rounded-xl bg-muted/60 px-3 py-3 text-sm text-muted-foreground">{failed.includes(stop.id) ? 'Chưa tải được xe sắp đến. Đang thử lại…' : 'Đang tải xe sắp đến…'}</p>
               ) : arrivals.length === 0 ? (
                 <p className="mt-3 rounded-xl bg-muted/60 px-3 py-3 text-sm text-muted-foreground">Chưa có tuyến nào đón khách tại trạm này.</p>
               ) : (
@@ -186,6 +146,59 @@ export function ExploreTab({ live, nearby, note, now, stations, onPlan, onTrack,
           })}
         </ul>
       </section>
+  )
+}
+
+/** "Bạn muốn đi đâu?" and the usual places, laid over the map. */
+export function MapSearch({ onPlan }: { onPlan: (destination: string) => void }) {
+  return (
+    <div className="flex flex-col gap-2">
+      {/* The address and the links do the same as the handlers, for a tap before the page's code has arrived. */}
+      <form
+        action="/hanh-khach"
+        onSubmit={(e) => {
+          e.preventDefault()
+          const value = new FormData(e.currentTarget).get('den')?.toString() ?? ''
+          onPlan(value)
+        }}
+        className="flex items-center gap-2 rounded-2xl border bg-white p-1.5 pl-4 shadow-md focus-within:border-passenger focus-within:ring-2 focus-within:ring-passenger/20"
+      >
+        <input type="hidden" name="tab" value="plan" />
+        <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <label htmlFor="explore-search" className="sr-only">
+          Bạn muốn đi đâu?
+        </label>
+        <input
+          id="explore-search"
+          name="den"
+          placeholder="Bạn muốn đi đâu?"
+          className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+        />
+        <button
+          type="submit"
+          className="h-11 rounded-xl bg-passenger px-4 text-sm font-semibold text-passenger-foreground hover:bg-passenger/90"
+        >
+          Tìm
+        </button>
+      </form>
+
+      <div className="flex w-fit max-w-full gap-2 overflow-x-auto pb-2 [@media(max-height:500px)]:hidden">
+        {QUICK_PLACES.map((place) => (
+          <a
+            key={place.label}
+            href={`/hanh-khach?tab=plan&den=${encodeURIComponent(place.destination)}`}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey) return
+              e.preventDefault()
+              onPlan(place.destination)
+            }}
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border bg-white px-4 py-2 text-sm font-medium shadow-md hover:border-passenger hover:text-passenger"
+          >
+            <place.icon className="size-4 text-passenger" aria-hidden="true" />
+            {place.label}
+          </a>
+        ))}
+      </div>
     </div>
   )
 }

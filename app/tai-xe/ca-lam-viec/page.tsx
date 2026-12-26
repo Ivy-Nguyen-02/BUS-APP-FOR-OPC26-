@@ -10,6 +10,6 @@ export const metadata: Metadata = {
 
 export default async function DriverShiftPage() {
   const driver = await getDriverSession()
-  if (!driver) redirect('/tai-xe/dang-nhap')
+  if (!driver) redirect('/dang-nhap?next=/tai-xe/ca-lam-viec')
   return <ShiftCenter driver={driver} />
 }

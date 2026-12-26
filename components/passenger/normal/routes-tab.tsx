@@ -17,13 +17,16 @@ type Props = {
   onSelectRoute: (route: string) => void
   /** Stops of the selected route once loaded, and which direction is shown (index in `directions`). */
   detail: RouteDetail | null
+  /** The selected route could not be loaded. */
+  failed: boolean
+  onRetry: () => void
   direction: number
   onDirection: (direction: number) => void
   onOpenStop: (stationId: string) => void
   onlyFavorites?: boolean
 }
 
-export function RoutesTab({ routes: allRoutes, selectedRoute, onSelectRoute, detail, direction, onDirection, onOpenStop, onlyFavorites }: Props) {
+export function RoutesTab({ routes: allRoutes, selectedRoute, onSelectRoute, detail, failed, onRetry, direction, onDirection, onOpenStop, onlyFavorites }: Props) {
   const [query, setQuery] = useState('')
   const [favorites, setFavorites] = useFavoriteRoutes()
 
@@ -68,7 +71,8 @@ export function RoutesTab({ routes: allRoutes, selectedRoute, onSelectRoute, det
         </p>
       ) : (
         <ul className="flex flex-col gap-3">
-          {routes.map((route) => {
+          {/* The chosen route first: next to the map that shows it. */}
+          {[...routes].sort((a, b) => Number(b.number === selectedRoute) - Number(a.number === selectedRoute)).map((route) => {
             const isFavorite = favorites.includes(route.number)
             const isSelected = selectedRoute === route.number
             return (
@@ -118,6 +122,16 @@ export function RoutesTab({ routes: allRoutes, selectedRoute, onSelectRoute, det
                     />
                   </button>
                 </div>
+                {isSelected && !detail && (
+                  <div role="status" className="border-t px-4 py-3 text-sm text-muted-foreground">
+                    {failed ? 'Chưa tải được lộ trình của tuyến này.' : 'Đang tải lộ trình…'}
+                    {failed && (
+                      <button type="button" onClick={onRetry} className="ml-2 min-h-11 rounded-xl border px-4 font-semibold text-foreground hover:bg-muted">
+                        Thử lại
+                      </button>
+                    )}
+                  </div>
+                )}
                 {isSelected && detail && detail.directions.length > 0 && (
                   <DirectionStops detail={detail} direction={direction} onDirection={onDirection} onOpenStop={onOpenStop} />
                 )}
@@ -143,9 +157,14 @@ function DirectionStops({ detail, direction, onDirection, onOpenStop }: Pick<Pro
             onClick={() => onDirection(i)}
             className={cn(
               'min-h-11 rounded-xl border-2 px-3 py-2 text-left text-xs font-semibold leading-snug',
-              d === shown ? 'border-passenger bg-passenger-soft text-passenger' : 'text-muted-foreground hover:bg-muted',
+              d !== shown ? 'text-muted-foreground hover:bg-muted' : d.direction === 1 ? 'border-passenger bg-passenger-soft text-passenger' : 'border-driver bg-driver-soft text-driver',
             )}
           >
+            {/* The colour of this direction's line on the map. */}
+            <span className={cn('mb-1 flex items-center gap-1.5', d.direction === 1 ? 'text-passenger' : 'text-driver')}>
+              <span className={cn('h-1.5 w-5 rounded-full', d.direction === 1 ? 'bg-passenger' : 'bg-driver')} aria-hidden="true" />
+              {d.direction === 1 ? 'Lượt về' : 'Lượt đi'}
+            </span>
             Đi {d.headsign}
           </button>
         ))}
@@ -158,7 +177,7 @@ function DirectionStops({ detail, direction, onDirection, onOpenStop }: Pick<Pro
             <li key={`${stop.id}-${i}`}>
               <button type="button" onClick={() => onOpenStop(stop.id)} className="flex min-h-11 w-full items-center gap-3 px-3 py-1.5 text-left text-sm hover:bg-muted">
               <span className="flex w-5 shrink-0 justify-center" aria-hidden="true">
-                {terminal ? <MapPin className="size-4 text-passenger" /> : <span className="size-2 rounded-full border-2 border-passenger bg-white" />}
+                {terminal ? <MapPin className={cn('size-4', shown.direction === 1 ? 'text-passenger' : 'text-driver')} /> : <span className={cn('size-2 rounded-full border-2 bg-white', shown.direction === 1 ? 'border-passenger' : 'border-driver')} />}
               </span>
               <span className={cn('min-w-0 flex-1 truncate', terminal && 'font-semibold')}>{stop.name}</span>
               </button>
