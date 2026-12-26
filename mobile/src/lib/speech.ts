@@ -3,11 +3,14 @@ import { AccessibilityInfo, AppState, Platform, Vibration } from 'react-native'
 import * as Speech from 'expo-speech'
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio'
 import { ExpoSpeechRecognitionModule } from 'expo-speech-recognition'
-import { CUE, longestReadingMs, type DialogueVoice } from '@/lib/boarding-dialogue'
+import { ECHO_MS, RESUME_MS, TALKING_MS, interrupts, riderWords } from '@/lib/barge-in'
+import { CUE, longestReadingMs, type DialogueVoice, type Overheard } from '@/lib/boarding-dialogue'
 import { SAY } from '@/lib/guide-script'
 import { SPEECH_RATES, type SpeechRate } from '@/lib/speech-text'
-import { clipPath, toClips } from '@/lib/voice-clips'
+import { WARM_MS, WARM_PATH, clipPath, toClips } from '@/lib/voice-clips'
 import { api, getServerUrl } from './api'
+import { askMicrophone, askPermissions } from './permissions'
+import { micClosedStore } from './store'
 
 /** A value outside React that components can read and follow. */
 function signal<T>(initial: T) {
@@ -41,8 +44,8 @@ export function setSpeechRate(next: SpeechRate) {
   rate = SPEECH_RATES[next] ?? SPEECH_RATES.normal
 }
 
-/** True while a sentence is still being read. */
-export const isSpeaking = () => speaking
+/** True while a sentence is still being read, or waits for the rider who talks over it. Also while the rider answers after pressing the microphone button: the app would hear itself. */
+export const isSpeaking = () => speaking || (session?.pressed === true && !session.answered)
 
 type SpeakOptions = {
   onEnd?: () => void
@@ -76,6 +79,12 @@ export function speak(text: string, options: SpeakOptions = {}) {
 
 function say(text: string, { onEnd, remember = true, personal = false, asks }: SpeakOptions) {
   silence()
+  if (session?.pressed && !session.answered) {
+    // More urgent than what the rider was about to say.
+    session = null
+    ExpoSpeechRecognitionModule.abort()
+    listening.set(false)
+  }
   askedUntil = asks ? Infinity : 0
   if (remember) lastMessage = text
   const id = ++current
@@ -86,6 +95,42 @@ function say(text: string, { onEnd, remember = true, personal = false, asks }: S
     startAnswerTime()
     onEnd?.()
   })
+}
+
+/** The rider is talking over the voice, which waits for what they say. */
+let paused = false
+/** The sentence that already stopped for nothing. */
+let stoppedInVain = 0
+/** Clips read a moment ago, whose sound may still come back through the microphone. */
+let read: { text: string; endedAt: number }[] = []
+/** The phone's own voice cannot wait, and is only used without the server: nothing is listened to during it. */
+let phoneVoice = false
+
+/** What the microphone may be hearing of the app's own voice. */
+function justRead() {
+  const now = Date.now()
+  read = read.filter((clip) => now - clip.endedAt < ECHO_MS)
+  return read
+    .map(({ text, endedAt }) => {
+      if (endedAt !== Infinity || !player || !(player.duration > 0)) return text
+      // Of the clip being read, only what has been said by now.
+      const words = text.split(' ')
+      return words.slice(0, Math.ceil((words.length * player.currentTime) / player.duration) + 2).join(' ')
+    })
+    .join(' ')
+}
+
+function pauseReading() {
+  if (!speaking || paused) return
+  paused = true
+  player?.pause()
+}
+
+function resumeReading() {
+  if (!paused) return
+  paused = false
+  stoppedInVain = current
+  if (speaking) player?.play()
 }
 
 export const repeatLastMessage = () => speak(lastMessage || SAY.help)
@@ -101,6 +146,10 @@ export function stopSpeaking() {
 
 /** How long a clip may take to begin before the phone's own Vietnamese voice is tried. */
 const START_TIMEOUT_MS = 6000
+/** Stopped halfway by the sound of another app, such as a phone call: tried again this often, and given up after a while. */
+const STALL_MS = 5000
+const MAX_STALL_MS = 60_000
+const WATCH_MS = 500
 
 let audioReady: Promise<void> | null = null
 let player: AudioPlayer | null = null
@@ -114,7 +163,8 @@ export const useVoiceMissing = () => useSyncExternalStore(voiceMissing.subscribe
 
 /** Heard with the phone on silent, over quieter music. On Android media sound is never muted by silent mode. */
 function prepareAudio() {
-  audioReady ??= setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'duckOthers' }).catch(() => {
+  // In the background too: during a trip the screen may be off, and what is being said is read to its end.
+  audioReady ??= setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'duckOthers', shouldPlayInBackground: true }).catch(() => {
     audioReady = null
   })
   return audioReady
@@ -137,29 +187,72 @@ async function clipSource(clip: string, personal: boolean) {
   })
 }
 
+/** Keeps the server's voice awake while a screen that talks is open. */
+export function useVoiceReady() {
+  useEffect(() => {
+    const wake = () => {
+      if (AppState.currentState === 'active') void api(WARM_PATH).catch(() => {})
+    }
+    wake()
+    const timer = setInterval(wake, WARM_MS)
+    const state = AppState.addEventListener('change', wake)
+    return () => {
+      clearInterval(timer)
+      state.remove()
+    }
+  }, [])
+}
+
 /** Plays one clip to its end. False when it could not be loaded or played. */
 function playClip(next: AudioPlayer) {
   return new Promise<boolean>((resolve) => {
     player = next
     let started = false
+    let putBack = false
     const finish = (ok: boolean) => {
-      clearTimeout(timer)
+      clearInterval(watch)
       subscription.remove()
       interrupt = null
       if (player === next) player = null
       next.remove()
       resolve(ok)
     }
-    const timer = setTimeout(() => !started && finish(false), START_TIMEOUT_MS)
+    // Without this the guide would wait for the end of the sentence, and stay silent, for the rest of the trip.
+    let stalled = 0
+    const watch = setInterval(() => {
+      if (paused || next.playing) return void (stalled = 0)
+      stalled += WATCH_MS
+      if (!started) return stalled >= START_TIMEOUT_MS && finish(false)
+      if (stalled >= MAX_STALL_MS) finish(true)
+      else if (stalled % STALL_MS === 0) next.play()
+    }, WATCH_MS)
     const subscription = next.addListener('playbackStatusUpdate', (status) => {
       if (status.playing) started = true
       if (status.error) finish(false)
       else if (status.didJustFinish) finish(true)
+      else if (started && !status.playing && !status.isBuffering && !paused && !putBack && Date.now() - listeningSince < SILENCED_MS) {
+        // Some recognisers silence the app when they start. The voice matters more: go on, and stay deaf while it speaks.
+        putBack = true
+        canHearWhileSpeaking = false
+        next.play()
+      }
     })
     interrupt = () => finish(true)
     next.setPlaybackRate(rate)
-    next.play()
+    if (!paused) next.play()
   })
+}
+
+/** Until when TalkBack reads the title of the screen that has just opened. */
+let titleUntil = 0
+
+/** TalkBack and the app would talk at the same time: the app waits until the title has been read. */
+export function waitForTitle(title: string) {
+  if (usesScreenReader()) titleUntil = Date.now() + 1600 + title.length * 80
+}
+
+async function titleRead() {
+  while (Date.now() < titleUntil) await new Promise((resolve) => setTimeout(resolve, titleUntil - Date.now()))
 }
 
 async function readClips(clips: string[], id: number, personal: boolean) {
@@ -171,9 +264,13 @@ async function readClips(clips: string[], id: number, personal: boolean) {
   let next = clips[0] ? load(clips[0]) : null
   for (let i = 0; next; i++) {
     const ready = await next
+    if (i === 0) await titleRead()
     // The next sentence is loaded while this one is read.
     next = clips[i + 1] && id === current ? load(clips[i + 1]) : null
+    const entry = { text: clips[i], endedAt: Infinity }
+    if (ready && id === current) read.push(entry)
     const played = ready && id === current ? await playClip(ready) : false
+    entry.endedAt = Date.now()
     if (id !== current || !played) {
       void next?.then((unused) => unused?.remove())
       if (id === current) await readWithPhoneVoice(clips.slice(i).join(' '), id)
@@ -190,6 +287,9 @@ async function readWithPhoneVoice(text: string, id: number) {
   const voice = voices.find((v) => v.language.toLowerCase().startsWith('vi'))
   voiceMissing.set(!voice)
   if (!voice) return
+  // The rider had started to talk when the server's voice failed.
+  paused = false
+  phoneVoice = true
   await new Promise<void>((resolve) => {
     interrupt = resolve
     Speech.speak(text, { language: 'vi-VN', voice: voice.identifier, rate, onDone: resolve, onError: () => resolve() })
@@ -197,6 +297,7 @@ async function readWithPhoneVoice(text: string, id: number) {
 }
 
 function silence() {
+  paused = phoneVoice = false
   player?.pause()
   Speech.stop()
   interrupt?.()
@@ -215,10 +316,10 @@ type Heard = (text: string) => void
 export type ListenProblem = 'unsupported' | 'denied' | 'silence' | 'network'
 
 /** The screen being listened for. The recogniser is one per phone, so there is at most one. */
-let session: { onResult: Heard; onProblem: (problem: ListenProblem) => void; answered: boolean } | null = null
+let session: { onResult: Heard; onProblem: (problem: ListenProblem) => void; answered: boolean; /** By a button, not by the boarding dialogue. */ pressed?: boolean } | null = null
 const listening = signal(false)
 /** Whoever listens all the time; it hears what no `session` waits for. */
-let ear: { onResult: Heard; onError: (code: string) => void; onEnd: () => void } | null = null
+let ear: { onResult: (text: string, final: boolean) => void; onError: (code: string) => void; onEnd: () => void } | null = null
 /** The recogniser itself is on; it reports 'end' a moment after being told to stop. */
 let running = false
 
@@ -227,9 +328,8 @@ async function recogniserIdle() {
 }
 
 ExpoSpeechRecognitionModule.addListener('result', (event) => {
-  if (!event.isFinal) return
-  if (!session) return ear?.onResult(event.results[0]?.transcript ?? '')
-  if (session.answered) return
+  if (!session) return ear?.onResult(event.results[0]?.transcript ?? '', event.isFinal)
+  if (session.answered || !event.isFinal) return
   session.answered = true
   session.onResult(event.results[0]?.transcript ?? '')
 })
@@ -287,14 +387,15 @@ export function useSpeechRecognition() {
     setTranscript('')
     setProblem(null)
     if (!ExpoSpeechRecognitionModule.isRecognitionAvailable()) return fail('unsupported')
-    const permission = await ExpoSpeechRecognitionModule.requestPermissionsAsync()
+    const granted = await askMicrophone()
     if (!mounted.current) return
-    micRefused.set(!permission.granted)
-    if (!permission.granted) return fail('denied')
+    micRefused.set(!granted)
+    if (!granted) return fail('denied')
     await recogniserIdle()
     if (!mounted.current || session) return
     session = mine.current = {
       answered: false,
+      pressed: true,
       onProblem: fail,
       onResult: (text) => {
         if (!mounted.current) return
@@ -320,22 +421,58 @@ AccessibilityInfo.addEventListener('screenReaderChanged', screenReader.set)
 export const usesScreenReader = screenReader.get
 
 const micRefused = signal(false)
+// Allowed in the phone's settings in the meantime.
+AppState.addEventListener('change', (state) => {
+  if (state !== 'active' || !micRefused.get()) return
+  ExpoSpeechRecognitionModule.getPermissionsAsync().then(({ granted }) => micRefused.set(!granted), () => {})
+})
 
 /** From Android 13 on a phone can go on listening; before, each few seconds it would stop and beep. */
 const CAN_STAY_OPEN = Platform.OS === 'android' && Number(Platform.Version) >= 33
+/** A phone that refused, for lack of Vietnamese, is not tried again for this long. */
+const CLOSED_MS = 24 * 60 * 60 * 1000
+const MAX_REFUSALS = 3
+const canStayOpen = () => CAN_STAY_OPEN && Date.now() - micClosedStore.get() > CLOSED_MS
+
+/** How the rider can speak to the app: at any time, after pressing a button, or not at all. */
+export async function microphoneUse(): Promise<'open' | 'button' | 'denied' | 'unsupported'> {
+  if (!ExpoSpeechRecognitionModule.isRecognitionAvailable()) return 'unsupported'
+  const { granted } = await ExpoSpeechRecognitionModule.getPermissionsAsync()
+  if (!granted) return 'denied'
+  return canStayOpen() && !usesScreenReader() ? 'open' : 'button'
+}
 
 export type VoiceControlState = 'off' | 'listening' | 'speaking' | 'offline'
 
 /**
- * Keeps listening while the screen is open. It is deaf while the app itself speaks, so it never obeys its own voice, and
- * while the boarding dialogue listens for itself; it starts again whenever the phone ends the session.
+ * Google's recogniser leaves the voice playing: the library records by itself and asks for no audio focus. Another maker's
+ * may not; then the rider stops the voice with a touch until the app is opened again.
+ */
+let canHearWhileSpeaking = true
+/** When the recogniser was last started, in ms, and how soon after that it would have silenced the voice. */
+let listeningSince = 0
+const SILENCED_MS = 1500
+/** Whether the rider can stop the voice by talking. */
+export const canInterrupt = () => canHearWhileSpeaking
+
+/** While the boarding question is read, it alone gets what the rider says. */
+let overhear: { isAnswer: (heard: string) => boolean; answer: (heard: Overheard) => void; cancel: () => void } | null = null
+/** Ends the session that listens during the voice, before another one starts. */
+let endOverhearing: (() => void) | null = null
+
+/**
+ * Keeps listening while the screen is open, and starts again whenever the phone ends the session. The rider can talk over
+ * the voice: it stops as soon as they start, and reads on when they wanted nothing. The app's own words, heard back from
+ * the loudspeaker, are taken out (lib/barge-in.ts). It leaves the microphone to the boarding dialogue when that listens
+ * for itself.
  * `hears` is false where the rider has to press a button to speak: on older phones, without permission, and with
  * TalkBack, which reads the names of the buttons aloud ("Về nhà") and would be obeyed.
+ * `speaks` is false when even the button is of no use.
  */
-export function useVoiceControl(onHeard: Heard): { hears: boolean; state: VoiceControlState } {
+export function useVoiceControl(onHeard: Heard): { hears: boolean; speaks: boolean; state: VoiceControlState } {
   const talkBack = useSyncExternalStore(screenReader.subscribe, screenReader.get)
   const refused = useSyncExternalStore(micRefused.subscribe, micRefused.get)
-  const [unusable, setUnusable] = useState(() => !CAN_STAY_OPEN || !ExpoSpeechRecognitionModule.isRecognitionAvailable())
+  const [unusable, setUnusable] = useState(() => !canStayOpen() || !ExpoSpeechRecognitionModule.isRecognitionAvailable())
   const [state, setState] = useState<VoiceControlState>('off')
   const hears = !unusable && !talkBack && !refused
   const handler = useRef(onHeard)
@@ -349,29 +486,69 @@ export function useVoiceControl(onHeard: Heard): { hears: boolean; state: VoiceC
     let over = false
     /** Our own session is on. */
     let active = false
+    let startedAt = 0
     /** When it was told to stop; the phone confirms that with 'end'. */
     let stoppedAt = 0
     let nextTry = 0
     let retryMs = 0
+    let refusals = 0
+    /** The app spoke during this session, so it may have heard the app's own voice. */
+    let overVoice = false
+    let resumeTimer: ReturnType<typeof setTimeout> | undefined
+    /** Until then the rider is taken to be talking over the voice. */
+    let talkingUntil = 0
+
+    function resumeAfter(ms: number) {
+      clearTimeout(resumeTimer)
+      resumeTimer = setTimeout(resumeReading, ms)
+    }
+
+    /** Words heard while the app speaks, or that began then. As in lib/speech.ts. */
+    function heardOverVoice(heard: string, final: boolean) {
+      const words = riderWords(heard, justRead())
+      if (overhear) {
+        // Without the app's own words nothing is left of a plain "có": then it is asked for after the tone.
+        const sure = words.text !== '' && overhear.isAnswer(words.text)
+        if (final && (sure || overhear.isAnswer(heard))) overhear.answer({ text: sure ? words.text : heard, sure })
+        return
+      }
+      if (held) return
+      const talking = Date.now() < talkingUntil
+      if (!talking && !interrupts(words, stoppedInVain === current)) return
+      pauseReading()
+      talkingUntil = final ? 0 : Date.now() + TALKING_MS
+      resumeAfter(final ? RESUME_MS : TALKING_MS)
+      if (final && words.text) handler.current(words.text)
+    }
+
+    function giveUp() {
+      if (over) return
+      micClosedStore.set(Date.now())
+      setUnusable(true)
+    }
 
     const mine: NonNullable<typeof ear> = {
-      onResult(text) {
-        if (!active || stoppedAt || speaking || !text.trim()) return
-        retryMs = 0
-        handler.current(text.trim())
+      onResult(text, final) {
+        if (!active || stoppedAt || (speaking && !overVoice) || !text.trim()) return
+        retryMs = refusals = 0
+        if (overVoice) heardOverVoice(text.trim(), final)
+        else if (final) handler.current(text.trim())
       },
       onError(code) {
         if (code === 'not-allowed') micRefused.set(true)
-        else if (code === 'language-not-supported' || code === 'service-not-allowed') setUnusable(true)
-        else if (code !== 'no-speech' && code !== 'speech-timeout') {
+        else if (code === 'service-not-allowed') giveUp()
+        else if (code === 'no-speech' || code === 'speech-timeout') retryMs = refusals = 0
+        else {
           // Offline, or another app has the microphone, such as a phone call.
           retryMs = Math.min(retryMs * 2 || 2000, 30_000)
-          if (code === 'network') setState('offline')
+          if (code === 'network' || code === 'language-not-supported') setState('offline')
+          // Also what a phone without Vietnamese on it says when it is offline: only believed while our server answers.
+          if (code === 'language-not-supported') api('/api/live').then(() => ++refusals >= MAX_REFUSALS && giveUp(), () => {})
         }
       },
       onEnd() {
-        active = false
-        stoppedAt = 0
+        active = overVoice = false
+        stoppedAt = talkingUntil = 0
         nextTry = Date.now() + Math.max(retryMs, 300)
       },
     }
@@ -388,18 +565,32 @@ export function useVoiceControl(onHeard: Heard): { hears: boolean; state: VoiceC
         running = false
         mine.onEnd()
       }
-      if (speaking || held || session || AppState.currentState !== 'active') {
+      const duringVoice = canHearWhileSpeaking && speaking && !phoneVoice && (!held || overhear !== null)
+      if (session || AppState.currentState !== 'active' || ((speaking || held) && !duringVoice)) {
         if (active && !stoppedAt) stop()
-        if (speaking) setState('speaking')
+      } else if (active && !stoppedAt && overVoice && !speaking && Date.now() >= talkingUntil) {
+        // Start afresh after a sentence, so that its end is not taken for the rider.
+        stop()
       } else if (!active && !running && allowed && Date.now() >= nextTry) {
         active = running = true
+        startedAt = listeningSince = Date.now()
         // `continuous` also keeps the phone from beeping at every start.
-        ExpoSpeechRecognitionModule.start({ lang: 'vi-VN', interimResults: false, continuous: true, maxAlternatives: 1 })
+        ExpoSpeechRecognitionModule.start({ lang: 'vi-VN', interimResults: canHearWhileSpeaking, continuous: true, maxAlternatives: 1 })
         setState(retryMs === 0 ? 'listening' : 'offline')
+      } else if (active && !stoppedAt && retryMs > 0 && Date.now() - startedAt > 5000) {
+        // The phone accepted it this time, although nobody has said anything yet.
+        retryMs = refusals = 0
+        setState('listening')
       }
+      if (active && speaking) overVoice = true
+      if (speaking) setState('speaking')
     }
+    const end = () => {
+      if (active && !stoppedAt) stop()
+    }
+    endOverhearing = end
     const timer = setInterval(tick, 150)
-    void ExpoSpeechRecognitionModule.requestPermissionsAsync().then(
+    void askPermissions().then(() => ExpoSpeechRecognitionModule.getPermissionsAsync()).then(
       ({ granted }) => {
         if (over) return
         if (granted) allowed = true
@@ -410,13 +601,16 @@ export function useVoiceControl(onHeard: Heard): { hears: boolean; state: VoiceC
     return () => {
       over = true
       clearInterval(timer)
-      if (active && !stoppedAt) stop()
+      clearTimeout(resumeTimer)
+      resumeReading()
+      end()
+      if (endOverhearing === end) endOverhearing = null
       if (ear === mine) ear = null
       setState('off')
     }
   }, [hears])
 
-  return { hears, state }
+  return { hears, speaks: hears || (!refused && ExpoSpeechRecognitionModule.isRecognitionAvailable()), state }
 }
 
 // ------------------------------------------------------------------ the boarding dialogue
@@ -488,18 +682,29 @@ export const dialogueVoice: DialogueVoice = {
         },
       })
     }),
+  ask: (text, isAnswer) =>
+    new Promise((resolve) => {
+      const finish = (heard: Overheard | null) => {
+        clearTimeout(timer)
+        overhear = null
+        endOverhearing?.()
+        resolve(heard)
+      }
+      const timer = setTimeout(() => finish(null), longestReadingMs(text))
+      overhear = {
+        isAnswer,
+        answer: (heard) => {
+          stopSpeaking()
+          finish(heard)
+        },
+        cancel: () => finish(null),
+      }
+      say(text, { onEnd: () => finish(null) })
+    }),
   cue: playCue,
   listen: listenOnce,
   stopListening() {
+    overhear?.cancel()
     if (running) ExpoSpeechRecognitionModule.abort()
   },
-}
-
-/** Asks for the microphone before it is needed, so Android's question does not come up as the bus pulls in. */
-export async function prepareMicrophone() {
-  try {
-    if (ExpoSpeechRecognitionModule.isRecognitionAvailable()) await ExpoSpeechRecognitionModule.requestPermissionsAsync()
-  } catch {
-    // The two buttons remain.
-  }
 }

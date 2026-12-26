@@ -184,7 +184,12 @@ export function StudentSection({ status, school }: Props) {
                   className="sr-only"
                   onChange={async (e) => {
                     const file = e.target.files?.[0]
-                    if (file) setPhoto(await resizePhoto(file))
+                    if (!file) return
+                    try {
+                      setPhoto(await resizePhoto(file))
+                    } catch {
+                      setMessage({ ok: false, text: 'Không đọc được ảnh này. Bạn chọn ảnh khác nhé.' })
+                    }
                   }}
                 />
               </label>

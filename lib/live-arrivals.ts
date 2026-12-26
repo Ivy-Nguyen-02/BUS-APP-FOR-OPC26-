@@ -342,7 +342,9 @@ export function etaLabel(a: Arrival) {
 
 /** Spoken announcement for a status change, or null when nothing should be said. */
 export function arrivalAnnouncement(a: Arrival, stationName: string) {
-  if (a.status === 'approaching') return `Xe buýt số ${a.route} sắp đến ${atStop(stationName)}.`
-  if (a.status === 'at-stop') return `Xe buýt số ${a.route} đã đến ${atStop(stationName)}. Xin mời hành khách lên xe.`
+  // A bus that is not real is never announced as one.
+  const bus = isCityTrip(a.tripKey) ? `Xe số ${a.route}` : `Theo mô phỏng, xe số ${a.route}`
+  if (a.status === 'approaching') return `${bus} sắp tới ${atStop(stationName)}.`
+  if (a.status === 'at-stop') return `${bus} đã tới ${atStop(stationName)}.`
   return null
 }

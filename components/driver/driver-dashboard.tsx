@@ -10,7 +10,7 @@ import { useGeolocation, type GpsStatus } from '@/lib/use-geolocation'
 import { useLiveStatus } from '@/lib/use-live-status'
 import { useTripSimulation } from '@/lib/use-trip-simulation'
 import { cn } from '@/lib/utils'
-import { LivePanel } from './live-panel'
+import { AssistanceList, LivePanel, useAssistanceAlert } from './live-panel'
 import { QuickActions } from './quick-actions'
 import { StatusBar } from './status-bar'
 import { StopAssistant, type DriverStop } from './stop-assistant'
@@ -56,6 +56,8 @@ export function DriverDashboard({ driver, route }: { driver: DriverProfile; rout
   const speedKmh = !fix ? sim.speedKmh : gps.stale ? null : fix.speedKmh
   const live = useLiveStatus('/api/driver/live')
   const assistance = useMemo(() => live?.assistance ?? [], [live])
+
+  useAssistanceAlert(assistance)
 
   // Camera counts and riders' own confirmations replace the simulated values wherever there are any.
   const stops = trip.stops.map((s, i): typeof s & DriverStop => {
@@ -107,6 +109,10 @@ export function DriverDashboard({ driver, route }: { driver: DriverProfile; rout
       />
 
       <main className="flex flex-1 flex-col gap-3 p-3 lg:min-h-0 lg:flex-row">
+        {/* On a phone the column on the right is far below the map. */}
+        <div className="lg:hidden">
+          <AssistanceList requests={assistance} />
+        </div>
         <section aria-label="Bản đồ lộ trình thông minh" className="flex flex-col gap-3 lg:min-h-0 lg:flex-1">
           <div className="relative h-[38dvh] min-h-72 overflow-hidden rounded-2xl border bg-white lg:h-auto lg:min-h-0 lg:flex-1">
             <BusMap
@@ -192,8 +198,11 @@ export function DriverDashboard({ driver, route }: { driver: DriverProfile; rout
         </section>
 
         <aside className="flex flex-col gap-3 lg:w-[380px] lg:overflow-y-auto">
+          <div className="hidden lg:block">
+            <AssistanceList requests={assistance} />
+          </div>
           <StopAssistant nextStop={nextStop} stops={stops} atStop={!fix && sim.atStop} />
-          <LivePanel vehicle={live?.vehicles[driver.vehicleId]} assistance={assistance} />
+          <LivePanel vehicle={live?.vehicles[driver.vehicleId]} />
         </aside>
       </main>
     </div>

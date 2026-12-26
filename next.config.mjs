@@ -1,16 +1,10 @@
-import { realpathSync } from 'node:fs'
-import { relative } from 'node:path'
-
-// pnpm links to its packages. Vercel refuses files named through a linked folder, so these are named where they really are.
-const sherpa = relative(process.cwd(), realpathSync('node_modules/sherpa-onnx'))
-
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // PGlite loads its WebAssembly Postgres from its own package files, so it must not be bundled.
-  // ws picks its optional native helpers at run time. sherpa-onnx reads its WebAssembly file the same way as PGlite.
-  serverExternalPackages: ['@electric-sql/pglite', 'ws', 'sherpa-onnx'],
+  // ws picks its optional native helpers at run time.
+  serverExternalPackages: ['@electric-sql/pglite', 'ws'],
   outputFileTracingIncludes: {
-    '/api/tts': ['./data/voice/**/*', `./${sherpa}/*`, './lib/server/voice-worker.mjs'],
+    '/api/tts': ['./data/voice/**/*', './lib/server/voice-worker.mjs'],
   },
   typescript: {
     ignoreBuildErrors: true,

@@ -51,10 +51,10 @@ export function QuickActions({ position }: { position: LatLng | null }) {
       })
       setFeedback({
         ok: true,
-        message: 'Đã phát tín hiệu SOS về trung tâm',
+        message: 'Đã ghi nhận tín hiệu SOS',
         detail: coords
           ? `Mã ${res.ticket} · Tọa độ ${coords[0].toFixed(5)}, ${coords[1].toFixed(5)}`
-          : `Mã ${res.ticket} · Chưa có tọa độ GPS, trung tâm sẽ gọi lại để xác định vị trí`,
+          : `Mã ${res.ticket} · Chưa có tọa độ GPS, bạn hãy báo vị trí khi gọi`,
       })
       if ('vibrate' in navigator) navigator.vibrate([200, 100, 200])
     })
@@ -101,7 +101,7 @@ export function QuickActions({ position }: { position: LatLng | null }) {
           <div className="min-w-0 flex-1">
             <p className="font-bold">{feedback.message}</p>
             {feedback.detail && <p className="mt-0.5 text-sm opacity-90">{feedback.detail}</p>}
-            {feedback.ok && <p className="mt-0.5 text-sm opacity-90">Trung tâm điều hành đang liên hệ lại. Giữ bình tĩnh.</p>}
+            {feedback.ok && <p className="mt-0.5 text-sm opacity-90">Nếu đang nguy cấp, hãy gọi ngay 113, 114 hoặc 115.</p>}
           </div>
           <button
             type="button"

@@ -78,7 +78,8 @@ export function CodeScanner({ kind, onResult, onCancel, hint }: Props) {
           video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
           audio: false,
         })
-        if (cancelled) return
+        // Left before the camera was allowed: nobody else would turn it off.
+        if (cancelled) return stream.getTracks().forEach((t) => t.stop())
         videoRef.current!.srcObject = stream
         await videoRef.current!.play()
         setStatus('scanning')

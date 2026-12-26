@@ -8,6 +8,7 @@ import { SvgXml } from 'react-native-svg'
 import { BusFront, ShieldAlert, X } from 'lucide-react-native'
 import type { BoardingPass } from '@/lib/boarding-pass'
 import { riderBadges } from '@/lib/rider'
+import { useTitleFocus } from '~/accessible/controls'
 import { C, R, shadowMd } from '~/lib/theme'
 import { Button, T } from './ui'
 
@@ -19,6 +20,7 @@ const BADGE = { green: { bg: '#d1fae5', fg: '#065f46' }, blue: { bg: '#e0f2fe', 
 export function BoardingPassDialog({ pass, route, onClose, large }: Props) {
   const insets = useSafeAreaInsets()
   useKeepAwake()
+  const heading = useTitleFocus(`Mã QR để lên xe ${route ?? ''}`)
   // Scanners read a dim screen badly. Only this app gets brighter, and only while the code is open.
   useEffect(() => {
     Brightness.setBrightnessAsync(1).catch(() => {})
@@ -32,7 +34,7 @@ export function BoardingPassDialog({ pass, route, onClose, large }: Props) {
       <View accessibilityViewIsModal style={{ flex: 1, backgroundColor: C.passenger }}>
         <ScrollView contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 16, paddingHorizontal: 16, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }}>
           {route && (
-            <View accessible accessibilityRole="header" accessibilityLabel={`Mã QR để lên xe ${route}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <View ref={heading} accessible accessibilityRole="header" accessibilityLabel={`Mã QR để lên xe ${route}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <BusFront size={24} color={C.white} />
               <T size={20} weight={800} color={C.white}>
                 Lên xe {route}

@@ -3,6 +3,7 @@ import { parseSpokenNumber } from './speech-text'
 /** What a spoken sentence on the main screen asks for. */
 export type VoiceCommand =
   | { kind: 'home' }
+  | { kind: 'set-home' }
   | { kind: 'arrivals' }
   | { kind: 'favorites' }
   | { kind: 'call' }
@@ -32,9 +33,10 @@ export function interpretCommand(spoken: string): VoiceCommand | null {
   if (!text) return null
   const has = (...phrases: string[]) => phrases.some((p) => ` ${text} `.includes(` ${p} `))
   if (/^(da |thoi )?(cam on|cam on (ban|nhe|nha|nhieu)|cam on ban (nhe|nha|nhieu))$/.test(text)) return { kind: 'thanks' }
-  if (/^(dung|dung lai|im lang|thoi|thoi duoc roi|duoc roi|ngung|khong can nua)$/.test(text)) return { kind: 'quiet' }
+  if (/^(dung|dung lai|dung noi( nua)?|im|im di|im lang|khoan|khoan da|nghe roi|biet roi|hieu roi|thoi|thoi duoc roi|duoc roi|ngung|khong can nua)$/.test(text)) return { kind: 'quiet' }
   if (has('may gio') && !has('xe', 'chuyen')) return { kind: 'time' }
   if (has('nghe lai', 'noi lai', 'nhac lai', 'lap lai')) return { kind: 'repeat' }
+  if (has('doi nha', 'doi dia chi nha', 'doi cho ve nha', 'luu nha', 'luu dia chi nha')) return { kind: 'set-home' }
   if (has('ve nha')) return { kind: 'home' }
   if (has('xe sap den', 'xe nao', 'may phut', 'bao lau', 'xe den', 'co xe', 'may gio')) return { kind: 'arrivals' }
   if (has('yeu thich')) return { kind: 'favorites' }
@@ -92,9 +94,15 @@ export function interpretHeard(spoken: string, asked: boolean): HeardCommand | n
 }
 
 /** What the rider may say while a bus is being followed. */
-export type GuideCommand = 'board' | 'cancel' | 'not-boarded' | 'got-off' | 'status' | 'close-pass'
+export type GuideCommand = 'board' | 'cancel' | 'not-boarded' | 'got-off' | 'status' | 'way' | 'help-ask' | 'help-cancel' | 'close-pass'
+
+const HELP = / (?:(?:nhờ|nhắn|báo|gọi|kêu) (?:(?:bác|chú|anh|cô|chị) )?(?:tài xế|nhân viên)|(?:cần|xin|nhờ) (?:người )?(?:hỗ trợ|giúp đỡ|giúp lên xe|đỡ lên xe)) /u
+const NO_HELP = / (?:hủy|huỷ|khỏi|không cần|thôi) (?:(?:yêu cầu|nhờ|cần) )?(?:hỗ trợ|giúp đỡ|tài xế|nhân viên) /u
+const ASKS_WHERE_TO_WALK = / (?:(?:đi|rẽ|quẹo) (?:đường|hướng|lối|bên|phía) nào|(?:rẽ|quẹo) (?:trái|phải) hay|(?:giờ|rồi) đi đâu|(?:bị|đi) lạc|lạc đường|(?:đến|tới) trạm chưa|đi (?:sao|thế nào|làm sao|như thế nào)|(?:trạm|đường)(?: xe| xe buýt)? ở (?:đâu|chỗ nào)|còn (?:bao xa|xa không|(?:mấy|bao nhiêu) mét)|chỉ (?:lại )?đường(?: lại| đi| nhé| nha| cho (?:tôi|mình|em|con|cháu))* $)/u
 
 type GuideState = {
+  /** At the stop or on foot to it. */
+  atStop: boolean
   route: string
   /** A bus is awaited; `boarded` once the rider said they take it. */
   waiting: boolean
@@ -109,6 +117,12 @@ type GuideState = {
 export function interpretGuideCommand(spoken: string, state: GuideState): GuideCommand | null {
   const said = ` ${spoken.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `
   if (state.passOpen && / (?:đóng|tắt|xong) /.test(said) && said.trim().split(' ').length <= 5) return 'close-pass'
+  // Before the boarding itself: "huỷ hỗ trợ" does not call off the bus.
+  if (state.atStop && said.trim().split(' ').length <= 9) {
+    if (NO_HELP.test(said)) return 'help-cancel'
+    if (HELP.test(said)) return 'help-ask'
+    if (ASKS_WHERE_TO_WALK.test(said)) return 'way'
+  }
   // A number, if one is said, must be this bus's.
   const number = (t: string) => (t.match(/\d+/g) ?? []).map(Number).join('-')
   const sameRoute = !/\p{N}/u.test(said) || number(said) === number(state.route)
@@ -122,13 +136,19 @@ export function interpretGuideCommand(spoken: string, state: GuideState): GuideC
 
 /** Which item of a numbered list was named: "số 2", "hai", or its own name. 'unknown' for a number that is not on it. */
 export function interpretChoice(spoken: string, names: string[]): number | 'unknown' | null {
-  const said = spoken.normalize('NFC').toLowerCase()
-  const words = said.trim().split(/\s+/).length
+  const plainWords = (t: string) => ` ${t.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `
+  const said = plainWords(spoken)
+  const words = said.trim().split(' ').length
+  // The longest name that was said: "Đại học Bách Khoa cổng sau" also contains "Đại học Bách Khoa".
+  const lengths = names.map((name) => (said.includes(plainWords(name)) ? name.length : 0))
+  const longest = Math.max(0, ...lengths)
+  if (longest > 0 && words <= 12) return lengths.indexOf(longest)
   // A longer sentence is not an answer.
   if (words > 6) return null
-  const named = names.findIndex((name) => said.includes(name.normalize('NFC').toLowerCase()))
-  if (named !== -1) return named
-  const n = parseSpokenNumber(spoken)
+  if (/ (?:đầu tiên|thứ nhất|gần nhất) /.test(said)) return 0
+  if (/ (?:cuối cùng|sau cùng|chót) /.test(said)) return names.length - 1
+  // "Ngã tư" is a place, not a number.
+  const n = parseSpokenNumber(said.replace(/ ngã (?:ba|tư|năm|sáu|bảy) /g, ' ').trim())
   if (n && words <= 4 && n <= names.length) return n - 1
   return n && words <= 2 ? 'unknown' : null
 }

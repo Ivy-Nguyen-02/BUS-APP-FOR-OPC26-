@@ -8,7 +8,9 @@ import { Button, Card, RouteBadge, T } from '~/components/ui'
 import { useBoardingPass } from '~/lib/boarding-pass'
 import { useBoarding, type LoadedStation } from '~/lib/hooks'
 import { buzz, speak } from '~/lib/speech'
+import type { WalkTo } from '@/lib/use-walk-route'
 import { C, R } from '~/lib/theme'
+import { WalkPanel } from './walk-panel'
 
 export type Tracking = { stationId: string; lineKey: string }
 
@@ -16,6 +18,8 @@ type Props = {
   loaded: LoadedStation
   lineKey: string
   now: number
+  walk: WalkTo | null
+  onWalk: () => void
   onStop: () => void
   onViewRoute: (route: string) => void
   onAccount: () => void
@@ -29,7 +33,7 @@ type Boarding = 'idle' | 'sending' | 'boarding' | 'cancelling' | 'failed' | 'can
 const boarded = new Set<string>()
 
 /** Follows one bus line at one stop: says and buzzes when the bus pulls in, and tells the driver who boards. */
-export function TrackingPanel({ loaded, lineKey, now, onStop, onViewRoute, onAccount, accountVersion }: Props) {
+export function TrackingPanel({ loaded, lineKey, now, walk, onWalk, onStop, onViewRoute, onAccount, accountVersion }: Props) {
   useKeepAwake()
   const { station } = loaded
   const line = loaded.lines.find((p) => p.key === lineKey)
@@ -161,6 +165,7 @@ export function TrackingPanel({ loaded, lineKey, now, onStop, onViewRoute, onAcc
         {going && (qr.status === 'signed-out' || qr.status === 'no-cccd') && (
           <Button label={qr.status === 'signed-out' ? 'Đăng nhập để mã QR tự mở khi xe đến' : 'Liên kết CCCD để mã QR tự mở khi xe đến'} icon={QrCode} tone="outline" onPress={onAccount} />
         )}
+        <WalkPanel walk={walk} stopName={station.name} onToggle={onWalk} />
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Button label={`Xem tuyến ${arrival.route}`} tone="muted" onPress={() => onViewRoute(arrival.route)} style={{ flex: 1 }} />
           <Button label="Dừng theo dõi" tone="muted" onPress={onStop} style={{ flex: 1 }} />

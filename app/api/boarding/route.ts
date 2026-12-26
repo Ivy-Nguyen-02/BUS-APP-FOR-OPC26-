@@ -6,7 +6,7 @@ const NO_STORE = { 'Cache-Control': 'no-store' }
 /** Boarding confirmations at a stop, by trip key: GET /api/boarding?stop=bach-khoa */
 export async function GET(request: NextRequest) {
   const stopId = request.nextUrl.searchParams.get('stop')
-  if (!stopId) return Response.json({ error: 'Missing ?stop' }, { status: 400 })
+  if (!stopId || stopId.includes('\0')) return Response.json({ error: 'Missing ?stop' }, { status: 400 })
   return Response.json(await getBoardingForStop(stopId), { headers: NO_STORE })
 }
 

@@ -1,11 +1,14 @@
 'use client'
 
+import { useRef, useState } from 'react'
 import { ArrowLeftRight, BusFront, Footprints, Heart, MapPinCheck, type LucideIcon } from 'lucide-react'
 import { type GuideStep, type Trip } from '@/lib/bus-data'
 import { SAY } from '@/lib/guide-script'
 import { useSavedTrips } from '@/lib/persistent-store'
 import { buzz, speak } from '@/lib/speech'
+import type { GpsFix } from '@/lib/use-geolocation'
 import { cn } from '@/lib/utils'
+import type { HelpControls, Pickup } from '@/lib/use-assistance'
 import { AssistanceRequest } from './assistance-request'
 import { BackBar } from './back-bar'
 import { JourneyGuide } from './journey-guide'
@@ -21,11 +24,17 @@ const STEP_STYLE: Record<GuideStep['kind'], { icon: LucideIcon; color: A11yColor
 const sameTrip = (a: Trip, b: Trip) => a.name === b.name && a.route === b.route && a.fromStopId === b.fromStopId
 const MAX_SAVED = 7
 
-export function TripView({ trip, onBack }: { trip: Trip; onBack: () => void }) {
+export function TripView({ trip, gps, locating, onBack }: { trip: Trip; gps: GpsFix | null; locating: boolean; onBack: () => void }) {
   const [saved, setSaved] = useSavedTrips()
   const isSaved = saved.some((t) => sameTrip(t, trip))
   // Trips found by voice can be kept; the built-in favourites and "wait for this bus" cannot.
   const canSave = trip.id === -1 && Boolean(trip.legs?.[0]?.toStopId)
+
+  // The guide knows which bus is waited for, and speaks when nothing else is being said or asked.
+  const guided = Boolean(trip.legs?.length)
+  const [pickup, setPickup] = useState<Pickup | null>(null)
+  const [news, setNews] = useState<string | null>(null)
+  const help = useRef<HelpControls | null>(null)
 
   function toggleSaved() {
     buzz()
@@ -50,18 +59,19 @@ export function TripView({ trip, onBack }: { trip: Trip; onBack: () => void }) {
         </span>
         <div>
           <p className="text-xl font-bold">Xe buýt số {trip.route}</p>
-          <p className="text-3xl font-extrabold">{trip.duration}</p>
+          {/* Without a destination it is the wait when the bus was chosen; the guide below counts it down. */}
+          {(!guided || trip.legs?.at(-1)?.toStopId) && <p className="text-3xl font-extrabold">{trip.duration}</p>}
         </div>
       </div>
 
       {trip.legs?.length ? (
         <div className="mb-4">
-          <JourneyGuide key={`${trip.name}.${trip.fromStopId}`} trip={trip} />
+          <JourneyGuide key={`${trip.name}.${trip.fromStopId}`} trip={trip} gps={gps} locating={locating} news={news} onNewsSaid={() => setNews(null)} onPickup={setPickup} help={help} />
         </div>
       ) : null}
 
       <div className="mb-4">
-        <AssistanceRequest trip={trip} />
+        <AssistanceRequest pickup={guided ? pickup : { stopId: trip.fromStopId, route: trip.route, missed: 0 }} controls={help} onNews={guided ? setNews : speak} />
       </div>
 
       <h2 className="mb-3 text-2xl font-extrabold">Các bước</h2>

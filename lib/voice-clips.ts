@@ -1,7 +1,7 @@
 // How a message is cut into sound clips, shared by the web, the Android app and the server.
 
 /** Change it when the voice or the way text is read changes: clips are cached for a year. */
-const VOICE_VERSION = 3
+const VOICE_VERSION = 4
 
 /** The longest text the server reads in one clip. */
 export const MAX_CLIP_CHARS = 200
@@ -36,3 +36,8 @@ export function toClips(text: string): string[] {
 
 /** Where the server gives a clip as MP3. */
 export const clipPath = (clip: string) => `/api/tts?v=${VOICE_VERSION}&text=${encodeURIComponent(clip)}`
+
+/** Asks the server to get the voice ready: that takes seconds after a quiet while. */
+export const WARM_PATH = '/api/tts?warm=1'
+/** How often it is asked again while it may be needed, before the server goes back to sleep. */
+export const WARM_MS = 4 * 60_000

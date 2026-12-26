@@ -7,9 +7,10 @@ type Props = {
   title: string
   onBack: () => void
   onRepeat: () => void
+  backLabel?: string
 }
 
-export function BackBar({ title, onBack, onRepeat }: Props) {
+export function BackBar({ title, onBack, onRepeat, backLabel = 'Quay lại màn hình chính' }: Props) {
   // Put a screen reader on the new screen's title instead of leaving it on a button that is gone.
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current?.focus(), [])
@@ -18,7 +19,7 @@ export function BackBar({ title, onBack, onRepeat }: Props) {
       <button
         type="button"
         onClick={onBack}
-        aria-label="Quay lại màn hình chính"
+        aria-label={backLabel}
         className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-foreground text-white focus-visible:outline-none focus-visible:ring-8 focus-visible:ring-foreground/30"
       >
         <ArrowLeft className="size-9" strokeWidth={2.6} aria-hidden="true" />

@@ -6,6 +6,8 @@ import { getStationData } from '@/lib/server/stations'
 /** One stop with the route directions that call there (ordered stops and road geometry): the first few, or all with ?all=1. ?brief=1 gives prepared lines with only what a countdown needs. */
 export async function GET(request: NextRequest, ctx: RouteContext<'/api/stops/[id]'>) {
   const { id } = await ctx.params
+  // The database refuses this character.
+  if (id.includes('\0')) return Response.json({ error: 'Not found' }, { status: 404 })
   const station = await getStationData(id, request.nextUrl.searchParams.get('all') === '1' ? Infinity : undefined)
   if (!station) return Response.json({ error: 'Not found' }, { status: 404 })
   const brief = request.nextUrl.searchParams.get('brief') === '1'

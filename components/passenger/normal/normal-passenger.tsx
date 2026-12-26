@@ -13,6 +13,8 @@ import { useLiveStatus } from '@/lib/use-live-status'
 import { LISTED_STOPS, useNearby } from '@/lib/use-nearby'
 import { useMapStops, type MapView } from '@/lib/use-map-stops'
 import { useNow } from '@/lib/use-now'
+import { useWalkTo, useWalkWays } from '@/lib/use-walk-route'
+import { planWalks } from '@/lib/walk-steps'
 import { useSettled, useStationsState } from '@/lib/use-stations'
 import { cn } from '@/lib/utils'
 import { ExploreTab, MapSearch } from './explore-tab'
@@ -20,6 +22,7 @@ import { PlannerTab, type ShownPlan } from './planner-tab'
 import { RoutesTab, type RouteDetail } from './routes-tab'
 import { StopPanel } from './stop-panel'
 import { TrackingPanel, type Tracking } from './tracking-panel'
+import { askTheWay } from './walk-panel'
 
 type Tab = 'explore' | 'plan' | 'routes' | 'favorites'
 
@@ -48,7 +51,7 @@ export function NormalPassenger({ routes, start, name, hasTraffic }: { routes: B
   const [traffic, setTraffic] = useState(false)
   const [trafficFailed, setTrafficFailed] = useState(false)
   const live = useLiveStatus()
-  const { here, fromGps, stops: nearby, note, locating, at } = useNearby()
+  const { here, fromGps, stops: nearby, note, locating, at, gps } = useNearby()
   // A known position usually comes at once; starting the map there saves loading one area only to leave it.
   const [waited, setWaited] = useState(false)
   useEffect(() => {
@@ -160,8 +163,18 @@ export function NormalPassenger({ routes, start, name, hasTraffic }: { routes: B
     return direction?.stops.map((st): MapStop => ({ id: st.id, name: st.name, position: [st.lat, st.lng], tone: direction.direction === 1 ? 'passenger' : 'driver' })) ?? null
   }, [shownRoute, routeDirection])
 
+  // On foot: to the stop that is open, once asked for, and the walks of the trip shown in the planner.
+  const [walkingTo, setWalkingTo] = useState<string | null>(null)
+  const walkTarget = focusId !== null && walkingTo === focusId ? ((tracked ?? opened)?.station.position ?? null) : null
+  const walk = useWalkTo(walkTarget, at, gps?.accuracy ?? 0, askTheWay)
+  const walkRoute = walk?.route
+  const walkPairs = useMemo(() => (tab === 'plan' && shownPlan ? planWalks(shownPlan) : null), [tab, shownPlan])
+  const walks = useWalkWays(walkPairs, askTheWay)
+
   // Must not depend on what the map shows, or moving the map would frame the route again.
   const { segments, stops: ownStops, fitTo } = useMemo(() => {
+    const onFoot = (positions: LatLng[]): MapSegment => ({ positions, color: '#475569', weight: 5, dashed: true })
+    const toStop = walkRoute ? [onFoot(walkRoute.points)] : []
     if (tracked && trackedLine) {
       const marker: MapStop = {
         id: tracked.station.id,
@@ -171,17 +184,17 @@ export function NormalPassenger({ routes, start, name, hasTraffic }: { routes: B
         highlight: true,
       }
       return {
-        segments: [{ positions: trackedLine.points, color: directionColor(trackedLine.line.direction), weight: 6 }],
+        segments: [{ positions: trackedLine.points, color: directionColor(trackedLine.line.direction), weight: 6 }, ...toStop],
         stops: [marker],
-        fitTo: trackingFit,
+        fitTo: walkRoute?.points ?? trackingFit,
       }
     }
     if (openedStation) {
       return {
-        segments: [] as MapSegment[],
+        segments: toStop,
         stops: [{ id: openedStation.id, name: `Trạm ${openedStation.name}`, position: openedStation.position, tone: 'driver' as const, highlight: true }],
         // Two corners about 1 km around the stop.
-        fitTo: [
+        fitTo: walkRoute?.points ?? [
           [openedStation.position[0] - 0.006, openedStation.position[1] - 0.006],
           [openedStation.position[0] + 0.006, openedStation.position[1] + 0.006],
         ] as LatLng[],
@@ -189,7 +202,8 @@ export function NormalPassenger({ routes, start, name, hasTraffic }: { routes: B
     }
     if (tab === 'plan' && shownPlan) {
       const { option, result } = shownPlan
-      const walk = (positions: LatLng[]): MapSegment => ({ positions, color: '#475569', weight: 5, dashed: true })
+      // Along the streets where that way is known, else straight.
+      const walk = (i: number, from: LatLng, to: LatLng) => onFoot([from, ...(walks[i]?.points ?? []), to])
       const first = option.legs[0]
       const last = option.legs[option.legs.length - 1]
       const marks: MapStop[] = option.legs.flatMap((leg) => [
@@ -198,10 +212,10 @@ export function NormalPassenger({ routes, start, name, hasTraffic }: { routes: B
       ])
       return {
         segments: [
-          walk([result.from.position, first.from.position]),
+          walk(0, result.from.position, first.from.position),
           ...option.legs.map((leg) => ({ positions: leg.path, color: directionColor(leg.direction), weight: 6 })),
-          ...(option.legs[1] ? [walk([first.to.position, option.legs[1].from.position])] : []),
-          walk([last.to.position, result.to.position]),
+          ...(option.legs[1] ? [walk(1, first.to.position, option.legs[1].from.position)] : []),
+          walk(2, last.to.position, result.to.position),
         ],
         stops: [...marks, { id: 'plan-destination', name: result.to.name, position: result.to.position, tone: 'driver' as const, highlight: true }],
         fitTo: [result.from.position, ...option.legs.flatMap((leg) => leg.path), result.to.position],
@@ -220,7 +234,7 @@ export function NormalPassenger({ routes, start, name, hasTraffic }: { routes: B
       stops: shownRouteStops,
       fitTo: [...line(outbound), ...(inbound ? line(inbound) : [])],
     }
-  }, [shownRoute, routeDirection, shownRouteStops, nearbyFit, returnTo, roamed, exploring, tracked, trackedLine, trackingFit, openedStation, tab, shownPlan])
+  }, [shownRoute, routeDirection, shownRouteStops, nearbyFit, returnTo, roamed, exploring, tracked, trackedLine, trackingFit, openedStation, tab, shownPlan, walkRoute, walks])
 
   // Along a route the dots stay small, and smaller still from far away, so that the line shows between them.
   // With the whole city in view they would touch each other: then only the two ends are marked.
@@ -469,16 +483,18 @@ export function NormalPassenger({ routes, start, name, hasTraffic }: { routes: B
                 loaded={tracked}
                 lineKey={tracking.lineKey}
                 now={now}
+                walk={walk}
+                onWalk={() => setWalkingTo(walk ? null : tracking.stationId)}
                 onStop={() => setTracking(null)}
                 onViewRoute={selectRoute}
               />
             </div>
           )}
           {showStop && (
-            <StopPanel key={openStop} loaded={opened} failed={focusFailed.length > 0} now={now} onClose={() => setOpenStop(null)} onTrack={track} />
+            <StopPanel key={openStop} loaded={opened} failed={focusFailed.length > 0} now={now} walk={walk} onWalk={() => setWalkingTo(walk ? null : openStop)} onClose={() => setOpenStop(null)} onTrack={track} />
           )}
           {!showStop && tab === 'explore' && <ExploreTab failed={stationsFailed} live={live} nearby={listed} note={note} now={now} stations={stations} onTrack={track} onOpenStop={openStopPanel} />}
-          {!showStop && tab === 'plan' && <PlannerTab key={destination} here={here} fromGps={fromGps} live={live} initialDestination={destination} onShow={setShownPlan} />}
+          {!showStop && tab === 'plan' && <PlannerTab key={destination} here={here} fromGps={fromGps} live={live} initialDestination={destination} onShow={setShownPlan} walks={walks} />}
           {!showStop && tab === 'routes' && <RoutesTab {...routesTab} />}
           {!showStop && tab === 'favorites' && (
             <div className="flex flex-col gap-3">

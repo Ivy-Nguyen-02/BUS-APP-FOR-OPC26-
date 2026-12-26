@@ -16,9 +16,10 @@ import {
   type StationData,
 } from '@/lib/live-arrivals'
 import type { BoardingEntry } from '@/lib/live-types'
+import { minutesLabel } from '@/lib/plan-format'
 import { useBoarding } from '@/lib/use-boarding'
 import { useCityLines } from '@/lib/use-city-feeds'
-import { canListen, prepareMicrophone, speak, stopSpeaking, useVoiceControl, type VoiceControlState } from '@/lib/speech'
+import { canListen, prepareMicrophone, speak, stopSpeaking, useVoiceControl, useVoiceReady, type VoiceControlState } from '@/lib/speech'
 import { interpretStationCommand } from '@/lib/station-voice'
 import { useNow } from '@/lib/use-now'
 import { cn } from '@/lib/utils'
@@ -59,6 +60,7 @@ export function StationBoard({ station }: { station: StationData }) {
   useEffect(() => {
     if (!canListen()) setVoice(false)
   }, [])
+  useVoiceReady()
 
   // With few routes at the stop, show more than one upcoming bus of each.
   const perLine = Math.max(1, Math.ceil(MAX_ROWS / Math.max(1, lines.length)))
@@ -71,7 +73,7 @@ export function StationBoard({ station }: { station: StationData }) {
     if (!alert || announced.current.has(alertKey)) return
     announced.current.add(alertKey)
     const message = arrivalAnnouncement(alert, station.name)
-    const how = voice && alert.status === 'approaching' ? ` Muốn lên thì bạn nói: lên xe ${alert.route}.` : ''
+    const how = voice && alert.status === 'approaching' ? ` Muốn lên, bạn nói: lên xe ${alert.route}.` : ''
     if (sound && message) speak(message + how, { remember: false })
     // The key captures everything that should trigger a new announcement.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -93,7 +95,7 @@ export function StationBoard({ station }: { station: StationData }) {
 
   function setSpeaker(on: boolean) {
     setSound(on)
-    if (on) speak(`Đã bật loa thông báo tại trạm ${station.name}.`, { remember: false })
+    if (on) speak('Loa bật rồi. Xe sắp tới là mình báo.', { remember: false })
     else stopSpeaking()
   }
 
@@ -129,7 +131,7 @@ export function StationBoard({ station }: { station: StationData }) {
 
   const answer = (text: string) => speak(text, { remember: false })
 
-  const when = (a: Arrival) => (a.status === 'at-stop' ? 'đang ở trạm' : `còn khoảng ${a.minutes} phút`)
+  const when = (a: Arrival) => (a.status === 'at-stop' ? 'đang ở trạm' : `còn khoảng ${minutesLabel(a.minutes)}`)
 
   async function obey(text: string) {
     if (now === null || waiting) return
@@ -149,10 +151,10 @@ export function StationBoard({ station }: { station: StationData }) {
         return setSpeaker(command.on)
       case 'cancel': {
         const a = all.find((x) => (command.route ? x.route === command.route && counted[x.tripKey] : x.tripKey === lastBoarded.current && counted[x.tripKey]))
-        if (!a) return command.route ? answer(`Ở bảng này chưa có ai báo lên xe số ${command.route}.`) : undefined
+        if (!a) return command.route ? answer(`Chưa có ai báo lên xe số ${command.route} ở đây.`) : undefined
         const ok = await cancel(a)
         if (ok === null) return
-        return answer(ok ? `Đã huỷ một khách lên xe số ${a.route}.` : 'Chưa huỷ được. Bạn nói lại giúp nhé.')
+        return answer(ok ? `Mình huỷ rồi, xe số ${a.route} không chờ bạn nữa.` : 'Mình chưa huỷ được, bạn nói lại nhé.')
       }
       case 'next':
         if (all.length === 0) return answer('Hiện chưa có xe nào sắp tới.')
@@ -164,7 +166,7 @@ export function StationBoard({ station }: { station: StationData }) {
         if (command.kind === 'eta') return answer(`${source}xe số ${a.route} đi ${a.headsign} ${when(a)}.`)
         const ok = await board(a, VOICE_REST_MS)
         if (ok === null) return
-        return answer(ok ? `Đã báo tài xế xe số ${a.route} đi ${a.headsign} đón bạn.` : 'Chưa báo được cho tài xế. Bạn nói lại giúp nhé.')
+        return answer(ok ? `Mình báo tài xế xe số ${a.route} đi ${a.headsign} đón bạn rồi.` : 'Mình chưa báo được cho tài xế, bạn nói lại nhé.')
       }
     }
   }
@@ -174,7 +176,7 @@ export function StationBoard({ station }: { station: StationData }) {
     setVoice(!voice)
     askedAt.current = 0
     if (voice) stopSpeaking()
-    else if (await prepareMicrophone()) speak('Muốn lên xe nào, bạn nói lên xe, rồi đọc số xe.', { remember: false })
+    else if (await prepareMicrophone()) speak('Muốn lên xe nào, bạn nói: lên xe, rồi nói số xe.', { remember: false })
   }
 
   return (

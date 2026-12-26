@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { AccessibilityInfo, ActivityIndicator, Animated, Pressable, View, type ViewInstance, type StyleProp, type ViewStyle } from 'react-native'
 import { ArrowLeft, Mic, Volume2, type LucideIcon } from 'lucide-react-native'
 import { T } from '~/components/ui'
-import { buzz } from '~/lib/speech'
+import { buzz, waitForTitle } from '~/lib/speech'
 import { A11Y, C, R, shadowMd, type A11yColor } from '~/lib/theme'
 import { MIC_LABEL, useVoiceInput } from './voice-input'
 
@@ -77,17 +77,28 @@ export function BigButton({ color, icon: Icon, label, hint, onPress, onLongPress
   )
 }
 
-export function BackBar({ title, onBack, onRepeat }: { title: string; onBack: () => void; onRepeat: () => void }) {
-  // Put TalkBack on the new screen's title instead of leaving it on a button that is gone.
+/** When the app opens, TalkBack first goes to the first button by itself, and only then can be moved. */
+let opening = true
+
+/** Put TalkBack on the new screen's title instead of leaving it on a button that is gone; the app's voice waits for it. */
+export function useTitleFocus(title: string) {
   const heading = useRef<ViewInstance>(null)
   useEffect(() => {
-    const timer = setTimeout(() => heading.current && AccessibilityInfo.sendAccessibilityEvent(heading.current, 'focus'), 150)
+    waitForTitle(title)
+    const timer = setTimeout(() => heading.current && AccessibilityInfo.sendAccessibilityEvent(heading.current, 'focus'), opening ? 1500 : 150)
+    opening = false
     return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+  return heading
+}
+
+export function BackBar({ title, onBack, onRepeat, backLabel = 'Quay lại màn hình chính' }: { title: string; onBack: () => void; onRepeat: () => void; backLabel?: string }) {
+  const heading = useTitleFocus(title)
   const square = { width: 64, height: 64, borderRadius: R.xl2, alignItems: 'center', justifyContent: 'center' } as const
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Quay lại màn hình chính" onPress={() => { buzz(); onBack() }} style={[square, { backgroundColor: C.foreground }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={backLabel} onPress={() => { buzz(); onBack() }} style={[square, { backgroundColor: C.foreground }]}>
         <ArrowLeft size={36} strokeWidth={2.6} color={C.white} />
       </Pressable>
       <View ref={heading} accessible accessibilityRole="header" accessibilityLabel={title} style={{ flex: 1 }}>

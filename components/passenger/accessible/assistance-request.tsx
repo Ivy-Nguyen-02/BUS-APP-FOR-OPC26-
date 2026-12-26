@@ -1,113 +1,50 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, type RefObject } from 'react'
 import { CheckCircle2, HandHelping, Loader2, X } from 'lucide-react'
-import type { Trip } from '@/lib/bus-data'
-import { SAY } from '@/lib/guide-script'
-import { useAssistanceRequest, type AssistanceRequestRef } from '@/lib/persistent-store'
+import { useAssistanceRequest } from '@/lib/persistent-store'
 import { speak } from '@/lib/speech'
+import { useAssistance, withdrawRequest, type HelpControls, type Pickup } from '@/lib/use-assistance'
 import { cn } from '@/lib/utils'
 
-type Status = 'pending' | 'acknowledged' | 'cancelled' | 'expired'
-const POLL_MS = 4000
+const api = (path: string, init?: RequestInit) => fetch(path, init)
 
-async function cancelRequest(request: AssistanceRequestRef) {
-  await fetch(`/api/assistance/${request.id}`, {
-    method: 'DELETE',
-    headers: { 'x-assistance-token': request.token },
-  }).catch(() => {})
+type Props = {
+  /** Null while the rider is not waiting for a bus. */
+  pickup: Pickup | null
+  /** Something to tell the rider once the voice is free. */
+  onNews: (text: string) => void
+  controls: RefObject<HelpControls | null>
 }
 
-/** Lets a visually impaired rider ask the driver for boarding help at the trip's boarding stop. */
-export function AssistanceRequest({ trip }: { trip: Trip }) {
-  const [request, setRequest] = useAssistanceRequest()
-  const [status, setStatus] = useState<Status | null>(null)
-  const [sending, setSending] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const announced = useRef<number | null>(null)
+/** Shows whether a driver has been asked to help the rider board. It is asked by itself; the rider can call it off. */
+export function AssistanceRequest({ pickup, onNews, controls }: Props) {
+  const stored = useAssistanceRequest()
+  const [request] = stored
+  const { active, status, sending, error, ask, cancel } = useAssistance({ pickup, stored, api, speak, onNews })
 
-  const forThisTrip = request && request.stopId === trip.fromStopId && request.routeNumber === trip.route
-
-  // Follow the request until the driver confirms it, or it is cancelled or expires.
   useEffect(() => {
-    if (!request) {
-      setStatus(null)
-      return
-    }
-    let cancelled = false
-    let timer: ReturnType<typeof setTimeout> | undefined
-    async function poll() {
-      try {
-        const res = await fetch(`/api/assistance/${request!.id}`, {
-          headers: { 'x-assistance-token': request!.token },
-          cache: 'no-store',
-        })
-        if (cancelled) return
-        if (res.status === 404) {
-          setRequest(null)
-          return
-        }
-        if (res.ok) {
-          const next = ((await res.json()) as { status: Status }).status
-          setStatus(next)
-          if (next === 'acknowledged' && announced.current !== request!.id) {
-            announced.current = request!.id
-            speak(SAY.helpAccepted(request!.routeNumber, request!.stopName))
-          }
-          if (next !== 'pending') return
-        }
-      } catch {
-        // Network error: try again on the next tick.
-      }
-      if (!cancelled) timer = setTimeout(poll, POLL_MS)
-    }
-    poll()
+    controls.current = pickup ? { ask, cancel: () => void cancel() } : null
     return () => {
-      cancelled = true
-      clearTimeout(timer)
+      controls.current = null
     }
-  }, [request, setRequest])
+  })
 
-  async function send() {
-    setSending(true)
-    setError(null)
-    try {
-      if (request) await cancelRequest(request)
-      const res = await fetch('/api/assistance', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ stopId: trip.fromStopId, routeNumber: trip.route }),
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error ?? 'Không gửi được yêu cầu.')
-      announced.current = null
-      setStatus('pending')
-      setRequest(data as AssistanceRequestRef)
-      speak(SAY.helpSent(trip.route, data.stopName))
-    } catch (e) {
-      const message = e instanceof Error ? e.message : 'Không gửi được yêu cầu.'
-      setError(message)
-      speak(SAY.helpFailed(message))
-    } finally {
-      setSending(false)
-    }
-  }
-
-  async function cancel() {
+  // Closing the page ends the trip too.
+  useEffect(() => {
     if (!request) return
-    await cancelRequest(request)
-    setRequest(null)
-    speak(SAY.helpCancelled)
-  }
+    const leave = () => void withdrawRequest(api, request, 1)
+    window.addEventListener('pagehide', leave)
+    return () => window.removeEventListener('pagehide', leave)
+  }, [request])
 
-  const active = forThisTrip && (status === 'pending' || status === 'acknowledged' || status === null)
-
+  if (!pickup) return null
   if (!active) {
     return (
       <div className="flex flex-col gap-2">
         <button
           type="button"
-          onClick={send}
+          onClick={ask}
           disabled={sending}
           className="flex w-full items-center gap-4 rounded-3xl border-4 border-foreground bg-a11y-orange p-4 text-left text-foreground focus-visible:outline-none focus-visible:ring-8 focus-visible:ring-foreground/30 disabled:opacity-80"
         >
@@ -118,9 +55,6 @@ export function AssistanceRequest({ trip }: { trip: Trip }) {
           )}
           <span className="text-2xl font-extrabold leading-tight">Nhờ tài xế hỗ trợ lên xe</span>
         </button>
-        {forThisTrip && status === 'expired' && (
-          <p className="text-lg font-bold">Yêu cầu trước đã hết hạn. Nhấn nút cam để gửi lại.</p>
-        )}
         {error && (
           <p role="alert" className="text-lg font-bold text-red-700">
             {error}
@@ -150,7 +84,7 @@ export function AssistanceRequest({ trip }: { trip: Trip }) {
       </p>
       <button
         type="button"
-        onClick={cancel}
+        onClick={() => void cancel()}
         aria-label="Huỷ yêu cầu hỗ trợ"
         className="flex size-14 shrink-0 items-center justify-center rounded-2xl border-4 border-current"
       >

@@ -1,0 +1,15 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.smartbus'
+version = '1.0.0'
+
+android {
+  namespace "com.smartbus.tripclock"
+}
+
+dependencies {
+  implementation 'com.facebook.react:react-android'
+}

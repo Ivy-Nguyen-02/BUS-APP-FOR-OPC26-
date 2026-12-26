@@ -9,7 +9,7 @@ import { hmac } from '@/lib/auth/secret'
 import { getDb } from '@/lib/db'
 import { passengers, passwordResets } from '@/lib/db/schema'
 import { clearPassengerSession, createPassengerSession, getPassengerSession, normalizePhone } from '@/lib/passenger-auth'
-import { sendSms } from '@/lib/server/sms'
+import { canSendSms, sendSms } from '@/lib/server/sms'
 
 export type AccountFormState = { ok?: boolean; error?: string; message?: string }
 
@@ -84,6 +84,8 @@ export async function requestPasswordReset(_prev: ResetState, formData: FormData
   const rawPhone = String(formData.get('phone') ?? '').slice(0, 20)
   const phone = normalizePhone(rawPhone)
   if (!phone) return { step: 'phone', phone: rawPhone, error: 'Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0.' }
+  // The same answer for every number, so that it does not tell who has an account.
+  if (!canSendSms) return { step: 'phone', phone: rawPhone, error: 'SmartBus chưa gửi được SMS nên chưa đặt lại mật khẩu tại đây được. Bạn liên hệ người quản lý hệ thống nhé.' }
   const generic: ResetState = { step: 'code', phone, message: 'Nếu số này có tài khoản, mã 6 số đã được gửi qua SMS. Mã có hiệu lực 10 phút.' }
 
   const db = getDb()

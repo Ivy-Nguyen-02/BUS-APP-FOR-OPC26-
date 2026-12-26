@@ -4,7 +4,7 @@ import { FAVORITE_TRIPS, type Trip } from '@/lib/bus-data'
 import { SAY } from '@/lib/guide-script'
 import { interpretChoice } from '@/lib/voice-command'
 import { T } from '~/components/ui'
-import { speak, useSpeechRecognition } from '~/lib/speech'
+import { speak, usesScreenReader, useSpeechRecognition } from '~/lib/speech'
 import { useSavedTrips } from '~/lib/store'
 import type { A11yColor } from '~/lib/theme'
 import { BackBar, BigRow, MicButton, OpenMicButton, Tile } from './controls'
@@ -13,7 +13,7 @@ import { useHeard, useVoiceInput } from './voice-input'
 const TILE_COLORS: A11yColor[] = ['yellow', 'green', 'blue', 'orange', 'purple']
 
 export function FavoritesView({ onSelect, onBack }: { onSelect: (trip: Trip) => void; onBack: () => void }) {
-  const { hears } = useVoiceInput()
+  const { hears, speaks } = useVoiceInput()
   const { listening, transcript, start } = useSpeechRecognition()
   const [saved] = useSavedTrips()
   // The built-in trips first, then the ones the rider saved from the voice guide.
@@ -39,7 +39,8 @@ export function FavoritesView({ onSelect, onBack }: { onSelect: (trip: Trip) => 
 
   useEffect(() => {
     mounted.current = true
-    speak(listSpeech, { onEnd: () => mounted.current && !hears && listen() })
+    // With TalkBack the rider presses the button: opened by itself, the microphone would hear TalkBack.
+    speak(listSpeech, { onEnd: () => mounted.current && !hears && speaks && !usesScreenReader() && listen() })
     return () => {
       mounted.current = false
     }

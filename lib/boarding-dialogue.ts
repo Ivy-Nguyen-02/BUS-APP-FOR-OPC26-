@@ -42,9 +42,12 @@ export function interpretAnswer(spoken: string): Answer | null {
 /** The same for a microphone that is always on: only a sentence that is nothing but an answer. */
 export function interpretHeardAnswer(spoken: string): Answer | null {
   const text = ` ${spoken.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `
-  const isAnswer = /^ (?:(?:dạ|ừ|vâng|tôi|mình|em|con|cháu|thôi) )*(?:có|không|đúng|đồng ý|xác nhận|lên|hủy|huỷ|bỏ qua|khỏi|chưa|ừ|vâng|dạ|thôi)(?: (?:có|lên|xe|này|ạ|nhé|nha|đi|rồi|cần|đâu|muốn))* $/u.test(text)
+  const isAnswer = /^ (?:(?:dạ|ừ|vâng|tôi|mình|em|con|cháu|thôi) )*(?:có|không|đúng|đồng ý|xác nhận|lên|hủy|huỷ|bỏ qua|khỏi|chưa|ừ|vâng|dạ|thôi)(?: (?:có|không|chưa|tôi|mình|em|con|cháu|lên|xe|này|ạ|nhé|nha|đi|rồi|cần|đâu|muốn))* $/u.test(text)
   return isAnswer ? interpretAnswer(spoken) : null
 }
+
+/** `sure` is false when the words may have been the app's own, heard back: "có" is also in the question. */
+export type Overheard = { text: string; sure: boolean }
 
 export type DialogueVoice = {
   /** False when speech cannot be recognised here; the rider then answers with the two buttons. */
@@ -54,6 +57,11 @@ export type DialogueVoice = {
   release: () => void
   /** Resolves once the sentence has been read to the end. */
   say: (text: string) => Promise<void>
+  /**
+   * Reads the question while listening for the rider talking over it. Resolves with what they said as soon as
+   * `isAnswer` accepts it, which also stops the voice, or with null once the question has been read to the end.
+   */
+  ask?: (text: string, isAnswer: (heard: string) => boolean) => Promise<Overheard | null>
   cue: () => Promise<void>
   /** What was heard ('' for nothing), or null when the microphone cannot be used. */
   listen: (timeoutMs: number) => Promise<string | null>
@@ -89,6 +97,18 @@ export function startBoardingDialogue({ route, atStop, simulated, voice, onStage
     onEnd()
   }
 
+  /** Reads a question. True when the rider answered before its end; an answer that may be an echo is asked for after the tone. */
+  async function askAloud(text: string) {
+    if (!voice.ask) {
+      await voice.say(text)
+      return false
+    }
+    const early = await voice.ask(text, (heard) => interpretHeardAnswer(heard) !== null)
+    const answer = early?.sure ? interpretHeardAnswer(early.text) : null
+    if (answer) await settle(answer, 'voice')
+    return answer !== null
+  }
+
   async function run() {
     voice.hold()
     const ask = SAY.askBoard(route, !simulated, atStop)
@@ -96,7 +116,7 @@ export function startBoardingDialogue({ route, atStop, simulated, voice, onStage
     let fallback = `${ask} ${useButtons}`
     if (voice.canListen()) {
       onStage('asking')
-      await voice.say(`${ask} ${SAY.answerByVoice}`)
+      if (await askAloud(`${ask} ${SAY.answerByVoice}`)) return
       for (let attempt = 1; attempt <= 2 && !over; attempt++) {
         await voice.cue()
         if (over) return
@@ -112,7 +132,7 @@ export function startBoardingDialogue({ route, atStop, simulated, voice, onStage
         fallback = `${SAY.notHeardTwice} ${useButtons}`
         if (attempt === 1) {
           onStage('asking')
-          await voice.say(SAY.answerAgain)
+          if (await askAloud(SAY.answerAgain)) return
         }
       }
     }

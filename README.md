@@ -47,7 +47,7 @@ Hành khách đã đăng nhập và liên kết CCCD, bấm (hoặc nói) **Lên
 
 ### Chế độ hỗ trợ người khiếm thị
 
-Bật công tắc **Hỗ trợ khiếm thị** ở góc màn hình. Màn hình chính có sáu nút lớn và ba mức tốc độ đọc. Micro **luôn bật** trong chế độ này: cứ nói "về nhà", "xe sắp đến", "tôi muốn đi chợ Bến Thành", "quay lại"…, không cần bấm nút. App chỉ làm theo câu ngắn, đúng lệnh, nên không trả lời chuyện người bên cạnh. Trình duyệt gửi tiếng nói cho dịch vụ nhận giọng nói của nó (Chrome dùng Google).
+Bật công tắc **Hỗ trợ khiếm thị** ở góc màn hình. Màn hình chính có sáu nút lớn và ba mức tốc độ đọc. Micro **luôn bật** trong chế độ này: cứ nói "về nhà", "xe sắp đến", "tôi muốn đi chợ Bến Thành", "quay lại"…, không cần bấm nút. App đang đọc thì cứ nói chen vào: app tự dừng để nghe, và đọc tiếp từ chỗ dở nếu đó không phải lệnh cho app (`lib/barge-in.ts` lọc tiếng của chính app mà micro thu lại). Chen lời bằng giọng nói cần Chrome, Edge hoặc Cốc Cốc trên máy tính hay Android; trên iPhone và Safari thì chạm nút dài ở dưới cùng. App chỉ làm theo câu ngắn, đúng lệnh, nên không trả lời chuyện người bên cạnh. Trình duyệt gửi tiếng nói cho dịch vụ nhận giọng nói của nó (Chrome dùng Google).
 
 - **Dẫn suốt chuyến đi** (`journey-guide.tsx`): sau khi chọn một lộ trình, ứng dụng đọc xe còn mấy phút, báo và rung khi xe sắp vào trạm và khi xe đến; khi hành khách xác nhận lên xe thì tài xế được báo và khi xe rời trạm ứng dụng đếm trạm, nhắc trước một trạm và báo khi đến trạm xuống. Lộ trình hai tuyến được dẫn tiếp sang xe thứ hai.
 - **Xác nhận lên xe bằng giọng nói** (`lib/boarding-dialogue.ts`, dùng chung với app Android): khi xe sắp tới, ứng dụng hỏi "Bạn có muốn lên chuyến này không?", phát tiếng bíp 880 Hz rồi nghe tối đa 5 giây. Nói "Có", "Xác nhận", "Lên xe", "Đúng rồi" để lên; "Không", "Hủy", "Bỏ qua" để chờ chuyến sau. Nghe không rõ thì hỏi lại một lần, sau đó chuyển sang hai nút nửa màn hình (hai nút này bấm được bất cứ lúc nào).
@@ -113,6 +113,15 @@ Mở http://localhost:3000/camera trên laptop hoặc điện thoại, chọn tr
 - Xe `51B-DEMO` chỉ có 4 chỗ (tài khoản tài xế `demo` / `oisp2026`): 3 người trước camera là "Đông", 5 người là "Quá tải".
 
 **Kịch bản demo:** laptop A mở `/camera` (Trạm ĐH Bách Khoa); laptop B mở `/hanh-khach` (mục "Trạm gần bạn") và `/tai-xe`. Người đứng vào/ra khỏi khung hình làm số người chờ thay đổi trên app; che camera thì tài xế thấy cảnh báo.
+
+### Chỉ đường đi bộ
+
+Mọi hành khách: mở một trạm hoặc đang theo dõi xe thì bấm **Chỉ đường đi bộ tới trạm**; trong mục **Tìm đường**, mở **Chỉ đường đi bộ** ở từng đoạn. Bản đồ vẽ đường theo phố, bên dưới là từng chỗ rẽ; đi theo thì bước hiện tại sáng lên, đi lệch thì app tìm lại đường (`lib/walk-steps.ts`, `lib/use-walk-route.ts`). Không lấy được đường thì bản đồ nối thẳng như cũ.
+
+Người khiếm thị: khi đang dẫn đường, app chỉ từng bước đi bộ đến trạm bằng giọng nói: hướng đi lúc bắt đầu, báo trước và báo ngay tại chỗ rẽ, nhắc khi đi ngược hay đi lệch, và báo khi tới trạm. Đường đi lấy từ TomTom qua `POST /api/walk`, dùng chung `TOMTOM_API_KEY` (gói miễn phí 20.000 lượt mỗi tháng). Không có key hoặc mất mạng thì app nói là chưa chỉ được và nhờ người chỉ giúp.
+
+- Phần tính toán nằm ở `lib/walk.ts`, dùng chung cho web và app Android.
+- Vị trí của người dùng chỉ được gửi tới TomTom để hỏi đường, không lưu và không ghi vào log.
 
 ## Database
 

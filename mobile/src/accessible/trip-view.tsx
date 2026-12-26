@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react'
 import { View } from 'react-native'
 import { ArrowLeftRight, BusFront, Footprints, Heart, MapPinCheck, type LucideIcon } from 'lucide-react-native'
 import { type GuideStep, type Trip } from '@/lib/bus-data'
@@ -7,6 +8,7 @@ import { speak } from '~/lib/speech'
 import { useSavedTrips } from '~/lib/store'
 import { C, R, type A11yColor } from '~/lib/theme'
 import { sameTrip } from '~/lib/trips'
+import type { HelpControls, Pickup } from '@/lib/use-assistance'
 import { AssistanceRequest } from './assistance-request'
 import { BackBar, BigRow, Tile } from './controls'
 import { JourneyGuide } from './journey-guide'
@@ -24,6 +26,12 @@ export function TripView({ trip, onBack }: { trip: Trip; onBack: () => void }) {
   const isSaved = saved.some((t) => sameTrip(t, trip))
   // Trips found by voice can be kept; the built-in favourites and "wait for this bus" cannot.
   const canSave = trip.id === -1 && Boolean(trip.legs?.at(-1)?.toStopId)
+
+  // The guide knows which bus is waited for, and speaks when nothing else is being said or asked.
+  const guided = Boolean(trip.legs?.length)
+  const [pickup, setPickup] = useState<Pickup | null>(null)
+  const [news, setNews] = useState<string | null>(null)
+  const help = useRef<HelpControls | null>(null)
 
   function toggleSaved() {
     if (isSaved) {
@@ -51,14 +59,17 @@ export function TripView({ trip, onBack }: { trip: Trip; onBack: () => void }) {
             <T size={19} weight={700} color={C.white}>
               Xe buýt số {trip.route}
             </T>
-            <T size={26} weight={800} color={C.white}>
-              {trip.duration}
-            </T>
+            {/* Without a destination it is the wait when the bus was chosen; the guide below counts it down. */}
+            {(!guided || trip.legs?.at(-1)?.toStopId) && (
+              <T size={26} weight={800} color={C.white}>
+                {trip.duration}
+              </T>
+            )}
           </View>
         </View>
 
-        {trip.legs?.length ? <JourneyGuide trip={trip} /> : null}
-        <AssistanceRequest trip={trip} />
+        {trip.legs?.length ? <JourneyGuide key={`${trip.name}.${trip.fromStopId}`} trip={trip} news={news} onNewsSaid={() => setNews(null)} onPickup={setPickup} help={help} /> : null}
+        <AssistanceRequest pickup={guided ? pickup : { stopId: trip.fromStopId, route: trip.route, missed: 0 }} controls={help} onNews={guided ? setNews : speak} />
 
         <T size={23} weight={800} accessibilityRole="header">
           Các bước

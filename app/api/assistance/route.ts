@@ -6,8 +6,7 @@ import { allowAssistanceRequest, createAssistanceRequest, createAssistanceSchema
  * Returns the request id and a token; keep the token to check or cancel it.
  */
 export async function POST(request: Request) {
-  const client = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local'
-  if (!allowAssistanceRequest(client)) {
+  if (!allowAssistanceRequest(request)) {
     return Response.json({ error: 'Bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau ít phút.' }, { status: 429 })
   }
 

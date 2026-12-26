@@ -29,6 +29,8 @@ function Alert({ state }: { state: ResetState }) {
 
 export function ForgotPasswordForm() {
   const [changing, setChanging] = useState(false)
+  /** The message shown is the answer to what was pressed last. */
+  const [last, setLast] = useState<'request' | 'reset'>('request')
   const [sent, request, requesting] = useActionState<ResetState, FormData>(formAction(requestPasswordReset), { step: 'phone' })
   const [reset, submit, resetting] = useActionState<ResetState, FormData>(formAction(resetPassword), { step: 'code' })
 
@@ -54,12 +56,12 @@ export function ForgotPasswordForm() {
     )
   }
 
-  const devCode = reset.devCode ?? sent.devCode
+  const devCode = last === 'reset' ? (reset.devCode ?? sent.devCode) : sent.devCode
   return (
-    <form action={submit} className="flex flex-col gap-4">
+    <form action={submit} onSubmit={(e) => setLast((e.nativeEvent as SubmitEvent).submitter?.dataset.resend ? 'request' : 'reset')} className="flex flex-col gap-4">
       <input type="hidden" name="phone" value={sent.phone} />
       {devCode && <input type="hidden" name="devCode" value={devCode} />}
-      <Alert state={reset.error ? reset : sent} />
+      <Alert state={last === 'reset' && reset.error ? reset : sent} />
       {devCode && (
         <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
           Mã (chỉ hiện khi chạy local): <strong className="font-mono text-base tracking-widest">{devCode}</strong>
@@ -76,7 +78,7 @@ export function ForgotPasswordForm() {
         Đặt mật khẩu mới
       </button>
       {/* Sends this form's phone to step 1 again; skips the required code/password fields. */}
-      <button type="submit" formAction={request} formNoValidate disabled={requesting} className="text-center text-sm font-semibold text-passenger hover:underline">
+      <button type="submit" data-resend="true" formAction={request} formNoValidate disabled={requesting} className="text-center text-sm font-semibold text-passenger hover:underline">
         Gửi lại mã
       </button>
       <button type="button" onClick={() => setChanging(true)} className="text-center text-sm font-semibold text-passenger hover:underline">
