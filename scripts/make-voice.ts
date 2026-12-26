@@ -1,4 +1,5 @@
-import { cpSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { SAY } from '../lib/guide-script'
@@ -8,11 +9,32 @@ import { toClips } from '../lib/voice-clips'
 
 // Gets the voice ready while the app is built (data/voice/made):
 // - a copy of the voice library, which a server cannot find through pnpm's linked folders;
+// - the full voice model, too big for git: the same voice as data/voice/model.onnx, and more than twice as fast;
 // - every sentence that is always the same, read in advance.
 
 const out = path.join(process.cwd(), 'data', 'voice', 'made')
-rmSync(out, { recursive: true, force: true })
+const model = path.join(out, 'model.onnx')
 mkdirSync(out, { recursive: true })
+for (const old of readdirSync(out)) if (old !== 'model.onnx') rmSync(path.join(out, old), { recursive: true })
+
+const MODEL_URL = 'https://huggingface.co/csukuangfj/vits-piper-vi_VN-vais1000-medium/resolve/3d92898cf942406c23330da466a831d3d923c2a2/vi_VN-vais1000-medium.onnx'
+const MODEL_SHA256 = '7264e130a2f2e62c2dd586e3790ba054b669f9f72a2bdb2c0d60207136611576'
+const isModel = (file: Uint8Array) => createHash('sha256').update(file).digest('hex') === MODEL_SHA256
+
+/** Without it the voice still works, with the small model. */
+async function getModel() {
+  if (existsSync(model) && isModel(readFileSync(model))) return
+  rmSync(model, { force: true })
+  try {
+    const res = await fetch(MODEL_URL, { signal: AbortSignal.timeout(120_000) })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const file = new Uint8Array(await res.arrayBuffer())
+    if (!isModel(file)) throw new Error('not the expected file')
+    writeFileSync(model, file)
+  } catch (error) {
+    console.warn(`Voice: the full model could not be downloaded, so the small one is used (${error})`)
+  }
+}
 
 const fromSherpa = createRequire(realpathSync('node_modules/sherpa-onnx-node/package.json'))
 const system = process.platform === 'win32' ? 'win' : process.platform
@@ -53,9 +75,10 @@ const messages = [
 const sentences = new Set(messages.flatMap(toClips).filter((clip) => !clip.includes(X)).map(toReadableText))
 
 async function main() {
+  await getModel()
   const started = Date.now()
   for (const sentence of sentences) writeFileSync(path.join(out, madeName(sentence)), await makeClip(sentence))
-  console.log(`Voice: ${sentences.size} sentences read in ${Math.round((Date.now() - started) / 1000)} s`)
+  console.log(`Voice: ${sentences.size} sentences read with the ${existsSync(model) ? 'full' : 'small'} model in ${Math.round((Date.now() - started) / 1000)} s`)
 }
 
 // The voice's own thread would keep this running.
