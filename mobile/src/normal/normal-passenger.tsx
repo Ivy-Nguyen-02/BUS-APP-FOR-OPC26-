@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { KeyboardAvoidingView, Pressable, ScrollView, View, type ScrollViewInstance } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
-import { BusFront, Compass, QrCode, Route, Star, UserRound, type LucideIcon } from 'lucide-react-native'
+import { BusFront, Compass, QrCode, Route, Star, TrafficCone, UserRound, type LucideIcon } from 'lucide-react-native'
 import type { BoardingPassAnswer } from '@/lib/boarding-pass'
-import { directionColor, type BusRoute, type LatLng } from '@/lib/bus-data'
+import { directionColor, MAP_COLORS, type BusRoute, type LatLng } from '@/lib/bus-data'
 import { lineArrivals, liveBuses } from '@/lib/live-arrivals'
+import { TRAFFIC_LEVELS } from '@/lib/traffic'
 import { AccessibilityToggle } from '~/components/a11y-toggle'
 import { AccountScreen } from '~/components/account-screen'
 import { BoardingPassDialog } from '~/components/boarding-pass-dialog'
@@ -13,7 +14,7 @@ import { T } from '~/components/ui'
 import { fetchPass } from '~/lib/boarding-pass'
 import { useApi, useBack, useKeyboardOpen, useLiveStatus, useNearStops, useNow, useStations } from '~/lib/hooks'
 import { useRiderLocation } from '~/lib/location'
-import { C, R } from '~/lib/theme'
+import { C, R, shadowMd } from '~/lib/theme'
 import { ExploreTab } from './explore-tab'
 import { PlannerTab, type ShownPlan } from './planner-tab'
 import { RoutesTab } from './routes-tab'
@@ -39,6 +40,9 @@ export function NormalPassenger({ onEditServer }: { onEditServer: () => void }) 
   const live = useLiveStatus()
   const near = useNearStops()
   const scroll = useRef<ScrollViewInstance>(null)
+  const hasTraffic = useApi<{ available: boolean }>('/api/traffic').data?.available ?? false
+  const [traffic, setTraffic] = useState(false)
+  const [tooFar, setTooFar] = useState(false)
 
   const [tab, setTab] = useState<Tab>('explore')
   /** A search handed to the planner; the number makes asking for the same place again a new search. */
@@ -164,7 +168,39 @@ export function NormalPassenger({ onEditServer }: { onEditServer: () => void }) 
 
       {/* While typing, the map gives its room to the suggestions. */}
       <View style={{ height: keyboard ? 0 : '36%', overflow: 'hidden' }}>
-        <BusMap user={location.position} segments={segments} stops={stops} buses={fleet} fitTo={fitTo} />
+        <BusMap user={location.position} segments={segments} stops={stops} buses={fleet} fitTo={fitTo} traffic={traffic} onTrafficTooFar={setTooFar} />
+        {hasTraffic && (
+          <Pressable
+            onPress={() => setTraffic(!traffic)}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: traffic }}
+            accessibilityLabel="Giao thông trên bản đồ"
+            style={[{ position: 'absolute', top: 12, right: 12, width: 48, height: 48, borderRadius: R.full, borderWidth: 1, borderColor: traffic ? C.passenger : C.border, backgroundColor: traffic ? C.passenger : C.white, alignItems: 'center', justifyContent: 'center' }, shadowMd]}
+          >
+            <TrafficCone size={20} color={traffic ? C.white : C.passenger} />
+          </Pressable>
+        )}
+        {traffic && (
+          <View
+            pointerEvents="none"
+            importantForAccessibility="no-hide-descendants"
+            style={[{ position: 'absolute', top: 12, left: 12, maxWidth: '75%', flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 4, borderRadius: R.lg, backgroundColor: C.white, paddingHorizontal: 12, paddingVertical: 8 }, shadowMd]}
+          >
+            {tooFar && (
+              <T size={12} weight={600}>
+                Phóng to để xem giao thông
+              </T>
+            )}
+            {!tooFar && TRAFFIC_LEVELS.map(({ level, label }) => (
+              <View key={level} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <View style={{ width: 20, height: 6, borderRadius: R.full, backgroundColor: MAP_COLORS[level] }} />
+                <T size={12} weight={600}>
+                  {label}
+                </T>
+              </View>
+            ))}
+          </View>
+        )}
       </View>
 
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: C.muted }}>

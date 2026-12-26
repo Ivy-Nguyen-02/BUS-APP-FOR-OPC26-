@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { Circle, MapContainer, Marker, Polyline, TileLayer, Tooltip, ZoomControl, useMap, useMapEvents } from 'react-leaflet'
 import type { LatLng } from '@/lib/bus-data'
 import type { MapView } from '@/lib/use-map-stops'
+import { TrafficLayer } from './traffic-layer'
 import { BUS_SVG, stopToneClass, type BusMapProps, type MapStop } from './types'
 
 const stopIcons = new Map<string, L.DivIcon>()
@@ -127,6 +128,8 @@ export default function LeafletMap({
   follow,
   fitTo,
   zoomPosition = 'topleft',
+  traffic = false,
+  onTrafficFailed,
 }: BusMapProps) {
   // A loop route passes the same stop twice; one marker per stop is enough.
   const shownStops = useMemo(() => [...new Map(stops.map((s) => [s.id, s])).values()], [stops])
@@ -157,6 +160,7 @@ export default function LeafletMap({
         subdomains="abc"
         maxZoom={20}
       />
+      {traffic && <TrafficLayer faint={segments.length > 0} onFailed={onTrafficFailed} />}
       {/* A white edge, all of it under all of the lines, keeps them apart from the streets. */}
       {segments.map((segment, i) =>
         segment.dashed ? null : (

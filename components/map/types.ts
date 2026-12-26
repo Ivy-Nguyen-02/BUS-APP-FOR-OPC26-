@@ -36,6 +36,10 @@ export type BusMapProps = {
   fitTo?: LatLng[]
   /** Where the zoom buttons go, when something else sits in the top left corner; null for none (pinching and the wheel still zoom). */
   zoomPosition?: 'topleft' | 'bottomright' | null
+  /** Lay the live traffic over the map. */
+  traffic?: boolean
+  /** Whether the traffic could be loaded, each time that changes. */
+  onTrafficFailed?: (failed: boolean) => void
 }
 
 export const BUS_SVG =

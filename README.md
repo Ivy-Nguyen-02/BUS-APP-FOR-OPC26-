@@ -25,6 +25,14 @@ Tài khoản mẫu khác: hành khách `0900000001` / `oisp2026`, quản trị `
 - **Quản trị** (`/admin`): duyệt xác thực sinh viên; tạo/khoá tài xế, đặt lại mật khẩu, đổi xe; thêm xe buýt và tạo khoá API cho camera AI trên xe; tạo/khoá quản trị viên. Mật khẩu tạm và khoá camera chỉ hiện một lần.
 - Đổi/đặt lại mật khẩu hoặc khoá tài khoản sẽ đăng xuất tài khoản đó trên mọi thiết bị.
 
+### Giao thông
+
+Nút hình cọc giao thông trên bản đồ của hành khách tô tình trạng giao thông thật của TomTom lên các đường. Cần biến môi trường `TOMTOM_API_KEY` trên server (gói miễn phí, xem developer.tomtom.com); không có thì nút không hiện.
+
+- Nhìn gần thì hiện mọi đường TomTom có dữ liệu; nhìn rộng dần thì còn đường lớn, rồi chỉ đường chính; rộng hơn nữa thì ẩn. Các mức nằm trong `lib/traffic.ts`.
+- Dữ liệu đi qua `/api/traffic/{z}/{x}/{y}` để key không lộ ra trình duyệt, chỉ trong vùng xe buýt chạy, và được lưu đệm đúng thời gian TomTom cho phép.
+- Giao thông trên màn hình tài xế vẫn là mô phỏng.
+
 ### Tìm đường
 
 Mục **Tìm đường** của hành khách (và "Dẫn đường" bằng giọng nói ở chế độ khiếm thị) tính lộ trình trên tuyến và trạm trong database: đi bộ tới trạm, đi một hoặc hai tuyến, rồi đi bộ tới nơi. Điểm đi và điểm đến là tên trạm (bến xe, trường, bệnh viện, chợ… có trạm mang tên đó), gõ không dấu hoặc viết tắt `đh`, `bv`, `bx` đều được. Chọn một phương án để xem từng bước và vẽ lên bản đồ.
