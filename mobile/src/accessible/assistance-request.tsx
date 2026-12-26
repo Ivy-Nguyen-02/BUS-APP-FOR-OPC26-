@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { CheckCircle2, HandHelping, X } from 'lucide-react-native'
 import type { Trip } from '@/lib/bus-data'
+import { SAY } from '@/lib/guide-script'
 import { T } from '~/components/ui'
 import { api } from '~/lib/api'
 import { speak } from '~/lib/speech'
@@ -47,7 +48,7 @@ export function AssistanceRequest({ trip }: { trip: Trip }) {
           setStatus(next)
           if (next === 'acknowledged' && announced.current !== current.id) {
             announced.current = current.id
-            speak(`Tài xế xe số ${current.routeNumber} đã nhận yêu cầu. Tài xế sẽ hỗ trợ bạn lên xe tại trạm ${current.stopName}.`)
+            speak(SAY.helpAccepted(current.routeNumber, current.stopName))
           }
           if (next !== 'pending') return
         }
@@ -75,7 +76,7 @@ export function AssistanceRequest({ trip }: { trip: Trip }) {
         announced.current = null
         setStatus('pending')
         setRequest(data)
-        speak(`Đã gửi yêu cầu hỗ trợ đến tài xế xe số ${trip.route} tại trạm ${data.stopName}. Ứng dụng sẽ báo khi tài xế xác nhận.`)
+        speak(SAY.helpSent(trip.route, data.stopName))
         return
       }
       message = data.error ?? message
@@ -85,14 +86,14 @@ export function AssistanceRequest({ trip }: { trip: Trip }) {
       setSending(false)
     }
     setError(message)
-    speak(`${message} Vui lòng thử lại.`)
+    speak(SAY.helpFailed(message))
   }
 
   async function cancel() {
     if (!request) return
-    if (!(await cancelRequest(request))) return speak('Chưa huỷ được yêu cầu. Hãy kiểm tra mạng rồi thử lại.')
+    if (!(await cancelRequest(request))) return speak(SAY.helpCancelFailed)
     setRequest(null)
-    speak('Đã huỷ yêu cầu hỗ trợ.')
+    speak(SAY.helpCancelled)
   }
 
   if (!forThisTrip || status === 'expired' || status === 'cancelled') {

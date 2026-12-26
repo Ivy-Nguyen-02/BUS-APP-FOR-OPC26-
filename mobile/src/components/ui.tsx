@@ -40,6 +40,7 @@ type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   label: string
   icon?: LucideIcon
   tone?: 'primary' | 'outline' | 'muted' | 'dark'
+  labelSize?: number
   style?: StyleProp<ViewStyle>
 }
 
@@ -50,7 +51,7 @@ const TONES = {
   dark: { bg: C.foreground, fg: C.white, border: C.foreground },
 } as const
 
-export function Button({ label, icon: Icon, tone = 'primary', style, disabled, ...props }: ButtonProps) {
+export function Button({ label, icon: Icon, tone = 'primary', labelSize = 14, style, disabled, ...props }: ButtonProps) {
   const t = TONES[tone]
   return (
     <Pressable
@@ -62,8 +63,8 @@ export function Button({ label, icon: Icon, tone = 'primary', style, disabled, .
         style,
       ]}
     >
-      {Icon && <Icon size={18} color={t.fg} />}
-      <T size={14} weight={600} color={t.fg} style={{ flexShrink: 1, textAlign: 'center' }}>
+      {Icon && <Icon size={labelSize + 4} color={t.fg} />}
+      <T size={labelSize} weight={600} color={t.fg} style={{ flexShrink: 1, textAlign: 'center' }}>
         {label}
       </T>
     </Pressable>

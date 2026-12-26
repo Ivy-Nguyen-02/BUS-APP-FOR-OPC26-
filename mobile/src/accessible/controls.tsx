@@ -4,6 +4,7 @@ import { ArrowLeft, Mic, Volume2, type LucideIcon } from 'lucide-react-native'
 import { T } from '~/components/ui'
 import { buzz } from '~/lib/speech'
 import { A11Y, C, R, shadowMd, type A11yColor } from '~/lib/theme'
+import { MIC_LABEL, useVoiceInput } from './voice-input'
 
 /** The white or coloured rows with a thick black edge used on every screen of this mode. */
 export function BigRow({ children, bg = C.white, label, onPress, selected, disabled, style }: { children: ReactNode; bg?: string; label: string; onPress: () => void; selected?: boolean; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
@@ -117,7 +118,13 @@ export function Pulse({ radius }: { radius: number }) {
   return <Animated.View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: radius, backgroundColor: C.white, opacity }} />
 }
 
-export function MicButton({ listening, onPress, color, label }: { listening: boolean; onPress: () => void; color: A11yColor; label: string }) {
+/** Shows that the microphone is on all the time. It need not be pressed; a press cuts in on the voice. */
+export function OpenMicButton({ color }: { color: A11yColor }) {
+  const { state, onMic } = useVoiceInput()
+  return <MicButton listening={state === 'listening'} color={color} label={MIC_LABEL[state]} listeningLabel={MIC_LABEL.listening} onPress={onMic} />
+}
+
+export function MicButton({ listening, onPress, color, label, listeningLabel = 'Đang nghe…' }: { listening: boolean; onPress: () => void; color: A11yColor; label: string; listeningLabel?: string }) {
   const c = A11Y[color]
   return (
     <Pressable
@@ -131,8 +138,8 @@ export function MicButton({ listening, onPress, color, label }: { listening: boo
     >
       {listening && <Pulse radius={R.full} />}
       <Mic size={92} strokeWidth={2.4} color={c.fg} />
-      <T size={23} weight={800} color={c.fg} maxFontSizeMultiplier={1.2}>
-        {listening ? 'Đang nghe…' : label}
+      <T size={23} weight={800} color={c.fg} maxFontSizeMultiplier={1.2} style={{ textAlign: 'center', paddingHorizontal: 16 }}>
+        {listening ? listeningLabel : label}
       </T>
     </Pressable>
   )

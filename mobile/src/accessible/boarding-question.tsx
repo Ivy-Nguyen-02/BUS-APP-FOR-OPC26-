@@ -7,7 +7,7 @@ import { T } from '~/components/ui'
 import { C } from '~/lib/theme'
 
 /** Two half-screen buttons shown while the voice asks; they work at any moment, and alone when speech does not. */
-export function BoardingQuestion({ route, stage, onAnswer }: { route: string; stage: DialogueStage; onAnswer: (answer: Answer) => void }) {
+export function BoardingQuestion({ route, stage, simulated, onAnswer }: { route: string; stage: DialogueStage; simulated: boolean; onAnswer: (answer: Answer) => void }) {
   const insets = useSafeAreaInsets()
   // Put TalkBack on the line between the buttons, so it does not start by reading an answer aloud.
   const line = useRef<ViewInstance>(null)
@@ -15,7 +15,7 @@ export function BoardingQuestion({ route, stage, onAnswer }: { route: string; st
     const timer = setTimeout(() => line.current && AccessibilityInfo.sendAccessibilityEvent(line.current, 'focus'), 150)
     return () => clearTimeout(timer)
   }, [])
-  const status = stage === 'listening' ? 'Đang nghe…' : stage === 'asking' ? 'Hãy nghe câu hỏi' : 'Chạm một nửa màn hình'
+  const status = `${stage === 'listening' ? 'Đang nghe…' : stage === 'asking' ? 'Hãy nghe câu hỏi' : 'Chạm một nửa màn hình'}${simulated ? ' · Mô phỏng' : ''}`
   return (
     // The back button means "not this bus", like the lower half.
     <Modal visible animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={() => onAnswer('no')}>

@@ -107,7 +107,7 @@ export function ExploreTab({ live, now, near, stations, stationsFailed, onRetryS
           <Notice>{location.locating ? 'Đang tìm vị trí của bạn…' : 'Đang tìm trạm gần bạn…'}</Notice>
         ) : near.data.length === 0 ? (
           <Notice action="Dùng vị trí mẫu (ĐH Bách Khoa)" onAction={location.useSample}>
-            Không có trạm xe buýt TP.HCM nào trong vòng 2 km quanh bạn.
+            Không có trạm xe buýt TP.HCM nào trong vòng 5 km quanh bạn.
           </Notice>
         ) : (
           near.data.map((stop) => {
@@ -169,6 +169,11 @@ export function ExploreTab({ live, now, near, stations, stationsFailed, onRetryS
                     ))
                   )}
                 </View>
+                {loaded && (
+                  <T size={12} color={C.mutedForeground}>
+                    {loaded.real ? 'Giờ đến thật, theo hệ thống xe buýt thành phố.' : 'Giờ đến mô phỏng: chưa có dữ liệu xe thật tại trạm này.'}
+                  </T>
+                )}
               </Card>
             )
           })
@@ -177,7 +182,7 @@ export function ExploreTab({ live, now, near, stations, stationsFailed, onRetryS
 
       <View style={{ gap: 4 }}>
         <T size={12} color={C.mutedForeground}>
-          Tuyến và trạm lấy từ dữ liệu xe buýt thành phố. Vị trí xe đang được mô phỏng, chưa phải GPS thật.
+          Tuyến và trạm lấy từ dữ liệu xe buýt thành phố.
         </T>
         <Pressable accessibilityRole="button" onPress={onEditServer} style={{ minHeight: 48, justifyContent: 'center' }}>
           <T size={13} weight={600} color={C.passenger}>

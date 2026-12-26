@@ -7,7 +7,7 @@ const isProduction = process.env.EAS_BUILD_PROFILE === 'production'
 const config: ExpoConfig = {
   name: 'SmartBus',
   slug: 'smartbus',
-  version: '0.1.0',
+  version: '0.2.0',
   platforms: ['android'],
   orientation: 'portrait',
   userInterfaceStyle: 'light',
@@ -16,12 +16,16 @@ const config: ExpoConfig = {
   android: {
     // Không đổi được nữa sau khi đã đưa lên Google Play.
     package: 'com.smartbus.passenger',
+    // Tăng mỗi lần phát hành, để Android nhận ra bản mới.
+    versionCode: 2,
     adaptiveIcon: {
       backgroundColor: '#008c45',
       foregroundImage: './assets/adaptive-foreground.png',
       monochromeImage: './assets/adaptive-foreground.png',
     },
-    permissions: ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'RECORD_AUDIO', 'VIBRATE'],
+    permissions: ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'RECORD_AUDIO', 'VIBRATE', 'CAMERA'],
+    // Thư viện và mẫu dự án xin sẵn, app không dùng: đổi cài đặt máy, đọc ghi tệp, vẽ đè lên app khác.
+    blockedPermissions: ['WRITE_SETTINGS', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE', 'SYSTEM_ALERT_WINDOW'].map((name) => `android.permission.${name}`),
     // Tránh khóa bàn phím che ô nhập.
     softwareKeyboardLayoutMode: 'resize',
   },
@@ -30,7 +34,7 @@ const config: ExpoConfig = {
     'expo-status-bar',
     'expo-asset',
     ['expo-splash-screen', { backgroundColor: '#008c45', image: './assets/splash.png', imageWidth: 160 }],
-    ['expo-build-properties', { android: { usesCleartextTraffic: !isProduction } }],
+    ['expo-build-properties', { android: { usesCleartextTraffic: !isProduction, buildArchs: ['arm64-v8a', 'armeabi-v7a'] } }],
     ['expo-location', { locationWhenInUsePermission: 'SmartBus dùng vị trí để tìm trạm xe buýt gần bạn.' }],
     ['expo-speech-recognition', { microphonePermission: 'SmartBus dùng micro để nghe lệnh của bạn.', speechRecognitionPermission: 'SmartBus nhận giọng nói để tìm đường.' }],
     '@maplibre/maplibre-react-native',

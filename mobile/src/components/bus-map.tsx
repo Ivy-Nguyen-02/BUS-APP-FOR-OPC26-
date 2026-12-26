@@ -92,6 +92,14 @@ export function BusMap({ user, segments, stops, buses = [], fitTo }: Props) {
       <MapView style={{ flex: 1 }} mapStyle={STYLE} logo={false} touchRotate={false} touchPitch={false} compass={false} onDidFinishLoadingMap={() => setReady(true)} onPress={() => setPicked(null)}>
         <Camera ref={camera} initialViewState={{ center: lngLat(user), zoom: 15 }} maxZoom={19} />
         <GeoJSONSource id="lines" data={lines}>
+          {/* A white edge keeps the lines apart from the streets. */}
+          <Layer
+            id="lines-edge"
+            type="line"
+            filter={['!=', ['get', 'dashed'], true]}
+            layout={{ 'line-cap': 'round', 'line-join': 'round' }}
+            paint={{ 'line-color': '#ffffff', 'line-width': ['+', ['get', 'width'], 5], 'line-opacity': ['get', 'opacity'] }}
+          />
           <Layer
             id="lines-ride"
             type="line"

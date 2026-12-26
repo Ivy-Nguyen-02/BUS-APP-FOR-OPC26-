@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { SAY } from '@/lib/guide-script'
 import { Linking, Pressable, TextInput, View } from 'react-native'
 import { Check, Headset } from 'lucide-react-native'
 import { T } from '~/components/ui'
@@ -7,7 +8,6 @@ import { useEmergencyContact } from '~/lib/store'
 import { C, R, shadowMd, text } from '~/lib/theme'
 import { BackBar } from './controls'
 
-const INTRO = 'Lưu số người thân. Nhập tên và số điện thoại, sau đó nhấn nút Lưu màu xanh lá ở cuối màn hình.'
 const BUS_HOTLINE = '1022'
 
 export function CallSetupView({ onDone, onBack }: { onDone: () => void; onBack: () => void }) {
@@ -22,22 +22,22 @@ export function CallSetupView({ onDone, onBack }: { onDone: () => void; onBack: 
     const digits = phone.replace(/[^\d+]/g, '')
     if (!/^\+?\d{9,12}$/.test(digits)) {
       setError('Số điện thoại chưa đúng')
-      return speak('Số điện thoại chưa đúng. Vui lòng nhập lại.')
+      return speak(SAY.contactWrong)
     }
     const savedName = name.trim() || 'Người thân'
     setContact({ name: savedName, phone: digits })
-    speak(`Đã lưu số của ${savedName}. Nhấn nút đỏ Gọi người thân để gọi.`, { onEnd: onDone })
+    speak(SAY.contactSaved(savedName), { onEnd: onDone, personal: true })
   }
 
   return (
     <View style={{ gap: 18 }}>
-      <BackBar title="Số người thân" onBack={onBack} onRepeat={() => speak(INTRO)} />
+      <BackBar title="Số người thân" onBack={onBack} onRepeat={() => speak(SAY.contactIntro)} />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Gọi tổng đài xe buýt, số ${BUS_HOTLINE.split('').join(' ')}`}
         onPress={() => {
-          speak('Đang gọi tổng đài xe buýt.', { remember: false })
-          Linking.openURL(`tel:${BUS_HOTLINE}`).catch(() => speak('Điện thoại này không gọi được.'))
+          speak(SAY.callingHotline, { remember: false })
+          Linking.openURL(`tel:${BUS_HOTLINE}`).catch(() => speak(SAY.cannotCall))
         }}
         style={[{ flexDirection: 'row', alignItems: 'center', gap: 16, borderRadius: R.xl3, backgroundColor: C.red, padding: 16 }, shadowMd]}
       >

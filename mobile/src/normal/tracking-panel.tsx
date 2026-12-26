@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 import { useKeepAwake } from 'expo-keep-awake'
-import { BellRing, BusFront, Check, MapPin, X, type LucideIcon } from 'lucide-react-native'
-import { arrivalAnnouncement, etaLabel, lineArrivals } from '@/lib/live-arrivals'
+import { BellRing, BusFront, Check, MapPin, QrCode, X } from 'lucide-react-native'
+import { arrivalAnnouncement, etaLabel, hasArrived, lineArrivals } from '@/lib/live-arrivals'
+import { BoardingPassDialog } from '~/components/boarding-pass-dialog'
 import { Button, Card, RouteBadge, T } from '~/components/ui'
+import { useBoardingPass } from '~/lib/boarding-pass'
 import { useBoarding, type LoadedStation } from '~/lib/hooks'
 import { buzz, speak } from '~/lib/speech'
 import { C, R } from '~/lib/theme'
@@ -16,18 +18,24 @@ type Props = {
   now: number
   onStop: () => void
   onViewRoute: (route: string) => void
+  onAccount: () => void
+  /** Changes when the rider may have signed in or out. */
+  accountVersion: number
 }
 
-type Choice = { tripKey: string; value: 'board' | 'skip'; sent: boolean | null }
+type Boarding = 'idle' | 'sending' | 'boarding' | 'cancelling' | 'failed' | 'cancel-failed'
+
+/** Buses this rider said they board. Kept while the panel is closed, so that opening it again does not count them twice. */
+const boarded = new Set<string>()
 
 /** Follows one bus line at one stop: says and buzzes when the bus pulls in, and tells the driver who boards. */
-export function TrackingPanel({ loaded, lineKey, now, onStop, onViewRoute }: Props) {
+export function TrackingPanel({ loaded, lineKey, now, onStop, onViewRoute, onAccount, accountVersion }: Props) {
   useKeepAwake()
   const { station } = loaded
   const line = loaded.lines.find((p) => p.key === lineKey)
   const arrival = line ? lineArrivals(line, station.id, now)[0] : undefined
   const boarding = useBoarding(station.id)
-  const [saved, setSaved] = useState<Choice | null>(null)
+  const [saved, setSaved] = useState<{ tripKey: string; state: Boarding } | null>(null)
   const alerted = useRef(new Set<string>())
 
   const alertKey = arrival && arrival.status !== 'scheduled' ? `${arrival.tripKey}:${arrival.status}` : ''
@@ -41,9 +49,19 @@ export function TrackingPanel({ loaded, lineKey, now, onStop, onViewRoute }: Pro
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [alertKey])
 
+  // The answer belongs to one bus; once that bus leaves, the next one starts afresh.
+  const route = arrival?.route ?? ''
+  const tripKey = arrival?.tripKey ?? ''
+  const key = `${station.id}:${tripKey}`
+  const state: Boarding = saved?.tripKey === tripKey ? saved.state : boarded.has(key) ? 'boarding' : 'idle'
+  const going = state === 'boarding' || state === 'cancelling' || state === 'cancel-failed'
+  const qr = useBoardingPass(arrival && going ? { tripKey: key, route, here: hasArrived(arrival) } : null, accountVersion)
+  const qrDialog = qr.pass && qr.open !== null && <BoardingPassDialog pass={qr.pass} route={qr.open} onClose={qr.close} />
+
   if (!arrival) {
     return (
       <Card style={{ padding: 16, gap: 12 }}>
+        {qrDialog}
         <T size={14} color={C.mutedForeground}>
           Hiện chưa có xe {line?.line.route} đón khách tại trạm {station.name}.
         </T>
@@ -52,33 +70,39 @@ export function TrackingPanel({ loaded, lineKey, now, onStop, onViewRoute }: Pro
     )
   }
 
-  // A choice belongs to one bus; once that bus leaves, the next one starts unanswered.
-  const choice = saved?.tripKey === arrival.tripKey ? saved : null
   const here = arrival.status === 'at-stop'
   const soon = arrival.status === 'approaching'
 
-  async function choose(value: Choice['value']) {
-    if (!arrival || choice?.value === value) return
+  async function board() {
+    if (state !== 'idle' && state !== 'failed') return
     buzz()
-    const { route, tripKey } = arrival
-    const wasBoarding = choice?.value === 'board'
-    setSaved({ tripKey, value, sent: null })
-    const sent = value === 'board' ? await boarding.send(route, tripKey, 'board') : wasBoarding ? await boarding.send(route, tripKey, 'unboard') : true
-    setSaved((current) => (current?.tripKey === tripKey && current.value === value ? { ...current, sent } : current))
+    setSaved({ tripKey, state: 'sending' })
+    const ok = await boarding.send(route, tripKey, 'board')
+    if (ok) boarded.add(key)
+    setSaved({ tripKey, state: ok ? 'boarding' : 'failed' })
   }
 
-  const status = !choice
-    ? ''
-    : choice.value === 'skip'
-      ? 'Đã xác nhận: bạn không lên xe này.'
-      : choice.sent === null
-        ? 'Đang báo tài xế…'
-        : choice.sent
-          ? 'Đã báo tài xế: bạn sẽ lên xe này.'
-          : 'Chưa báo được cho tài xế. Hãy kiểm tra mạng.'
+  async function cancel() {
+    if (state === 'cancelling') return
+    buzz()
+    setSaved({ tripKey, state: 'cancelling' })
+    const ok = await boarding.send(route, tripKey, 'unboard')
+    if (ok) boarded.delete(key)
+    setSaved({ tripKey, state: ok ? 'idle' : 'cancel-failed' })
+  }
+
+  const status =
+    state === 'failed'
+      ? 'Chưa báo được cho tài xế. Bạn nhấn lại nhé.'
+      : state === 'cancel-failed'
+        ? 'Chưa huỷ được. Bạn nhấn lại nhé.'
+        : going
+          ? 'Tài xế biết bạn sẽ lên xe này.'
+          : ''
 
   return (
     <Card style={{ borderWidth: 2, borderColor: here ? C.passenger : soon ? C.amber400 : 'rgba(0,140,69,0.3)', overflow: 'hidden' }}>
+      {qrDialog}
       {(here || soon) && (
         <View accessibilityLiveRegion="assertive" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: here ? C.passenger : C.amber400 }}>
           <BellRing size={20} color={here ? C.white : C.amber950} />
@@ -114,17 +138,28 @@ export function TrackingPanel({ loaded, lineKey, now, onStop, onViewRoute }: Pro
           </T>
         </View>
 
-        <T size={14} weight={600}>
-          Bạn có lên xe này không?
+        <T size={12} color={C.mutedForeground}>
+          {loaded.real ? 'Theo hệ thống xe buýt thành phố, có thể trễ 1–2 phút. Vị trí trên bản đồ là ước tính.' : 'Vị trí và giờ đến là mô phỏng.'}
         </T>
+
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <ChoiceButton label="Lên xe" icon={Check} selected={choice?.value === 'board'} color={C.passenger} idle={C.passenger} onPress={() => choose('board')} />
-          <ChoiceButton label="Không lên" icon={X} selected={choice?.value === 'skip'} color={C.foreground} idle={C.foreground} onPress={() => choose('skip')} />
+          <Button
+            label={going ? 'Đã báo tài xế' : state === 'sending' ? 'Đang báo…' : 'Lên xe'}
+            icon={going ? Check : BusFront}
+            tone={going ? 'outline' : undefined}
+            onPress={board}
+            style={{ flex: 1 }}
+          />
+          {going && <Button label="Huỷ" icon={X} tone="muted" accessibilityLabel={`Huỷ lên xe ${route}`} onPress={cancel} />}
         </View>
         {status !== '' && (
           <T size={14} color={C.mutedForeground} accessibilityLiveRegion="polite">
             {status}
           </T>
+        )}
+        {going && qr.pass && <Button label={hasArrived(arrival) ? 'Mở mã QR' : 'Mã QR sẽ tự mở khi xe đến'} icon={QrCode} tone="outline" onPress={() => qr.show(route)} />}
+        {going && (qr.status === 'signed-out' || qr.status === 'no-cccd') && (
+          <Button label={qr.status === 'signed-out' ? 'Đăng nhập để mã QR tự mở khi xe đến' : 'Liên kết CCCD để mã QR tự mở khi xe đến'} icon={QrCode} tone="outline" onPress={onAccount} />
         )}
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Button label={`Xem tuyến ${arrival.route}`} tone="muted" onPress={() => onViewRoute(arrival.route)} style={{ flex: 1 }} />
@@ -132,21 +167,5 @@ export function TrackingPanel({ loaded, lineKey, now, onStop, onViewRoute }: Pro
         </View>
       </View>
     </Card>
-  )
-}
-
-function ChoiceButton({ label, icon: Icon, selected, color, idle, onPress }: { label: string; icon: LucideIcon; selected: boolean; color: string; idle: string; onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      style={({ pressed }) => ({ flex: 1, minHeight: 56, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', borderRadius: R.xl, borderWidth: 2, borderColor: selected ? color : C.border, backgroundColor: selected ? color : C.white, transform: [{ scale: pressed ? 0.97 : 1 }] })}
-    >
-      <Icon size={20} strokeWidth={3} color={selected ? C.white : idle} />
-      <T weight={700} color={selected ? C.white : idle}>
-        {label}
-      </T>
-    </Pressable>
   )
 }

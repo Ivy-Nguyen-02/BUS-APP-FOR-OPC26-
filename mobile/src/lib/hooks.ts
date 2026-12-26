@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AppState, BackHandler, Keyboard } from 'react-native'
-import { prepareLine, type PreparedLine, type StationData } from '@/lib/live-arrivals'
+import { dropOldFeeds, mergeCityFeeds, prepareLine, withCityFeed, type CityFeeds, type PreparedLine, type StationData } from '@/lib/live-arrivals'
 import type { BoardingEntry, BoardingMap, LiveSnapshot } from '@/lib/live-types'
 import type { NearStop } from '@/lib/plan-types'
 import { api } from './api'
 import { useRiderLocation } from './location'
 
 const POLL_MS = 3000
+const CITY_POLL_MS = 15_000
 
 /** Current time in ms, refreshed on an interval. */
 export function useNow(intervalMs: number) {
@@ -50,11 +51,23 @@ export function useNearStops() {
   return useApi<NearStop[]>(locating ? null : `/api/stops?near=${position.join(',')}&limit=3`)
 }
 
-export type LoadedStation = { station: StationData; lines: PreparedLine[] }
+export type LoadedStation = {
+  station: StationData
+  lines: PreparedLine[]
+  /** The lines run on real buses, not the simulation. */
+  real: boolean
+  /** The city has not been heard from yet, so `real` may still change; for screens that read their list aloud. */
+  pending: boolean
+}
 
-/** Stops with the routes calling there. `ids` must be a stable array. Stops still loading are absent. */
-export function useStations(ids: readonly string[]) {
-  const [data, setData] = useState<Record<string, LoadedStation>>({})
+const NO_IDS: readonly string[] = []
+
+/**
+ * Stops with the routes calling there. `ids` must be a stable array. Stops still loading are absent.
+ * With `city`, stops where the city reports real buses use those instead of the simulation.
+ */
+export function useStations(ids: readonly string[], { city = false } = {}) {
+  const [data, setData] = useState<Record<string, { station: StationData; lines: PreparedLine[] }>>({})
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
@@ -74,23 +87,55 @@ export function useStations(ids: readonly string[]) {
     }
     return () => controller.abort()
   }, [ids, attempt])
-  return { stations: data, failed, retry: useCallback(() => setAttempt((n) => n + 1), []) }
+  const feeds = useCityFeeds(city ? ids : NO_IDS)
+  const stations = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(data).map(([id, { station, lines }]): [string, LoadedStation] => [id, { station, ...withCityFeed(lines, id, feeds[id]), pending: city && feeds[id] === undefined }]),
+      ),
+    [data, feeds, city],
+  )
+  return { stations, failed, retry: useCallback(() => setAttempt((n) => n + 1), []) }
 }
 
-/** Runs `poll` now, every 3 seconds, and when the app comes back to the front; not while it is in the background. */
-function usePolling(poll: () => Promise<void>) {
+/** Runs `poll` now, every 3 seconds (or `everyMs`), and when the app comes back to the front; not while it is in the background. */
+function usePolling(poll: () => Promise<void>, everyMs = POLL_MS) {
   useEffect(() => {
     const run = () => {
       if (AppState.currentState !== 'background') void poll()
     }
     run()
-    const id = setInterval(run, POLL_MS)
+    const id = setInterval(run, everyMs)
     const subscription = AppState.addEventListener('change', (state) => state === 'active' && run())
     return () => {
       clearInterval(id)
       subscription.remove()
     }
-  }, [poll])
+  }, [poll, everyMs])
+}
+
+/** Real buses heading for each of `ids` (a stable array), through our own server. The web's lib/use-city-feeds.ts. */
+export function useCityFeeds(ids: readonly string[]): CityFeeds {
+  const [feeds, setFeeds] = useState<CityFeeds>({})
+  /** The latest request: an answer to an older one is ignored. */
+  const latest = useRef(0)
+  usePolling(
+    useCallback(async () => {
+      const mine = ++latest.current
+      if (ids.length === 0) return
+      setFeeds((previous) => dropOldFeeds(previous, Date.now()))
+      let answer: CityFeeds | null = null
+      try {
+        const res = await api(`/api/arrivals?stops=${ids.map(encodeURIComponent).join(',')}`)
+        if (res.ok) answer = (await res.json()) as CityFeeds
+      } catch {
+        // Offline: the last answer is kept for a while, then the simulation takes over.
+      }
+      if (mine === latest.current) setFeeds((previous) => mergeCityFeeds(previous, ids, answer, Date.now()))
+    }, [ids]),
+    CITY_POLL_MS,
+  )
+  return feeds
 }
 
 /** Latest camera readings; the last good ones are kept while offline. */
