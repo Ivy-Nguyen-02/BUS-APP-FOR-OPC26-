@@ -140,6 +140,7 @@ export async function readAloud(text: string, keep = true) {
   }
   if (jobs.size >= MAX_WAITING || ++made > MAX_NEW_PER_MINUTE) return null
   const clip = makeClip(key)
+  warm ??= clip.catch(() => (warm = null))
   if (!keep) return clip
   making.set(key, clip)
   try {

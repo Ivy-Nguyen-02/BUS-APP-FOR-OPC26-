@@ -1,4 +1,4 @@
-import type { NextRequest } from 'next/server'
+import { after, type NextRequest } from 'next/server'
 import { readAloud, warmUp } from '@/lib/server/voice'
 import { MAX_CLIP_CHARS } from '@/lib/voice-clips'
 
@@ -20,6 +20,8 @@ export async function GET(request: NextRequest) {
     const ok = await warmUp().then(() => true, (error) => void console.error('[voice]', error))
     return new Response(null, { status: ok ? 204 : 503, headers: { 'Cache-Control': 'no-store' } })
   }
+  // A server that has only given out sentences read in advance has not loaded the voice yet, and the next one may need it.
+  after(() => warmUp().catch((error) => console.error('[voice]', error)))
   const mp3 = await clip(request.nextUrl.searchParams.get('text'), true)
   if (mp3 instanceof Response) return mp3
   const headers = { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=31536000, s-maxage=31536000, immutable', 'Accept-Ranges': 'bytes' }
