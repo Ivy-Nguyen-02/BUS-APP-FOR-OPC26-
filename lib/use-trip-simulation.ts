@@ -106,18 +106,14 @@ export function useTripSimulation(route: SimRoute) {
     const plannedIndex = startIndex + (state.ticks - state.dwelled) / PLANNED_TICKS_PER_POINT
     const deviationSeconds = Math.round((plannedIndex - state.index) * PLANNED_TICKS_PER_POINT * 6)
 
-    const trafficAhead = chunks.slice(chunkAtBus, chunkAtBus + 4).map((_, offset) => trafficFor(chunkAtBus + offset, phase))
-
     return {
       position,
       segments,
       stops: upcoming,
       nextStop: upcoming[nextStopIdx],
       atStop,
-      levelAtBus,
-      trafficAhead,
       deviationSeconds,
       speedKmh: atStop ? 0 : AVG_SPEED_KMH[levelAtBus],
     }
-  }, [state, phase, chunkAtBus, levelAtBus, route, points, cumulative, stopIndex, chunks, startIndex])
+  }, [state, phase, levelAtBus, route, points, cumulative, stopIndex, chunks, startIndex])
 }
