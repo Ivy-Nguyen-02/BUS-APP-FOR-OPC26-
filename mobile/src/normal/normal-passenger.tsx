@@ -161,9 +161,9 @@ export function NormalPassenger({ onEditServer }: { onEditServer: () => void }) 
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: C.white }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderColor: C.border }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderColor: C.border }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 }}>
-          <Logo height={40} />
+          <Logo height={30} />
           <View style={{ flexShrink: 1 }}>
             <T weight={800} numberOfLines={1} adjustsFontSizeToFit>
               SmartBus
