@@ -38,6 +38,8 @@ const DIAL_MS = 7000
 
 /** After this many places in a row that were not found, the app stops asking: it may be hearing the street. */
 const MAX_MISSES = 2
+/** A weak network comes and goes: the rider is not told each time. */
+const TELL_AGAIN_MS = 5 * 60_000
 
 const RATE_ORDER: SpeechRate[] = ['slow', 'normal', 'fast']
 
@@ -59,11 +61,15 @@ export function AccessiblePassenger() {
   const voiceMissing = useVoiceMissing()
   /** Counts what the rider asked for, so a slow answer does not open over a newer screen. */
   const request = useRef(0)
+  /** The one of these that a place is being looked up for. */
+  const searching = useRef(-1)
 
   // Where the phone allows it the microphone is on all the time; the open screen hears first.
   const screen = useRef<HeardHandler | null>(null)
   const guiding = useRef(false)
   const misses = useRef(0)
+  const dialTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => () => clearTimeout(dialTimer.current), [])
   /** The rider is told once that a sample position is used. */
   const toldSample = useRef(false)
   const { hears, speaks, state: mic } = useVoiceControl(overhear)
@@ -93,11 +99,10 @@ export function AccessiblePassenger() {
     if (hears) speak(SAY.micAllowed, { asks: 'place' })
     else if (speaks) speak(SAY.micByButton)
   }, [hears, speaks])
-  const toldOffline = useRef(false)
+  const toldOffline = useRef(-Infinity)
   useEffect(() => {
-    if (mic === 'listening') toldOffline.current = false
-    if (mic !== 'offline' || toldOffline.current) return
-    toldOffline.current = true
+    if (mic !== 'offline' || Date.now() - toldOffline.current < TELL_AGAIN_MS) return
+    toldOffline.current = Date.now()
     speak(SAY.micOffline, { remember: false })
   }, [mic])
 
@@ -116,16 +121,18 @@ export function AccessiblePassenger() {
   }
 
   function goHome() {
+    clearTimeout(dialTimer.current)
     show({ name: 'home' })
     misses.current = 0
     speak(SAY.home, { asks: 'place' })
   }
 
-  function openTrip(trip: Trip, opening = '') {
+  /** `personal` when it tells where the rider lives. */
+  function openTrip(trip: Trip, opening = '', personal = false) {
     show({ name: 'trip', trip })
     const sample = origin.source === 'sample' && !toldSample.current ? `${SAY.sampleTrip(false)} ` : ''
     if (sample) toldSample.current = true
-    speak(opening + sample + SAY.trip(trip))
+    speak(opening + sample + SAY.trip(trip), { personal })
   }
 
   /** Home and favourites: planned again from where the rider stands. */
@@ -150,15 +157,21 @@ export function AccessiblePassenger() {
 
   /** `quiet` when the name may not have been meant for the app: nothing is said unless the place is found. */
   async function goTo(place: string, quiet = false): Promise<string | null> {
-    const id = ++request.current
-    if (!quiet) speak(SAY.searching(place), { remember: false })
+    // Something overheard does not get in the way of what the rider asked for.
+    if (quiet && searching.current === request.current) return null
+    const id = quiet ? request.current : ++request.current
+    if (!quiet) {
+      searching.current = id
+      speak(SAY.searching(place), { remember: false, personal: place === home })
+    }
     const found = await findTripTo(place, origin, !quiet)
+    if (!quiet && searching.current === id) searching.current = -1
     if (id !== request.current) return null
     if (found.trip) {
       misses.current = 0
       const isHome = !quiet && view.name === 'navigate' && view.home === true
       if (isHome) setHome(place.trim())
-      openTrip(found.trip, isHome ? `${SAY.homeSaved(place)} ` : '')
+      openTrip(found.trip, isHome ? `${SAY.homeSaved(place)} ` : '', isHome || place === home)
       return null
     }
     if (!quiet) speak(found.message, { asks: ++misses.current < MAX_MISSES ? 'place' : undefined })
@@ -174,11 +187,13 @@ export function AccessiblePassenger() {
     speak(message)
   }
 
-  const dialTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   function callContact() {
     if (!contact) return guiding.current ? speak(SAY.contactMissingNow) : editContact(SAY.contactMissing)
+    let dialled = false
     const dial = () => {
       clearTimeout(dialTimer.current)
+      if (dialled) return
+      dialled = true
       Linking.openURL(`tel:${contact.phone}`).catch(() => speak(SAY.cannotCall))
     }
     speak(SAY.openingCall(contact.name), { personal: true, onEnd: dial })
@@ -206,10 +221,10 @@ export function AccessiblePassenger() {
   const endsTrip = (command: { kind: HeardCommand['kind'] }) => guiding.current && ['home', 'set-home', 'favorites', 'go'].includes(command.kind)
 
   /** With the microphone always on: people talking nearby get no answer. */
-  function overhear(text: string): boolean {
-    if (screen.current?.(text)) return true
+  function overhear(text: string, certain: boolean): boolean {
+    if (screen.current?.(text, certain)) return true
     const command = interpretHeard(text, awaitsPlace())
-    if (!command) return false
+    if (!command || (certain && command.kind === 'go' && !command.sure)) return false
     if (endsTrip(command)) {
       if (command.kind !== 'go' || command.sure) speak(SAY.stillGuiding, { remember: false })
       return true
@@ -254,7 +269,10 @@ export function AccessiblePassenger() {
   }
 
   function onMic() {
-    if (isSpeaking()) return stopSpeaking()
+    if (isSpeaking()) {
+      clearTimeout(dialTimer.current)
+      return stopSpeaking()
+    }
     speak(SAY.whereToOpen, { asks: 'place', remember: false })
   }
 

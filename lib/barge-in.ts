@@ -11,6 +11,8 @@ export const ECHO_MS = 5000
 export const TALKING_MS = 2500
 /** Time to act on what the rider said. When nothing comes of it, the voice reads on from where it stopped. */
 export const RESUME_MS = 800
+/** The voice does not wait longer than this for people who say nothing it can act on. */
+export const MAX_PAUSE_MS = 4000
 
 const toWords = (text: string) =>
   text
@@ -62,25 +64,60 @@ export function riderWords(heard: string, justRead: string): RiderWords {
 }
 
 /**
- * How many words at the start of what was heard are the app's own, once it has finished speaking and the microphone stayed
- * on. The voice comes back up to its last words: an answer such as "số 2" is no echo, although the app has just read it out.
+ * How many words at the start of what was heard are the app's own, once it has finished speaking. The voice comes back up
+ * to its last words. The longest match counts: in "bạn nói quay lại, quay lại" the second "quay lại" is the rider's.
  */
-export function echoLength(heard: string, justRead: string) {
-  const keys = toWords(heard).map(key)
-  const own = toWords(justRead).map(key)
-  for (let to = keys.length; to > 0; to--) {
-    // The last word may not have been caught.
+function echoLength(keys: string[], own: string[]) {
+  let best = 0
+  let length = 0
+  for (let to = 1; to <= keys.length; to++) {
+    // The last word may not have been caught, or misheard when it is the only one after that.
     for (const end of [own.length, own.length - 1]) {
       let n = 0
       while (n < to && n < end && keys[to - 1 - n] === own[end - 1 - n]) n++
-      if (n >= 2) return to
+      if (n < 2 || n < best) continue
+      best = n
+      length = end < own.length && to === keys.length - 1 ? to + 1 : to
     }
   }
-  return 0
+  return length
 }
 
-export const countWords = (text: string) => toWords(text).length
-export const dropWords = (text: string, count: number) => (count > 0 ? toWords(text).slice(count).join(' ') : text.trim())
+/** The voice that comes back after the app has fallen silent is at most this many of its last words. */
+const LATE_WORDS = 8
+
+/**
+ * What the rider said in a sentence whose beginning may be the app's voice, which has just ended. `late` when none of it was
+ * heard before that end: then an answer such as "số 2" is no echo, although the app has read it out a moment ago.
+ */
+export function withoutEcho(heard: string, justRead: string, late: boolean) {
+  const words = toWords(heard)
+  const own = toWords(justRead)
+  const echo = echoLength(words.map(key), own.map(key))
+  if (echo > 0) return words.slice(echo).join(' ')
+  return riderWords(heard, (late ? own.slice(-LATE_WORDS) : own).join(' ')).text
+}
+
+/**
+ * What came after `before`, the words at the start of a sentence that have been dealt with. Recognisers rewrite those
+ * ("số hai" becomes "2"), so there may be two ways to cut; none when nothing was added.
+ */
+export function wordsAfter(sentence: string, before: string): string[] {
+  const done = toWords(before)
+  if (done.length === 0) return [sentence.trim()]
+  const words = toWords(sentence)
+  if (words.length <= done.length) return []
+  const cuts = done.every((word, i) => key(word) === key(words[i])) ? [done.length] : [done.length, done.length - 1]
+  return cuts.map((cut) => words.slice(cut).join(' '))
+}
+
+/** The part of `sentence` before `rest`, its last words; all of it when it does not end so. */
+export function wordsBefore(sentence: string, rest: string) {
+  const words = toWords(sentence)
+  const last = toWords(rest)
+  const cut = words.length - last.length
+  return last.every((word, i) => word === words[cut + i]) ? words.slice(0, cut).join(' ') : sentence
+}
 
 /** Whether these words are something the app can act on. */
 function isRequest(text: string) {

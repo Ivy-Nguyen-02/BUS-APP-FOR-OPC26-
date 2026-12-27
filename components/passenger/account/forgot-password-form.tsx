@@ -49,7 +49,7 @@ export function ForgotPasswordForm() {
           {requesting ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <Send className="size-5" aria-hidden="true" />}
           Gửi mã qua SMS
         </button>
-        <BackLink fallback="/dang-nhap" named className="text-center text-sm font-semibold text-passenger hover:underline">
+        <BackLink fallback="/dang-nhap" named className="py-3 text-center text-sm font-semibold text-passenger hover:underline">
           Quay lại đăng nhập
         </BackLink>
       </form>
@@ -78,13 +78,13 @@ export function ForgotPasswordForm() {
         Đặt mật khẩu mới
       </button>
       {/* Sends this form's phone to step 1 again; skips the required code/password fields. */}
-      <button type="submit" data-resend="true" formAction={request} formNoValidate disabled={requesting} className="text-center text-sm font-semibold text-passenger hover:underline">
+      <button type="submit" data-resend="true" formAction={request} formNoValidate disabled={requesting} className="py-3 text-center text-sm font-semibold text-passenger hover:underline">
         Gửi lại mã
       </button>
-      <button type="button" onClick={() => setChanging(true)} className="text-center text-sm font-semibold text-passenger hover:underline">
+      <button type="button" onClick={() => setChanging(true)} className="py-3 text-center text-sm font-semibold text-passenger hover:underline">
         Đổi số điện thoại
       </button>
-      <BackLink fallback="/dang-nhap" named className="text-center text-sm font-semibold text-passenger hover:underline">
+      <BackLink fallback="/dang-nhap" named className="py-3 text-center text-sm font-semibold text-passenger hover:underline">
         Quay lại đăng nhập
       </BackLink>
     </form>

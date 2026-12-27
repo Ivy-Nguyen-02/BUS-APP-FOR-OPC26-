@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { BusFront, Gauge, Heart, House, Mic, MicOff, Navigation, Phone, Volume2 } from 'lucide-react'
 import { AccessibilityToggle } from '@/components/accessibility-toggle'
+import { Logo } from '@/components/logo'
 import type { Trip } from '@/lib/bus-data'
 import { SAY } from '@/lib/guide-script'
 import { useAssistanceRequest, useEmergencyContact, useHomePlace, useSpeechRatePreference } from '@/lib/persistent-store'
@@ -57,6 +58,9 @@ const DIAL_MS = 5000
 /** After this many places in a row that were not found, the app stops asking: it may be hearing the street. */
 const MAX_MISSES = 2
 
+/** A weak network comes and goes: the rider is not told each time. */
+const TELL_AGAIN_MS = 5 * 60_000
+
 const RATE_ORDER: SpeechRate[] = ['slow', 'normal', 'fast']
 
 export function AccessiblePassenger() {
@@ -69,6 +73,8 @@ export function AccessiblePassenger() {
   const toldSample = useRef(false)
   /** Counts what was asked for, so a slow answer does not open over something newer. */
   const turn = useRef(0)
+  /** The one of these that a place is being looked up for. */
+  const searching = useRef(-1)
   const caption = useSpokenCaption()
   // What the voice says is not shown. Only without sound is it given to a screen reader, as the one way left to know it.
   const silent = useVoiceMute()
@@ -107,6 +113,8 @@ export function AccessiblePassenger() {
   const screen = useRef<HeardHandler | null>(null)
   const guiding = useRef(false)
   const misses = useRef(0)
+  const dialTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => () => clearTimeout(dialTimer.current), [])
   const mic = useVoiceControl(micOn, (text) => {
     if (!screen.current?.(text)) void obey(text)
   }, { interrupt: true })
@@ -116,16 +124,20 @@ export function AccessiblePassenger() {
 
   // Said once, so a rider who cannot see knows why nothing answers.
   const toldMic = useRef('')
+  const toldMicAt = useRef(0)
   useEffect(() => {
-    if (mic === 'listening') toldMic.current = ''
-    if ((mic !== 'denied' && mic !== 'offline') || toldMic.current === mic) return
+    if ((mic !== 'denied' && mic !== 'offline') || (toldMic.current === mic && Date.now() - toldMicAt.current < TELL_AGAIN_MS)) return
     toldMic.current = mic
+    toldMicAt.current = Date.now()
     speak(mic === 'denied' ? SAY.micDenied : SAY.micOffline, { remember: false })
   }, [mic])
 
   async function onMic() {
     buzz()
-    if (isSpeaking()) return stopSpeaking()
+    if (isSpeaking()) {
+      clearTimeout(dialTimer.current)
+      return stopSpeaking()
+    }
     if (mic === 'unsupported') return speak(SAY.noMicHere)
     if (mic === 'denied') {
       setMicOn(false)
@@ -143,17 +155,20 @@ export function AccessiblePassenger() {
   }
 
   function goHome() {
+    clearTimeout(dialTimer.current)
     turn.current++
     setView({ name: 'home' })
     misses.current = 0
     speak(SAY.home, { asks: 'place' })
   }
 
-  function openTrip(trip: Trip, opening = '') {
+  /** `personal` when it tells where the rider lives. */
+  function openTrip(trip: Trip, opening = '', personal = false) {
+    turn.current++
     setView({ name: 'trip', trip })
     const sample = origin.source === 'sample' && !toldSample.current ? `${SAY.sampleTrip(nothingNear)} ` : ''
     if (sample) toldSample.current = true
-    speak(opening + sample + SAY.trip(trip))
+    speak(opening + sample + SAY.trip(trip), { personal })
   }
 
   /** A favourite trip, from where the rider is now. */
@@ -181,15 +196,21 @@ export function AccessiblePassenger() {
    * `quiet` when the name may not have been meant for the app: nothing is said unless the place is found.
    */
   async function goTo(place: string, quiet = false): Promise<string | null> {
-    const mine = ++turn.current
-    if (!quiet) speak(SAY.searching(place), { remember: false })
+    // Something overheard does not get in the way of what the rider asked for.
+    if (quiet && searching.current === turn.current) return null
+    const mine = quiet ? turn.current : ++turn.current
+    if (!quiet) {
+      searching.current = mine
+      speak(SAY.searching(place), { remember: false, personal: place === home })
+    }
     const found = await findTripTo(fetch, place, origin, !quiet)
+    if (!quiet && searching.current === mine) searching.current = -1
     if (mine !== turn.current) return null
     if (found.trip) {
       misses.current = 0
       const isHome = !quiet && view.name === 'navigate' && view.home === true
       if (isHome) setHome(place.trim())
-      openTrip(found.trip, isHome ? `${SAY.homeSaved(place)} ` : '')
+      openTrip(found.trip, isHome ? `${SAY.homeSaved(place)} ` : '', isHome || place === home)
       return null
     }
     if (!quiet) speak(found.message, { asks: ++misses.current < MAX_MISSES ? 'place' : undefined })
@@ -204,7 +225,6 @@ export function AccessiblePassenger() {
     setView({ name: 'navigate' })
   }
 
-  const dialTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   function callContact() {
     if (!contact && guiding.current) return speak(SAY.contactMissingNow)
     if (!contact) {
@@ -212,8 +232,11 @@ export function AccessiblePassenger() {
       speak(SAY.contactMissing)
       return
     }
+    let dialled = false
     const dial = () => {
       clearTimeout(dialTimer.current)
+      if (dialled) return
+      dialled = true
       window.location.href = telHref(contact.phone)
     }
     speak(SAY.calling(contact.name), { personal: true, onEnd: dial })
@@ -285,6 +308,10 @@ export function AccessiblePassenger() {
     <div className="flex min-h-dvh flex-col bg-white">
       <header className="flex items-center justify-between gap-3 border-b-4 border-foreground px-4 py-3">
         <AccessibilityToggle className="py-2 text-base" />
+        <p className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight">
+          <Logo className="h-10" />
+          SmartBus
+        </p>
       </header>
 
       <main className="flex flex-1 flex-col p-4">

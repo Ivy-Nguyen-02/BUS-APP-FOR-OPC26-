@@ -170,7 +170,7 @@ export function DispatchCenter() {
           </div>
         </div>
 
-        <div className="flex flex-1 flex-wrap gap-2">
+        <div className="order-last grid w-full grid-cols-2 gap-2 md:order-none md:flex md:w-auto md:flex-1 md:flex-wrap">
           <Kpi icon={BusFront} label="Xe đang chạy" value={buses.length} sub={gpsLost ? `${gpsLost} mất GPS` : 'GPS đầy đủ'} />
           <Kpi
             icon={Siren}
@@ -185,7 +185,7 @@ export function DispatchCenter() {
           <Kpi icon={Users} label="Khách trên xe" value={onboard} sub={`${capacity ? Math.round((onboard / capacity) * 100) : 0}% sức chứa`} />
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-3">
           <div className="text-right leading-tight">
             <p className="font-mono text-lg font-bold tabular-nums">{time}</p>
             <p className="text-[11px] font-semibold text-amber-700">Dữ liệu giả lập</p>
@@ -301,7 +301,7 @@ function Kpi({
     <Wrapper
       {...(onClick ? { type: 'button' as const, onClick } : {})}
       className={cn(
-        'flex min-w-40 flex-1 items-center gap-3 rounded-xl border px-3 py-2 text-left',
+        'flex items-center gap-3 rounded-xl border px-3 py-2 text-left md:min-w-40 md:flex-1',
         tone === 'critical' ? 'border-red-300 bg-red-50' : tone === 'warning' ? 'border-amber-200 bg-amber-50' : 'bg-white',
         onClick && 'hover:border-slate-400',
       )}

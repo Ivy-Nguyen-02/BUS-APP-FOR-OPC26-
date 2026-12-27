@@ -3,7 +3,7 @@ import { AccessibilityInfo, AppState, Platform, Vibration } from 'react-native'
 import * as Speech from 'expo-speech'
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio'
 import { ExpoSpeechRecognitionModule } from 'expo-speech-recognition'
-import { ECHO_MS, RESUME_MS, TALKING_MS, countWords, dropWords, echoLength, interrupts, riderWords, settleMs } from '@/lib/barge-in'
+import { ECHO_MS, MAX_PAUSE_MS, RESUME_MS, TALKING_MS, interrupts, riderWords, settleMs, withoutEcho, wordsAfter, wordsBefore } from '@/lib/barge-in'
 import { CUE, longestReadingMs, type DialogueVoice, type Overheard } from '@/lib/boarding-dialogue'
 import { SAY } from '@/lib/guide-script'
 import { SPEECH_RATES, type SpeechRate } from '@/lib/speech-text'
@@ -35,7 +35,7 @@ function signal<T>(initial: T) {
 
 // ------------------------------------------------------------------ speaking
 
-let lastMessage = ''
+let lastMessage = { text: '', personal: false }
 let rate: number = SPEECH_RATES.normal
 /** Counts sentences, so a late event from one that was cut off is ignored. */
 let current = 0
@@ -87,7 +87,7 @@ function say(text: string, { onEnd, remember = true, personal = false, asks }: S
     listening.set(false)
   }
   askedUntil = asks ? Infinity : 0
-  if (remember) lastMessage = text
+  if (remember) lastMessage = { text, personal }
   const id = ++current
   speaking = true
   void readClips(toClips(text), id, personal).then(() => {
@@ -137,7 +137,7 @@ function resumeReading() {
   if (speaking) player?.play()
 }
 
-export const repeatLastMessage = () => speak(lastMessage || SAY.help)
+export const repeatLastMessage = () => speak(lastMessage.text || SAY.help, { personal: lastMessage.personal })
 
 export function stopSpeaking() {
   current++
@@ -284,6 +284,9 @@ async function readClips(clips: string[], id: number, personal: boolean) {
   }
 }
 
+/** Longer than the slowest voice takes. */
+const phoneVoiceMs = (text: string) => 8000 + text.length * 150
+
 /** Without the server: the phone's own voice, but only a Vietnamese one. An English voice cannot be understood. */
 async function readWithPhoneVoice(text: string, id: number) {
   const voices = await Speech.getAvailableVoicesAsync().catch(() => [])
@@ -295,8 +298,14 @@ async function readWithPhoneVoice(text: string, id: number) {
   paused = false
   phoneVoice = true
   await new Promise<void>((resolve) => {
-    interrupt = resolve
-    Speech.speak(text, { language: 'vi-VN', voice: voice.identifier, rate, onDone: resolve, onError: () => resolve() })
+    // Some phones never say that it has ended.
+    const timer = setTimeout(resolve, phoneVoiceMs(text))
+    const done = () => {
+      clearTimeout(timer)
+      resolve()
+    }
+    interrupt = done
+    Speech.speak(text, { language: 'vi-VN', voice: voice.identifier, rate, onDone: done, onError: done })
   })
 }
 
@@ -317,8 +326,11 @@ export function buzz(pattern: number | number[] = 30) {
 // ------------------------------------------------------------------ listening
 
 type Heard = (text: string) => void
-/** For a microphone that is always on: true when the words were meant for the app. */
-type Overhears = (text: string) => boolean
+/**
+ * For a microphone that is always on: true when the words were meant for the app. With `certain`, only when they are clear;
+ * the other ways the recogniser heard them are asked about first.
+ */
+type Overhears = (text: string, certain: boolean) => boolean
 export type ListenProblem = 'unsupported' | 'denied' | 'silence' | 'network'
 
 /** The screen being listened for. The recogniser is one per phone, so there is at most one. */
@@ -463,6 +475,11 @@ export const canInterrupt = () => canHearWhileSpeaking
 
 /** How long after the voice has ended its last words may still be on their way through the recogniser. */
 const ECHO_LAG_MS = 600
+/** After this long nothing heard is the app's own voice any more. */
+const ECHO_LATE_MS = 1500
+/** A session this old is started afresh in a quiet moment: some phones stop hearing without saying so. */
+const SESSION_MS = 180_000
+const QUIET_MS = 5000
 /** Phones report what they hear in larger steps than browsers do, so a sentence gets a little longer to go on. */
 const SETTLE_EXTRA_MS = 300
 
@@ -507,12 +524,20 @@ export function useVoiceControl(onHeard: Overhears): { hears: boolean; speaks: b
     let overVoice = false
     /** Since when the recogniser has been hearing the sentence it reports now. */
     let sentenceSince = 0
-    /** When the voice fell silent during this sentence; 0 once its echo has been told apart. */
+    /** When the voice fell silent; Infinity while it speaks, 0 once its echo has come through. */
     let voiceEndedAt = 0
-    /** Words at the start of this sentence that were the app's own, or have been acted on. */
-    let dealtWith = 0
+    /** When the first words of this sentence came in. */
+    let firstAt = 0
+    let lastAt = 0
     /** All of this sentence so far. */
     let soFar = ''
+    /** Its beginning that was the app's own voice, or has been acted on. */
+    let dealt = ''
+    /** Its beginning that meant nothing to the app: people talking nearby, before the rider spoke. */
+    let passed = ''
+    let pausedAt = 0
+    /** The last error was about the network. */
+    let offline = false
     let resumeTimer: ReturnType<typeof setTimeout> | undefined
     /** Until then the rider is taken to be talking over the voice. */
     let talkingUntil = 0
@@ -522,77 +547,102 @@ export function useVoiceControl(onHeard: Overhears): { hears: boolean; speaks: b
       resumeTimer = setTimeout(resumeReading, ms)
     }
 
-    /** The first of these that means something to the app is obeyed. */
-    const act = (alternatives: string[]) => alternatives.some((text) => text !== '' && handler.current(text))
+    /** Obeys the first of these that means something to the app. */
+    function act(said: string[]) {
+      const ways = [...new Set(said)].filter(Boolean)
+      return (ways.length > 1 && ways.some((text) => handler.current(text, true))) || ways.some((text) => handler.current(text, false))
+    }
 
     /** Acts on what was heard so far once nothing is added to it, without waiting for the phone to call it final. */
-    let settling: { text: string; timer: ReturnType<typeof setTimeout> } | null = null
+    let settling: { said: string[]; timer: ReturnType<typeof setTimeout>; done: boolean } | null = null
     function unsettle() {
       clearTimeout(settling?.timer)
       settling = null
     }
-    function settle(text: string) {
-      if (settling?.text === text) return
+    function settle(ways: string[]) {
+      const said = ways.filter(Boolean)
+      if (said.length === 0 || settling?.said.join('|') === said.join('|')) return
       unsettle()
-      const words = countWords(soFar)
-      const timer = setTimeout(() => {
-        if (!active || stoppedAt || !act([text])) return
-        // Heard again when it is called final, perhaps with more after it.
-        dealtWith = words
-        talkingUntil = 0
-        resumeAfter(RESUME_MS)
-      }, settleMs(text) + SETTLE_EXTRA_MS)
-      settling = { text, timer }
+      const sentence = soFar
+      const mine = {
+        said,
+        done: false,
+        timer: setTimeout(() => {
+          mine.done = true
+          if (!active || stoppedAt) return
+          if (!act(said)) return void (passed = sentence)
+          // Heard again when it is called final, perhaps with more after it.
+          dealt = sentence
+          passed = ''
+          talkingUntil = 0
+          resumeAfter(RESUME_MS)
+        }, Math.min(...said.map(settleMs)) + SETTLE_EXTRA_MS),
+      }
+      settling = mine
     }
+
+    const echoing = () => voiceEndedAt > 0 && Date.now() < voiceEndedAt + ECHO_LATE_MS
 
     function newSentence() {
       unsettle()
-      soFar = ''
-      dealtWith = voiceEndedAt = 0
+      soFar = dealt = passed = ''
       sentenceSince = Date.now()
-      overVoice = speaking
+      // The rest of what the app said may come as a sentence of its own.
+      overVoice = speaking || echoing()
     }
+
+    /** What is new in this sentence, and what is new since people nearby were talking. */
+    const added = (text: string) => [...wordsAfter(text, dealt), ...(passed ? wordsAfter(text, passed) : [])]
 
     /** Words heard while the app speaks. As in lib/speech.ts. */
     function heardOverVoice(alternatives: string[], final: boolean) {
       const own = justRead(sentenceSince)
-      const words = riderWords(dropWords(alternatives[0], dealtWith), own)
       if (overhear) {
+        const words = riderWords(alternatives[0], own)
         // Without the app's own words nothing is left of a plain "có": then it is asked for after the tone.
         const sure = words.text !== '' && overhear.isAnswer(words.text)
         if (final && (sure || overhear.isAnswer(alternatives[0]))) overhear.answer({ text: sure ? words.text : alternatives[0], sure })
         return
       }
       if (held) return
+      const words = added(alternatives[0]).map((text) => riderWords(text, own))
+      const asks = words.some((w) => interrupts(w, true))
       const talking = Date.now() < talkingUntil
-      if (!talking && !interrupts(words, stoppedInVain === current)) return
+      if (!talking && !asks && !words.some((w) => interrupts(w, stoppedInVain === current))) return
+      if (!paused) pausedAt = Date.now()
+      else if (!asks && Date.now() - pausedAt > MAX_PAUSE_MS) {
+        // People talking nearby: what the app has to say matters more.
+        passed = soFar
+        talkingUntil = 0
+        clearTimeout(resumeTimer)
+        return resumeReading()
+      }
       pauseReading()
       talkingUntil = final ? 0 : Date.now() + TALKING_MS
       resumeAfter(final ? RESUME_MS : TALKING_MS)
-      if (final) act(alternatives.map((text) => riderWords(dropWords(text, dealtWith), own).text))
-      else if (words.text) settle(words.text)
+      if (final) act(alternatives.flatMap((text) => added(text).map((left) => riderWords(left, own).text)))
+      else settle(words.map((w) => w.text))
     }
 
-    /** Words heard after the app has spoken, or without it. */
+    /** What the rider said after the app has spoken, or without it. */
     function heardAlone(alternatives: string[], final: boolean) {
       const own = overVoice ? justRead(sentenceSince) : ''
-      const said = alternatives.map((text) =>
-        // Its echo may still be coming through.
-        voiceEndedAt ? riderWords(dropWords(text, dealtWith), own).text : dropWords(text, Math.max(dealtWith, echoLength(text, own))),
-      )
+      const said = alternatives.flatMap((text) => added(text).map((left) => (overVoice ? withoutEcho(left, own, firstAt >= voiceEndedAt) : left)))
       if (final) act(said)
-      else if (said[0]) settle(said[0])
+      else settle(said)
     }
 
-    /** The voice has ended and its echo has come through: whatever is added from here on is the rider's. */
+    /** From here on everything that is added is the rider's. */
     function echoOver() {
+      if (overVoice && soFar) {
+        const [left = ''] = wordsAfter(soFar, dealt)
+        dealt = wordsBefore(soFar, withoutEcho(left, justRead(sentenceSince), firstAt >= voiceEndedAt))
+      }
       voiceEndedAt = 0
-      if (!soFar) return
-      const left = dropWords(soFar, dealtWith)
-      const words = riderWords(left, justRead(sentenceSince))
-      if (words.echo) dealtWith = countWords(soFar) - countWords(words.text)
-      heardAlone([soFar], false)
+      overVoice = false
     }
+
+    const idleState = (): VoiceControlState => (retryMs === 0 ? 'listening' : offline ? 'offline' : 'off')
 
     function giveUp() {
       if (over) return
@@ -605,11 +655,14 @@ export function useVoiceControl(onHeard: Overhears): { hears: boolean; speaks: b
         const alternatives = all.map((text) => text.trim()).filter(Boolean)
         if (!active || stoppedAt || alternatives.length === 0) return
         retryMs = refusals = 0
+        offline = false
+        lastAt = Date.now()
+        if (!soFar) firstAt = lastAt
         soFar = alternatives[0]
         if (speaking) {
           overVoice = true
           heardOverVoice(alternatives, final)
-        } else if (final || !voiceEndedAt) heardAlone(alternatives, final)
+        } else if (final || !voiceEndedAt || lastAt - voiceEndedAt >= ECHO_LAG_MS) heardAlone(alternatives, final)
         if (final) newSentence()
       },
       onError(code) {
@@ -619,17 +672,23 @@ export function useVoiceControl(onHeard: Overhears): { hears: boolean; speaks: b
         else {
           // Offline, or another app has the microphone, such as a phone call.
           retryMs = Math.min(retryMs * 2 || 2000, 30_000)
-          if (code === 'network' || code === 'language-not-supported') setState('offline')
+          offline = code === 'network' || code === 'language-not-supported'
+          // Not over what is being read: it is shown, and said, once that has ended.
+          if (!speaking) setState(idleState())
           // Also what a phone without Vietnamese on it says when it is offline: only believed while our server answers.
           if (code === 'language-not-supported') api('/api/live').then(() => ++refusals >= MAX_REFUSALS && giveUp(), () => {})
         }
       },
       onEnd() {
+        // It gave up without calling the last words final.
+        const left = settling && !settling.done ? settling.said : []
         active = false
+        voiceEndedAt = 0
         newSentence()
         overVoice = false
         stoppedAt = talkingUntil = 0
         nextTry = Date.now() + Math.max(retryMs, 100)
+        act(left)
       },
     }
     ear = mine
@@ -653,21 +712,21 @@ export function useVoiceControl(onHeard: Overhears): { hears: boolean; speaks: b
         active = running = true
         startedAt = listeningSince = sentenceSince = Date.now()
         // `continuous` also keeps the phone from beeping at every start.
-        ExpoSpeechRecognitionModule.start({ lang: 'vi-VN', interimResults: true, continuous: true, maxAlternatives: 5, contextualStrings: EXPECTED_PHRASES })
-        setState(retryMs === 0 ? 'listening' : 'offline')
+        ExpoSpeechRecognitionModule.start({ lang: 'vi-VN', interimResults: true, continuous: true, maxAlternatives: 3, contextualStrings: EXPECTED_PHRASES })
+        if (!speaking) setState(idleState())
       } else if (active && !stoppedAt && retryMs > 0 && Date.now() - startedAt > 5000) {
         // The phone accepted it this time, although nobody has said anything yet.
         retryMs = refusals = 0
-        setState('listening')
-      }
+      } else if (active && !stoppedAt && !speaking && Date.now() - Math.max(startedAt + SESSION_MS - QUIET_MS, lastAt, voiceEndedAt) > QUIET_MS) stop()
       // The microphone stays on after a sentence: closing it for a moment would miss the start of the answer.
       if (active && speaking) {
         overVoice = true
         voiceEndedAt = Infinity
       } else if (voiceEndedAt === Infinity) voiceEndedAt = Date.now()
-      else if (voiceEndedAt && Date.now() - voiceEndedAt >= ECHO_LAG_MS) echoOver()
+      else if (voiceEndedAt && !echoing()) echoOver()
+      else if (voiceEndedAt && soFar && Date.now() - voiceEndedAt >= ECHO_LAG_MS) heardAlone([soFar], false)
       if (speaking) setState('speaking')
-      else if (active && !stoppedAt) setState(retryMs === 0 ? 'listening' : 'offline')
+      else if (active && !stoppedAt) setState(idleState())
     }
     const end = () => {
       if (active && !stoppedAt) stop()

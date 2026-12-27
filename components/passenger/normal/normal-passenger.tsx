@@ -358,7 +358,7 @@ export function NormalPassenger({ routes, start, name, hasTraffic }: { routes: B
       <PreloadMap />
       <header className="sticky top-0 z-[1100] border-b bg-white/95 backdrop-blur">
         <div className="flex items-center justify-between gap-3 px-4 py-3 max-[359px]:gap-1 max-[359px]:px-3">
-          <Link href="/" aria-label="SmartBus – trang giới thiệu" className="flex items-center gap-2.5">
+          <Link href="/" aria-label="SmartBus – trang giới thiệu" className="flex shrink-0 items-center gap-2.5">
             <Logo className="h-11" />
             {/* The header holds three controls; on narrow phones the logo alone names the app. */}
             <div className="hidden leading-tight min-[430px]:block">
