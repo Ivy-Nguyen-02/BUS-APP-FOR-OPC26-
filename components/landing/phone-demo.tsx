@@ -40,6 +40,7 @@ export function PhoneDemo() {
                 width={640}
                 height={1385}
                 preload={i === 0}
+                fetchPriority={i === 0 ? undefined : 'low'}
                 className={cn('absolute inset-0 size-full object-cover object-top transition-opacity duration-500 motion-reduce:transition-none', i === index ? 'opacity-100' : 'opacity-0')}
               />
             ))}

@@ -62,6 +62,11 @@ export type HeardCommand =
 const ASKS_THE_WAY = /^(?:(?:dạ|à|ờ|ừ|hãy)\s+)*(?:(?:cho\s+)?(?:tôi|mình|em|con|cháu)\s+(?:muốn|cần)\s+(?:đi|đến|tới|ra)|cho\s+(?:tôi|mình|em|con|cháu)\s+(?:đi|đến|tới|ra)|(?:dẫn|chỉ|tìm)\s+đường)\s+\S/u
 const MENTIONS_A_PLACE = /^(?:đi|đến|tới)\s+\S+\s+\S/u
 
+/** Answers and fillers that name no place, even right after the app asked for one. */
+const NO_PLACE = new Set('khong da vang u um uh a alo lo o oi co roi ok oke duoc dau ca gi het di den toi chua biet nhe nha thoi cai nay do kia cu noi ban minh muon nghe huy bo qua'.split(' '))
+/** "Đừng gọi người thân", "hôm qua tôi gọi người nhà rồi". */
+const NO_CALL = /\b(khong|dung|khoi|chua|hom qua|luc nay|vua|roi)\b/
+
 /**
  * The same commands, for a microphone that also hears people nearby and the street. Long sentences, and words that only
  * happen to be in a sentence, are left alone. `asked` is true just after the app asked where to go: then a name alone will do.
@@ -76,6 +81,7 @@ export function interpretHeard(spoken: string, asked: boolean): HeardCommand | n
   switch (command.kind) {
     case 'go': {
       const said = spoken.normalize('NFC').toLowerCase().trim()
+      if (text.split(' ').every((word) => NO_PLACE.has(word))) return null
       const sure = asked || ASKS_THE_WAY.test(said)
       if (!sure && !MENTIONS_A_PLACE.test(said)) return null
       return { kind: 'go', place: command.place.replace(/\s+(nhé|nha|nhe|ạ|với|giúp mình|giúp tôi)[.!]?$/iu, ''), sure }
@@ -83,7 +89,7 @@ export function interpretHeard(spoken: string, asked: boolean): HeardCommand | n
     case 'home':
       return words <= 4 || /^(cho|dan duong|chi duong|tim duong|toi muon|minh muon) /.test(text) ? command : null
     case 'call':
-      return words <= 8 && /\bgoi\b.*\b(nguoi than|nguoi nha)\b/.test(text) ? command : null
+      return words <= 8 && /\bgoi\b.*\b(nguoi than|nguoi nha)\b/.test(text) && !NO_CALL.test(text) ? command : null
     case 'thanks':
       return asked || /smart/.test(text) ? command : null
     case 'arrivals':

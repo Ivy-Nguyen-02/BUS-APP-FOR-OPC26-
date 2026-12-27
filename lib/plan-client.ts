@@ -25,13 +25,17 @@ function withoutWalkDistance(trip: Trip): Trip {
 
 const fromHere = (trip: Trip, origin: Origin) => (origin.source === 'gps' ? withoutWalkDistance(trip) : trip)
 
-type Request = (path: string) => Promise<Response>
+type Request = (path: string, init?: { method: string; headers: Record<string, string>; body: string }) => Promise<Response>
+
+/** Asked in the body: the address of a request is kept in logs, and this says where the rider is and wants to go. */
+const askPlan = (request: Request, from: LatLng, to: Record<string, string>) =>
+  request('/api/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ from: from.join(','), ...to }) })
 
 /** The trip to a place by name or address, asked with `request`. `sure` is false when the words may not have been meant for the app. Offline it falls back to the trips kept in the app. */
 export async function findTripTo(request: Request, place: string, origin: Origin, sure = true): Promise<TripAnswer> {
   const name = place.trim()
   try {
-    const res = await request(`/api/plan?from=${origin.position.join(',')}&toq=${encodeURIComponent(name)}&sure=${sure ? 1 : 0}`)
+    const res = await askPlan(request, origin.position, { toq: name, sure: sure ? '1' : '0' })
     if (res.ok) return answer((await res.json()) as PlanResult)
     if (res.status !== 404) throw new Error(String(res.status))
   } catch {
@@ -53,7 +57,7 @@ export async function tripFromHere(request: Request, trip: Trip, origin: Origin)
     const stop = await request(`/api/stops/${encodeURIComponent(end.toStopId)}`)
     if (!stop.ok) throw new Error(String(stop.status))
     const { position } = (await stop.json()) as StationData
-    const res = await request(`/api/plan?from=${origin.position.join(',')}&to=${position.join(',')}&toName=${encodeURIComponent(end.toStopName ?? trip.destination)}`)
+    const res = await askPlan(request, origin.position, { to: position.join(','), toName: end.toStopName ?? trip.destination })
     if (!res.ok) throw new Error(String(res.status))
     const found = answer((await res.json()) as PlanResult)
     return found.trip ? { trip: { ...found.trip, id: trip.id, name: trip.name } } : found

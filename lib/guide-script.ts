@@ -114,7 +114,7 @@ export const SAY = {
   walkLast: (meters: number, street: string | null, stop: string) => `Đi thẳng ${walkMeters(meters)}${street ? ` theo ${streetName(street)}` : ''} là tới ${atStop(stop)}.`,
   walkSoon: (meters: number, turn: Turn) => `Còn ${walkMeters(meters)} nữa thì ${TURN[turn]}.`,
   walkTurn: (turn: Turn, street: string | null) => `${cap(TURN[turn])}${street ? ` vào ${streetName(street)}` : ''}`,
-  walkBackwards: 'Bạn đang đi ngược hướng, quay lại nhé.',
+  walkBackwards: 'Bạn đang đi ngược hướng, quay đầu lại nhé.',
   walkOffRoute: 'Bạn đi lệch đường rồi, mình chỉ lại nhé.',
   /** When it is not known which way the rider faces. */
   walkUnsure: 'Nếu bạn đi ngược hướng, mình sẽ báo.',

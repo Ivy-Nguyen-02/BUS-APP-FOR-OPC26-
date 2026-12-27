@@ -5,7 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
-  expo-speech-recognition@58.2.0: df8952d143ca13fd352507e345b323a418101c11a2a1b683af8bf1a84bd821e3
+  expo-speech-recognition@58.2.0: 0e234eaf7dd654f84f2e522d76f4932dbfc0bf462ec0a45a266bb851a6296147
 
 importers:
 
@@ -55,7 +55,7 @@ importers:
         version: 58.0.4(expo@58.1.5)
       expo-speech-recognition:
         specifier: ^58.2.0
-        version: 58.2.0(patch_hash=df8952d143ca13fd352507e345b323a418101c11a2a1b683af8bf1a84bd821e3)(expo@58.1.5)(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+        version: 58.2.0(patch_hash=0e234eaf7dd654f84f2e522d76f4932dbfc0bf462ec0a45a266bb851a6296147)(expo@58.1.5)(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       expo-splash-screen:
         specifier: ~58.0.16
         version: 58.0.16(expo@58.1.5)(supports-color@8.1.1)(typescript@6.0.3)
@@ -4018,7 +4018,7 @@ snapshots:
 
   expo-server@58.1.2: {}
 
-  expo-speech-recognition@58.2.0(patch_hash=df8952d143ca13fd352507e345b323a418101c11a2a1b683af8bf1a84bd821e3)(expo@58.1.5)(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0):
+  expo-speech-recognition@58.2.0(patch_hash=0e234eaf7dd654f84f2e522d76f4932dbfc0bf462ec0a45a266bb851a6296147)(expo@58.1.5)(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0):
     dependencies:
       expo: 58.1.5(@babel/core@7.29.21(supports-color@8.1.1))(@expo/dom-webview@58.0.2)(react-native-webview@14.0.1(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3)
       react: 19.3.0

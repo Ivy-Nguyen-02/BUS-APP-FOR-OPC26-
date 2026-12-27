@@ -8,8 +8,16 @@ import { planTrip, searchPlaces } from '@/lib/server/planner'
  *   &to=<lat>,<lng>&toName=…     a place picked from /api/places, or &toq=<tên nơi đến, địa chỉ> to look it up
  *   &sure=1|0                    the place was said, not typed; 0 when it may not have been said to the app: take only a name that is all there
  */
-export async function GET(request: NextRequest) {
-  const params = request.nextUrl.searchParams
+export const GET = (request: NextRequest) => plan(request.nextUrl.searchParams)
+
+/** The same, asked for by voice: where the rider is and what they said stay out of the address, and so out of logs. */
+export async function POST(request: NextRequest) {
+  const asked: unknown = await request.json().catch(() => null)
+  if (typeof asked !== 'object' || asked === null) return Response.json({ error: 'Give the trip as JSON' }, { status: 400 })
+  return plan(new URLSearchParams(Object.entries(asked).map(([name, value]) => [name, String(value)])))
+}
+
+async function plan(params: URLSearchParams) {
   const fromPoint = parsePoint(params.get('from'))
   const from = await resolve(params.get('fromq'), fromPoint, params.get('fromName') ?? 'Vị trí của bạn', undefined)
   if (!from) return Response.json({ error: 'Không tìm thấy điểm đi. Hãy chọn một nơi trong danh sách gợi ý.' }, { status: 404 })

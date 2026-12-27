@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { ECHO_MS, RESUME_MS, TALKING_MS, interrupts, riderWords, settleMs } from './barge-in'
+import { ECHO_MS, MAX_PAUSE_MS, RESUME_MS, TALKING_MS, interrupts, riderWords, settleMs } from './barge-in'
 import { SAY } from './guide-script'
 import { SPEECH_RATES, type SpeechRate } from './speech-text'
 import { holdNativeMic, nativeMic } from './native-mic'
@@ -10,7 +10,7 @@ import { WARM_MS, WARM_PATH, clipPath, toClips } from './voice-clips'
 
 export * from './speech-text'
 
-let lastMessage = ''
+let lastMessage = { text: '', personal: false }
 let rate = 0.95
 
 // What is being said, for a screen reader when the browser has no sound. It is never shown on screen.
@@ -93,7 +93,7 @@ export const awaitsPlace = () => Date.now() < askedUntil
 export function speak(text: string, { onEnd, remember = true, personal = false, asks }: SpeakOptions = {}) {
   silence()
   const id = ++current
-  if (remember) lastMessage = text
+  if (remember) lastMessage = { text, personal }
   setCaption(text)
   askedUntil = asks ? Infinity : 0
   if (!canSpeak()) {
@@ -116,7 +116,7 @@ function startAnswerTime() {
 }
 
 export function repeatLastMessage() {
-  speak(lastMessage || SAY.help)
+  speak(lastMessage.text || SAY.help, { personal: lastMessage.personal })
 }
 
 export function stopSpeaking() {
@@ -419,7 +419,9 @@ async function readClips(clips: string[], id: number, personal: boolean) {
     read.push(entry)
     const played = await playClip(ready, id)
     entry.endedAt = Date.now()
-    if (!played || id !== current) return
+    if (id !== current) return
+    // The browser gives out no sound, before the first touch or after a call: a screen reader gets the words instead.
+    if (!played) return setMute(true)
     setMute(false)
   }
 }
@@ -558,6 +560,7 @@ export function useVoiceControl(enabled: boolean, onHeard: (text: string) => voi
     let resumeTimer: ReturnType<typeof setTimeout> | undefined
     /** Until then the rider is taken to be talking over the voice. */
     let talkingUntil = 0
+    let pausedAt = 0
     /** When this session began, or last heard something. */
     let lastSign = 0
     /** Times in a row that it ended because the microphone was taken away. */
@@ -587,7 +590,8 @@ export function useVoiceControl(enabled: boolean, onHeard: (text: string) => voi
         // The recogniser would report the same words again as final.
         if (isSafari) spent = true
         else end()
-        if (!speaking) handler.current(text)
+        // Also when the app has begun to speak since: the rider was first.
+        handler.current(text)
       }, settleMs(text) + (isSafari ? END_MS : 0))
       settling = { text, timer }
     }
@@ -615,6 +619,13 @@ export function useVoiceControl(enabled: boolean, onHeard: (text: string) => voi
       const words = riderWords(heard, justRead())
       const talking = Date.now() < talkingUntil
       if (!talking && !interrupts(words, stoppedInVain === current)) return
+      if (!paused) pausedAt = Date.now()
+      else if (Date.now() - pausedAt > MAX_PAUSE_MS && !interrupts(words, true)) {
+        // People talking nearby: what the app has to say matters more.
+        talkingUntil = 0
+        clearTimeout(resumeTimer)
+        return resumeReading()
+      }
       pauseReading()
       talkingUntil = final ? 0 : Date.now() + TALKING_MS
       resumeAfter(final ? RESUME_MS : TALKING_MS)
@@ -667,7 +678,8 @@ export function useVoiceControl(enabled: boolean, onHeard: (text: string) => voi
           setState('denied')
         } else if (error === 'network') {
           retryMs = Math.min(retryMs * 2 || 2000, 30_000)
-          setState('offline')
+          // Not over what is being read: it is shown, and said, once that has ended.
+          if (!speaking) setState('offline')
         }
       }
       mine.onend = () => {
@@ -677,7 +689,7 @@ export function useVoiceControl(enabled: boolean, onHeard: (text: string) => voi
         unsettle()
         session = null
         micOpen = false
-        if (left && !speaking) handler.current(left)
+        if (left) handler.current(left)
         nextTry = Date.now() + Math.max(retryMs, 300)
         // The microphone was unplugged: look for it again.
         if (hadMic && !nativeMic()) {
@@ -694,7 +706,7 @@ export function useVoiceControl(enabled: boolean, onHeard: (text: string) => voi
       try {
         startListening(mine)
         micOpen = true
-        setState(retryMs === 0 || micFailures > 0 ? 'listening' : 'offline')
+        if (!speaking) setState(retryMs === 0 || micFailures > 0 ? 'listening' : 'offline')
       } catch {
         session = null
         nextTry = Date.now() + 1000

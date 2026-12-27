@@ -1,8 +1,11 @@
 import { createContext, useContext, useEffect, useRef, type RefObject } from 'react'
 import type { VoiceControlState } from '~/lib/speech'
 
-/** Uses what was heard on the open screen. False leaves it to the commands that work everywhere. */
-export type HeardHandler = (text: string) => boolean
+/**
+ * Uses what was heard on the open screen. False leaves it to the commands that work everywhere. With `certain` it takes only
+ * what fits: the recogniser may have heard it in another way that does.
+ */
+export type HeardHandler = (text: string, certain?: boolean) => boolean
 
 type VoiceInput = {
   state: VoiceControlState
@@ -33,7 +36,7 @@ export function useHeard(handler: HeardHandler) {
     latest.current = handler
   })
   useEffect(() => {
-    const mine: HeardHandler = (text) => latest.current(text)
+    const mine: HeardHandler = (text, certain) => latest.current(text, certain)
     screen.current = mine
     return () => {
       if (screen.current === mine) screen.current = null

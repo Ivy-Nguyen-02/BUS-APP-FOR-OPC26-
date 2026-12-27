@@ -77,13 +77,13 @@ export function ArrivalsView({ picked, onPick, onFollow, onBack }: { /** The nam
   const whichWay = useRef<{ buses: PlaceArrival[]; until: number } | null>(null)
 
   // The number or name of a stop; after that, "xe số 50" or just the number follows that bus.
-  useHeard((text) => {
+  useHeard((text, certain) => {
     const heard = interpretHeard(text, false)?.kind
     if (choosing) {
       if (heard === 'arrivals') speak(listSpeech())
       else {
         const choice = interpretChoice(text, choices.map((p) => p.name))
-        if (choice === null) return false
+        if (choice === null || (certain && choice === 'unknown')) return false
         if (choice === 'unknown') speak(SAY.stopUnknown(choices.length), { remember: false })
         else onPick(choices[choice].name)
       }
@@ -109,7 +109,7 @@ export function ArrivalsView({ picked, onPick, onFollow, onBack }: { /** The nam
       whichWay.current = { buses, until: Date.now() + WAY_MS }
       speak(SAY.whichWay(buses[0].route, buses.map((a) => a.headsign)), { remember: false })
     } else if (buses.length === 1) follow(buses[0])
-    else if (said?.kind === 'not-here' && loaded && /(?:^|\s)(?:xe|tuyến|số)\s/iu.test(text.normalize('NFC'))) speak(SAY.busNotHere(said.said), { remember: false })
+    else if (said?.kind === 'not-here' && !certain && loaded && /(?:^|\s)(?:xe|tuyến|số)\s/iu.test(text.normalize('NFC'))) speak(SAY.busNotHere(said.said), { remember: false })
     else if (said?.kind === 'next' || heard === 'arrivals') speak(listSpeech())
     else return false
     return true

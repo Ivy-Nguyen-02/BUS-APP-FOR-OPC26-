@@ -349,7 +349,7 @@ function ArrivalCard({ arrival, lead, entry, sent, counted, onBoard, onCancel }:
         arrival.status === 'at-stop' ? 'border-emerald-400' : live ? 'border-amber-400' : 'border-white/10',
       )}
     >
-      <div className={cn('flex items-center gap-3 sm:gap-4', !lead && 'min-w-0 sm:flex-1')}>
+      <div className={cn('flex items-center gap-3 max-[389px]:flex-wrap sm:gap-4', !lead && 'min-w-0 sm:flex-1')}>
         <span
           className={cn(
             'flex shrink-0 items-center justify-center rounded-2xl bg-amber-400 font-extrabold text-slate-950 tabular-nums',
@@ -367,7 +367,7 @@ function ArrivalCard({ arrival, lead, entry, sent, counted, onBoard, onCancel }:
         </div>
         <p
           className={cn(
-            'shrink-0 text-right font-extrabold tabular-nums',
+            'shrink-0 text-right font-extrabold tabular-nums max-[389px]:w-full max-[389px]:text-left',
             lead ? 'text-2xl sm:text-5xl lg:text-3xl xl:text-5xl' : 'text-2xl lg:text-xl xl:text-2xl',
             arrival.status === 'at-stop' ? 'text-emerald-400' : live ? 'text-amber-300' : 'text-white',
           )}

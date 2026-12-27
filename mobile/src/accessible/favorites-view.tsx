@@ -29,9 +29,9 @@ export function FavoritesView({ onSelect, onBack }: { onSelect: (trip: Trip) => 
     })
   }
 
-  useHeard((text) => {
+  useHeard((text, certain) => {
     const choice = interpretChoice(text, trips.map((t) => t.name))
-    if (choice === null) return false
+    if (choice === null || (certain && choice === 'unknown')) return false
     if (choice === 'unknown') speak(SAY.favoriteUnknown(trips.length), { remember: false })
     else onSelect(trips[choice])
     return true

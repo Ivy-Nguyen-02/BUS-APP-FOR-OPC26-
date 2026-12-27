@@ -32,6 +32,11 @@ const nextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), geolocation=(self)' },
         ],
       },
+      // Pictures keep their names when they change, so a browser asks again after a day.
+      ...['/gioi-thieu/:path*', '/logo.webp', '/icon-32x32.png', '/icon-192x192.png', '/apple-icon.png'].map((source) => ({
+        source,
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
+      })),
       // Not linked from anywhere public, and kept out of search engines. Not named in a robots.txt, which anyone can read.
       { source: '/admin/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
     ]

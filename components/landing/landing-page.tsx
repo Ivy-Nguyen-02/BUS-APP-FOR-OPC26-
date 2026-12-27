@@ -54,8 +54,8 @@ export function LandingPage({ stats }: { stats: { routes: number; stops: number 
     <div className="flex min-h-dvh flex-col bg-white">
       <A11yEntry />
       <header className="sticky top-0 z-50 border-b bg-white/95 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-5 py-3">
-          <Link href="/" className="flex items-center gap-2.5" aria-label="SmartBus – trang giới thiệu">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-5 py-3 max-[359px]:px-4">
+          <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="SmartBus – trang giới thiệu">
             <Logo className="h-11" />
             <span className="hidden text-lg font-extrabold tracking-tight min-[430px]:block">SmartBus</span>
           </Link>
@@ -70,7 +70,7 @@ export function LandingPage({ stats }: { stats: { routes: number; stops: number 
               href="/dang-nhap"
               className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-passenger px-4 text-sm font-semibold text-passenger-foreground hover:bg-passenger/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-passenger focus-visible:ring-offset-2"
             >
-              <LogIn className="size-4" aria-hidden="true" />
+              <LogIn className="size-4 max-[359px]:hidden" aria-hidden="true" />
               Đăng nhập
             </Link>
           </div>
