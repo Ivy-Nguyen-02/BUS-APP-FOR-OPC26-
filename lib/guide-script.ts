@@ -45,8 +45,6 @@ export const SAY = {
   welcomeOpen: (hears: boolean, now = new Date()) =>
     `${greeting(now.getHours())}! Mình là SmartBus. ${hears ? 'Mình đang nghe, bạn cứ nói, không cần bấm nút. Cần hướng dẫn thì nói: trợ giúp. Bạn muốn đi đâu?' : 'Trình duyệt này không cho mình nghe bạn nói, nên bạn dùng sáu nút lớn trên màn hình nhé. Cần hướng dẫn thì bấm nút ở hàng thứ ba, bên trái.'}`,
   helpOpen: `${HELP_OPEN} Muốn mình ngừng đọc, bạn cứ nói chen vào, hoặc chạm nút dài ở dưới cùng. ${BUTTONS}`,
-  /** Where the app notices a voice while it speaks, but understands nothing until it has stopped. */
-  helpOpenTone: `${HELP_OPEN} Muốn mình ngừng đọc, bạn lên tiếng, đợi tiếng bíp rồi nói. ${BUTTONS}`,
   /** Where the app is deaf while it speaks. */
   helpOpenTouch: `${HELP_OPEN} Muốn mình ngừng đọc, bạn chạm nút dài ở dưới cùng. ${BUTTONS}`,
   whereToOpen: 'Mình nghe đây. Bạn muốn đi đâu?',
