@@ -7,7 +7,7 @@ export type AssistanceStatus = 'pending' | 'acknowledged' | 'cancelled' | 'expir
 /** Where the rider waits, and for which bus. `missed` counts the buses that left without them. */
 export type Pickup = { stopId: string; route: string; missed: number }
 /** The help request, for the voice commands of the trip. */
-export type HelpControls = { ask: () => void; cancel: () => void }
+export type HelpControls = { ask: (quiet?: boolean) => void; cancel: (quiet?: boolean) => void }
 type Api = (path: string, init?: RequestInit) => Promise<Response>
 
 const POLL_MS = 4000
@@ -199,14 +199,16 @@ export function useAssistance({ pickup, stored: [request, setRequest], api, spea
   /** A request is on its way, or about to go by itself: there is nothing for the rider to press. */
   const asking = !active && (sending || (pickup !== null && settled !== `${stopId}|${route}`))
 
-  function ask() {
+  /** `quiet` when something else is said about it. */
+  function ask(quiet = false) {
     declined.current = ''
     retries.current = 0
-    if (!active || !request) return void send('rider')
+    if (!active || !request) return void send(quiet ? 'renew' : 'rider')
+    if (quiet) return
     speak(status === 'acknowledged' ? SAY.helpAccepted(request.routeNumber, request.stopName) : SAY.helpSent(request.routeNumber))
   }
 
-  async function cancel() {
+  async function cancel(quiet = false) {
     const mine = latest.current
     declined.current = `${stopId}|${route}`
     setSettled(declined.current)
@@ -219,7 +221,7 @@ export function useAssistance({ pickup, stored: [request, setRequest], api, spea
       if (latest.current?.id === mine.id) store(null)
     }
     setError(null)
-    speak(SAY.helpCancelled)
+    if (!quiet) speak(SAY.helpCancelled)
   }
 
   return { active, asking, status, error, ask, cancel }

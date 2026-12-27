@@ -24,7 +24,7 @@ export function AssistanceRequest({ pickup, onNews, controls }: Props) {
   const { active, asking, status, error, ask, cancel } = useAssistance({ pickup, stored, api, speak, onNews })
 
   useEffect(() => {
-    controls.current = pickup ? { ask, cancel: () => void cancel() } : null
+    controls.current = pickup ? { ask, cancel: (quiet) => void cancel(quiet) } : null
     return () => {
       controls.current = null
     }
@@ -34,7 +34,7 @@ export function AssistanceRequest({ pickup, onNews, controls }: Props) {
   if (!active && !asking) {
     return (
       <View style={{ gap: 8 }}>
-        <BigRow bg={C.orange} label="Nhờ tài xế hỗ trợ lên xe" onPress={ask}>
+        <BigRow bg={C.orange} label="Nhờ tài xế hỗ trợ lên xe" onPress={() => ask()}>
           <HandHelping size={46} strokeWidth={2.4} color={C.white} />
           <T size={22} weight={800} color={C.white} style={{ flex: 1 }}>
             Nhờ tài xế hỗ trợ lên xe

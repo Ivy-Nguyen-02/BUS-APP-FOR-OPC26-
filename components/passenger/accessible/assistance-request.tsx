@@ -24,7 +24,7 @@ export function AssistanceRequest({ pickup, onNews, controls }: Props) {
   const { active, asking, status, error, ask, cancel } = useAssistance({ pickup, stored, api, speak, onNews })
 
   useEffect(() => {
-    controls.current = pickup ? { ask, cancel: () => void cancel() } : null
+    controls.current = pickup ? { ask, cancel: (quiet) => void cancel(quiet) } : null
     return () => {
       controls.current = null
     }
@@ -44,7 +44,7 @@ export function AssistanceRequest({ pickup, onNews, controls }: Props) {
       <div className="flex flex-col gap-2">
         <button
           type="button"
-          onClick={ask}
+          onClick={() => ask()}
           className="flex w-full items-center gap-4 rounded-3xl border-4 border-foreground bg-a11y-orange p-4 text-left text-foreground focus-visible:outline-none focus-visible:ring-8 focus-visible:ring-foreground/30"
         >
           <HandHelping className="size-12 shrink-0" strokeWidth={2.4} aria-hidden="true" />
