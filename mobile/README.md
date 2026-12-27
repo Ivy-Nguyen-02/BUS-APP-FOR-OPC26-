@@ -40,19 +40,19 @@ App dùng theo thứ tự: địa chỉ nhập trong app (**Đổi địa chỉ 
 ## Cấu trúc
 
 - `src/normal/`: bản đồ và bốn tab Khám phá, Tìm đường, Tuyến xe, Yêu thích.
-- `src/accessible/`: chế độ khiếm thị; `journey-guide.tsx` dẫn suốt chuyến đi, `boarding-question.tsx` là hai nút nửa màn hình khi app hỏi có lên xe không.
+- `src/accessible/`: chế độ khiếm thị; `journey-guide.tsx` dẫn suốt chuyến đi.
 - `src/components/account-screen.tsx`: đăng nhập, đăng ký, liên kết CCCD bằng chính trang web, mở trong app và dùng chung phiên đăng nhập. `boarding-pass-dialog.tsx` là mã QR đi xe.
 - `src/lib/`: gọi server, vị trí, giọng nói, lưu trên máy. `theme.ts` là bản hex của các màu trong `app/globals.css`; sửa màu thì sửa cả hai nơi.
 - `modules/trip-clock/`: module Android nhỏ của riêng app, giữ các bộ đếm giờ chạy khi tắt màn hình (React Native dừng chúng khi app không còn trên màn hình). `src/lib/trip-service.ts` bật nó cùng thông báo thường trực của expo-location, chỉ trong lúc theo một chuyến.
-- `@/lib/*` trỏ tới `../lib` của web: dữ liệu tuyến mẫu, mô phỏng giờ xe đến, hội thoại xác nhận lên xe, định dạng lộ trình, hiểu lệnh nói. Chỉ nhập file không dùng API của trình duyệt hay server.
+- `@/lib/*` trỏ tới `../lib` của web: dữ liệu tuyến mẫu, mô phỏng giờ xe đến, định dạng lộ trình, hiểu lệnh nói. Chỉ nhập file không dùng API của trình duyệt hay server.
 
 ## Chế độ khiếm thị
 
 - Lần đầu mở, app nói trước là điện thoại sắp hỏi quyền vị trí rồi micro, vì hai câu hỏi đó của Android không có tiếng nếu không bật TalkBack. Điện thoại đang tắt định vị thì app cũng nói trước khi hiện câu hỏi bật.
 - Ngắt lời được: app đang đọc mà bạn nói thì giọng đọc dừng để nghe; không phải lệnh thì đọc tiếp từ chỗ dừng. Tiếng của chính app lọt vào micro được lọc bỏ (`lib/barge-in.ts`). Tắt màn hình, bật TalkBack, hoặc đang đọc bằng giọng có sẵn của máy thì không ngắt bằng lời được.
 - Quanh đó có nhiều trạm thì app đọc từng trạm kèm khoảng cách để chọn bằng số hoặc bằng cách chạm.
-- Chọn xe xong, app chỉ đường đi bộ tới trạm, tự nhắn tài xế giúp lên xe, báo xe còn mấy phút, rồi hỏi có lên xe không.
-- Tắt màn hình, cất máy vào túi: app vẫn chỉ đường và báo xe. Riêng câu hỏi lên xe thì phải mở màn hình để trả lời, app có nhắc.
+- Chọn xe xong, app chỉ đường đi bộ tới trạm, tự báo tài xế là bạn sẽ lên xe và cần giúp, rồi báo xe còn mấy phút. Chạm nút xanh để huỷ.
+- Tắt màn hình, cất máy vào túi: app vẫn chỉ đường và báo xe.
 - Bật TalkBack thì con trỏ nhảy tới tiêu đề màn hình mới, và giọng của app chờ TalkBack đọc xong tiêu đề.
 
 ## Giới hạn

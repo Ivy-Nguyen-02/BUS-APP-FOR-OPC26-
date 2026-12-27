@@ -2,14 +2,13 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { AppState, View } from 'react-native'
 import { useKeepAwake } from 'expo-keep-awake'
 import { BusFront, CheckCircle2, Footprints, Hand, MapPinCheck, QrCode, Undo2, type LucideIcon } from 'lucide-react-native'
-import { VIBRATE_NO, VIBRATE_YES, interpretHeardAnswer, shouldAsk, startBoardingDialogue, type DialogueStage } from '@/lib/boarding-dialogue'
 import { PASS_OPEN_MS } from '@/lib/boarding-pass'
 import type { LatLng, Trip } from '@/lib/bus-data'
 import { SAY } from '@/lib/guide-script'
 import { distanceMeters } from '@/lib/route-geometry'
 import type { HelpControls, Pickup } from '@/lib/use-assistance'
 import { metersLabel } from '@/lib/plan-format'
-import { cityRide, hasArrived, isCityTrip, lineArrivals, rideStatus, tripDepartureMs, type Arrival } from '@/lib/live-arrivals'
+import { TIME_SCALE, cityRide, hasArrived, isCityTrip, lineArrivals, rideStatus, tripDepartureMs, type Arrival } from '@/lib/live-arrivals'
 import { useWalk } from '@/lib/use-walk'
 import { interpretGuideCommand } from '@/lib/voice-command'
 import { BoardingPassDialog } from '~/components/boarding-pass-dialog'
@@ -17,12 +16,11 @@ import { Button, T } from '~/components/ui'
 import { api } from '~/lib/api'
 import { useBoardingPass } from '~/lib/boarding-pass'
 import { useBoarding, useCityFeeds, useNow, useStations } from '~/lib/hooks'
-import { buzz, dialogueVoice, isSpeaking, speak } from '~/lib/speech'
+import { buzz, isSpeaking, speak } from '~/lib/speech'
 import { C } from '~/lib/theme'
 import { useTripService } from '~/lib/trip-service'
 import { useRiderLocation } from '~/lib/location'
 import { useWalkFix } from '~/lib/walk-fix'
-import { BoardingQuestion } from './boarding-question'
 import { BigRow, Spinner } from './controls'
 import { useHeard, useVoiceInput } from './voice-input'
 
@@ -43,8 +41,20 @@ const watch = (a: Arrival, now: number): Watched => ({ tripKey: a.tripKey, busId
 /** A real bus that disappears this close to its time has most likely called at the stop; earlier, its signal was lost. */
 const isDue = (w: Watched, now: number) => now >= w.dueAt - 60_000
 
-/** Further than this from the stop, a bus pulling in there cannot be boarded: it is not announced or asked about. */
+/** Further than this from the stop, a bus pulling in there cannot be boarded: it is not announced. */
 const TOO_FAR_M = 100
+/** Once a real bus has left, a rider this far from the stop went with it; one still near after CHECK_MS did not. Nobody walks that far in the time. */
+const MOVED_M = 150
+const CHECK_MS = 120_000
+/** Walking pace, in metres per minute, to tell which bus the rider can still reach. */
+const WALK_PACE = 60
+/** Told this late, the driver may not have seen it: such a bus is not taken to have left with the rider. */
+const TOO_LATE_SEC = 30
+/** Seconds until a bus comes, by the clock its minutes are shown in: the simulated one runs faster. */
+const shownSec = (a: Arrival) => a.etaSec * (isCityTrip(a.tripKey) ? 1 : TIME_SCALE)
+/** How often, and after how long, the driver is told again when that failed. */
+const TELL_TRIES = 3
+const TELL_AGAIN_MS = 4000
 
 const askTheWay = (from: LatLng, to: LatLng) => api('/api/walk', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ from, to }) })
 
@@ -71,19 +81,25 @@ export function JourneyGuide({ trip, news, onNewsSaid, onPickup, help }: Props) 
   const legs = trip.legs ?? []
   const [legIndex, setLegIndex] = useState(0)
   const [phase, setPhase] = useState<Phase>({ name: 'waiting' })
-  /** The bus (trip key) the rider told the driver they will board. */
+  /** What to say about boarding a simulated bus, once the code to scan has been announced. */
+  const intro = useRef<string | null>(null)
+  /** The bus (trip key) the rider boards. The driver is told by default, without the rider asking. */
   const [confirmed, setConfirmed] = useState<string | null>(null)
-  /** The buses the rider chose not to take; the guide follows the next one. */
-  const [skipped, setSkipped] = useState<string[]>([])
-  const [question, setQuestion] = useState<{ tripKey: string; stage: DialogueStage } | null>(null)
-  const dialogue = useRef<ReturnType<typeof startBoardingDialogue> | null>(null)
-  /** The buses asked about: each is asked about once. */
-  const askedFor = useRef(new Set<string>())
+  const latestConfirmed = useRef(confirmed)
+  latestConfirmed.current = confirmed
+  /** The bus whose driver knows it. */
+  const [told, setTold] = useState<string | null>(null)
+  /** The bus confirmed by default. The rider has said nothing about it, so it only counts when they are at the stop in time. */
+  const byDefault = useRef<{ tripKey: string; late: boolean } | null>(null)
+  /** The rider called it off, or the driver could not be told: from then on it is up to the rider. */
+  const [declined, setDeclined] = useState(false)
+  /** The real bus that has just left, while the rider's position shows whether they are on it. */
+  const [leaving, setLeaving] = useState<{ busId: string; since: number } | null>(null)
+  /** The rider has been at this stop. */
+  const wasThere = useRef(false)
   const { hears, guiding } = useVoiceInput()
   /** With the screen off the microphone is off too. */
   const listens = () => hears && AppState.currentState === 'active'
-  /** The dialogue has the voice, so the guide's own announcements wait. */
-  const asking = useRef(false)
   const leg = legs[legIndex]
 
   const stationIds = useMemo(() => (leg ? [leg.fromStopId] : []), [leg])
@@ -99,7 +115,7 @@ export function JourneyGuide({ trip, news, onNewsSaid, onPickup, help }: Props) 
   const real = loaded?.real ?? false
   const arrivals = line && leg && phase.name === 'waiting' && !loaded?.pending ? lineArrivals(line, leg.fromStopId, now) : []
   // Real buses can overtake each other, so the one the rider said yes to is followed until it is gone.
-  const arrival: Arrival | undefined = arrivals.find((a) => a.tripKey === confirmed) ?? arrivals.find((a) => !skipped.includes(a.tripKey))
+  const arrival: Arrival | undefined = arrivals.find((a) => a.tripKey === confirmed) ?? arrivals[0]
   const ride = line && phase.name === 'riding' && to > from ? rideStatus(line, from, to, phase.leftAt, now) : undefined
   const toStopId = leg?.toStopId
   const rideIds = useMemo(() => (phase.name === 'riding-real' && toStopId ? [toStopId] : []), [phase.name, toStopId])
@@ -110,10 +126,23 @@ export function JourneyGuide({ trip, news, onNewsSaid, onPickup, help }: Props) 
   /** Said before anything about a simulated bus, so it is never taken for a real one. */
   const label = simulated ? 'Mô phỏng: ' : ''
 
+  const { source, position, locating } = useRiderLocation()
+  const screenOffWorks = useTripService(phase.name !== 'done' && source === 'gps')
+  const { fix, compass } = useWalkFix(phase.name === 'waiting' && source === 'gps')
+  /** What is left of the way on foot, as of the last render. */
+  const walkLeft = useRef<number | null>(null)
+  const stopAt = phase.name === 'waiting' && line && from !== -1 ? line.line.stops[from].position : undefined
+  // Without a way on foot the straight line will do, less what the position may be off by.
+  // Until the first exact position, or when it is lost, the rough one.
+  const at = fix ? fix.position : source === 'gps' ? position : null
+  const metres = at ? (walkLeft.current ?? (stopAt ? distanceMeters(at, stopAt) - (fix?.accuracy ?? 0) : 0)) : 0
+
   // The rider's QR code opens by itself when the bus they said yes to is here. It closes by itself later, because a
   // rider who cannot see it would not know that it covers the buttons.
   const going = arrival !== undefined && confirmed === arrival.tripKey
-  const qr = useBoardingPass(going ? { tripKey: `${leg?.fromStopId}:${arrival.tripKey}`, route: arrival.route, here: hasArrived(arrival) } : null)
+  // On a simulated bus the rider is taken along wherever they are.
+  const farByDefault = real && metres > TOO_FAR_M && confirmed !== null && byDefault.current?.tripKey === confirmed
+  const qr = useBoardingPass(going && !farByDefault ? { tripKey: `${leg?.fromStopId}:${arrival.tripKey}`, route: arrival.route, here: hasArrived(arrival), simulated: !real } : null)
   const qrOpen = qr.open !== null
   const qrSaid = useRef(false)
   useEffect(() => {
@@ -141,42 +170,80 @@ export function JourneyGuide({ trip, news, onNewsSaid, onPickup, help }: Props) 
   const minutesSaid = useRef<number | null>(null)
   /** Routine updates wait for the voice to finish (the trip's steps are read first); urgent ones cut in. True once said. */
   function announce(key: string, text: string, vibration?: number[]) {
-    if (said.current === key || asking.current) return false
-    if (!vibration && isSpeaking()) return false
+    if (said.current === key) return false
+    if (!vibration && (isSpeaking() || intro.current)) return false
     said.current = key
+    intro.current = null
     if (vibration) buzz(vibration)
     speak(text)
     return true
   }
 
   useEffect(() => {
-    if (!qrOpen || qrSaid.current || asking.current || isSpeaking()) return
+    if (!qrOpen || qrSaid.current || isSpeaking()) return
     // Said again when something more urgent cut it off.
-    speak(SAY.passOpen, { onEnd: () => (qrSaid.current = true) })
+    speak(qr.pass?.sample ? SAY.passSample : SAY.passOpen, { onEnd: () => (qrSaid.current = true) })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [qrOpen, quietTick])
 
-  const { source, position } = useRiderLocation()
-  const screenOffWorks = useTripService(phase.name !== 'done' && source === 'gps')
-  const { fix, compass } = useWalkFix(phase.name === 'waiting' && source === 'gps')
+  useEffect(() => {
+    if (!intro.current || isSpeaking() || (qrOpen && !qrSaid.current)) return
+    speak(intro.current, { onEnd: () => (intro.current = null) })
+  }, [phase.name, qrOpen, quietTick])
 
   // On foot to the stop. Turns cut in on anything but a question, because a moment later they are missed.
   const target = phase.name === 'waiting' && leg && line && from !== -1 ? line.line.stops[from] : undefined
   const walk = useWalk({
-    stop: target && leg ? { key: `${legIndex}:${target.id}`, name: leg.fromStopName, position: target.position, quietIfThere: legIndex > 0 } : undefined,
+    stop: target && leg && !leaving ? { key: `${legIndex}:${target.id}`, name: leg.fromStopName, position: target.position, quietIfThere: legIndex > 0 } : undefined,
     fix,
     compass,
     request: askTheWay,
     tick: quietTick,
     say: (advice) => {
-      if (asking.current || qrOpen || (!advice.urgent && isSpeaking())) return false
+      if (qrOpen || (!advice.urgent && isSpeaking())) return false
       if (advice.urgent) buzz([200, 100, 200])
       speak(advice.text)
       return true
     },
   })
 
+  walkLeft.current = walk.left
+  /** How far the rider is from the stop, in a straight line. */
+  const away = at && stopAt ? distanceMeters(at, stopAt) - (fix?.accuracy ?? 0) : null
   useEffect(() => {
-    if (!news || asking.current || isSpeaking()) return
+    if (away !== null && away <= TOO_FAR_M) wasThere.current = true
+  }, [away])
+
+  // Looking for a way means taking that bus: its driver is told at once, for the first bus the rider can reach.
+  const reachable =
+    leaving || declined || confirmed !== null || sourceUnknown || (locating && at === null)
+      ? undefined
+      : arrivals.find((a) => shownSec(a) >= (metres > TOO_FAR_M ? (metres / WALK_PACE) * 60 : 0) || (metres <= TOO_FAR_M && a.status === 'at-stop'))
+  useEffect(() => {
+    if (!reachable) return
+    const { tripKey, route } = reachable
+    byDefault.current = { tripKey, late: shownSec(reachable) < TOO_LATE_SEC }
+    setConfirmed(tripKey)
+    void (async () => {
+      for (let i = 0; i < TELL_TRIES; i++) {
+        if (i > 0) await new Promise((resolve) => setTimeout(resolve, TELL_AGAIN_MS))
+        if (i > 0 && latestConfirmed.current !== tripKey) return
+        if (await boarding.confirm(route, tripKey, true, 'button')) {
+          // Called off, or the trip was left, while the driver was being told.
+          if (latestConfirmed.current !== tripKey) return void boarding.confirm(route, tripKey, false, 'button')
+          return setTold(tripKey)
+        }
+      }
+      if (latestConfirmed.current !== tripKey) return
+      setConfirmed(null)
+      setDeclined(true)
+      speak(SAY.driverNotTold)
+    })()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reachable?.tripKey])
+
+  useEffect(() => {
+    if (!news || isSpeaking()) return
     // Said again when something more urgent cut it off.
     speak(news, { onEnd: onNewsSaid })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -190,98 +257,87 @@ export function JourneyGuide({ trip, news, onNewsSaid, onPickup, help }: Props) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [waitingAt, leg?.route, missed])
 
-  /** Asks by voice, with two half-screen buttons as the other way to answer. */
-  function askToBoard(a: Arrival) {
-    askedFor.current.add(a.tripKey)
-    asking.current = true
-    dialogue.current = startBoardingDialogue({
-      route: a.route,
-      atStop: a.status === 'at-stop',
-      simulated: !isCityTrip(a.tripKey),
-      voice: dialogueVoice,
-      onStage: (stage) => {
-        asking.current = stage !== 'buttons'
-        setQuestion({ tripKey: a.tripKey, stage })
-      },
-      onAnswer: (answer, method) => {
-        asking.current = true
-        setQuestion(null)
-        if (answer === 'yes') {
-          buzz(VIBRATE_YES)
-          setConfirmed(a.tripKey)
-          void boarding.confirm(a.route, a.tripKey, true, method).then((ok) => {
-            if (!ok) speak(SAY.driverNotTold)
-          })
-        } else {
-          buzz(VIBRATE_NO)
-          watched.current = null
-          said.current = ''
-          setSkipped((previous) => [...previous, a.tripKey])
-        }
-      },
-      onEnd: () => {
-        asking.current = false
-      },
-    })
-  }
-
-  function stopAsking() {
-    dialogue.current?.cancel()
-    dialogue.current = null
-    asking.current = false
-    setQuestion(null)
+  /** The rider said themselves that they board this bus. */
+  function take(tripKey: string) {
+    byDefault.current = null
+    setDeclined(false)
+    setConfirmed(tripKey)
+    setTold(tripKey)
   }
 
   useEffect(() => {
     return () => {
-      dialogue.current?.cancel()
       takeBack.current?.()
+      latestConfirmed.current = null
     }
   }, [])
 
   // Leaving the trip: the driver was told this rider boards, and would wait for them.
   const takeBack = useRef<(() => void) | null>(null)
-  takeBack.current = phase.name === 'waiting' && confirmed && leg ? () => void boarding.confirm(leg.route, confirmed, false, 'button') : null
+  takeBack.current = phase.name === 'waiting' && confirmed && told === confirmed && leg ? () => void boarding.confirm(leg.route, confirmed, false, 'button') : null
+
+  const nextBus = (wasReal: boolean) =>
+    !leg || !arrival ? SAY.busNoOther(leg?.route ?? '') : wasReal && !real ? SAY.nowSimulated(leg.route, arrival.minutes) : SAY.busNext(arrival.minutes)
+
+  function onRealBus(busId: string, message: string) {
+    rideWatched.current = null
+    setPhase(to > from ? { name: 'riding-real', busId } : { name: 'done', real: true })
+    speak(message)
+  }
+
+  // Whether the rider is on the real bus that has just left.
+  useEffect(() => {
+    if (!leaving || !leg) return
+    if (away !== null && away > MOVED_M) {
+      setLeaving(null)
+      onRealBus(leaving.busId, SAY.movingWithBus(leg.route, to > from ? leg.toStopName : undefined, listens()))
+    } else if (now - leaving.since > CHECK_MS) {
+      setLeaving(null)
+      if (away === null) return onRealBus(leaving.busId, to > from ? SAY.rideRealStart(leg.route, leg.toStopName ?? '', listens()) : SAY.leftReal(leg.route, listens()))
+      setMissed((n) => n + 1)
+      minutesSaid.current = arrival?.minutes ?? null
+      speak(`${SAY.stillAtStop(leg.route)} ${nextBus(true)}`)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [leaving, away, quietTick])
 
   // Waiting at the stop.
   useEffect(() => {
     if (phase.name !== 'waiting' || !leg || !line || !loaded || loaded.pending) return
     const previous = watched.current
     watched.current = arrival ? watch(arrival, now) : null
+    if (leaving) return
 
     // The bus waited for is gone: it has left, perhaps while the screen was off, or real and simulated buses changed places.
     if (previous && !arrivals.some((a) => a.tripKey === previous.tripKey)) {
-      stopAsking()
       const wasReal = isCityTrip(previous.tripKey)
-      const mine = confirmed === previous.tripKey
-      if (mine) setConfirmed(null)
+      const wasConfirmed = confirmed === previous.tripKey
+      // A simulated bus takes the rider along. For a real one their position tells; without it, only a bus the driver knew of in time counts.
+      const mine = wasConfirmed && (!wasReal || (away === null && !(byDefault.current?.tripKey === previous.tripKey && byDefault.current.late)))
+      if (wasConfirmed) setConfirmed(null)
       said.current = `gone:${previous.tripKey}`
       minutesSaid.current = arrival?.minutes ?? null
-      const next = !arrival
-        ? SAY.busNoOther(leg.route)
-        : wasReal && !real
-          ? SAY.nowSimulated(leg.route, arrival.minutes)
-          : SAY.busNext(arrival.minutes)
-      const askAgain = mine ? ` ${SAY.willAskAgain}` : ''
+      const next = nextBus(wasReal)
 
       if (!wasReal && real) {
-        if (mine) void boarding.confirm(leg.route, previous.tripKey, false, 'button')
-        speak(`${SAY.nowReal} ${next}${askAgain}`)
+        if (wasConfirmed) void boarding.confirm(leg.route, previous.tripKey, false, 'button')
+        speak(`${SAY.nowReal} ${next}`)
       } else if (wasReal && !isDue(previous, now)) {
-        speak(`${SAY.busLost(leg.route)} ${next}${askAgain}`)
+        speak(`${SAY.busLost(leg.route)} ${next}`)
+      } else if (wasReal && wasConfirmed && away !== null && wasThere.current) {
+        setLeaving({ busId: previous.busId, since: now })
+        speak(SAY.leftChecking(leg.route))
       } else if (!mine) {
         setMissed((n) => n + 1)
         speak(`${SAY.busGone(leg.route, wasReal)} ${next}`)
-      } else if (to <= from) {
-        setPhase({ name: 'done', real: wasReal })
-        speak(wasReal ? SAY.leftReal(leg.route, listens()) : `${SAY.busGone(leg.route, false)} ${SAY.goodbye}`)
       } else if (wasReal) {
-        rideWatched.current = null
-        setPhase({ name: 'riding-real', busId: previous.busId })
-        speak(SAY.rideRealStart(leg.route, leg.toStopName ?? '', listens()))
+        onRealBus(previous.busId, to > from ? SAY.rideRealStart(leg.route, leg.toStopName ?? '', listens()) : SAY.leftReal(leg.route, listens()))
+      } else if (to <= from) {
+        setPhase({ name: 'done', real: false })
+        intro.current = `${SAY.boardedSimulated(leg.route)} ${SAY.goodbye}`
       } else {
         setPhase({ name: 'riding', leftAt: tripDepartureMs(line, leg.fromStopId, previous.tripKey) ?? now })
-        speak(SAY.rideStart(leg.route, leg.toStopName ?? '', listens()))
+        intro.current = SAY.rideStart(leg.route, leg.toStopName ?? '', listens())
       }
       return
     }
@@ -290,27 +346,16 @@ export function JourneyGuide({ trip, news, onNewsSaid, onPickup, help }: Props) 
       return
     }
 
-    // Without a way on foot the straight line will do, less what the position may be off by.
-    // Until the first exact position, or when it is lost, the rough one: nobody still far from the stop is asked to board.
-    const at = fix ? fix.position : source === 'gps' ? position : null
-    const metres = walk.left ?? (at && target ? distanceMeters(at, target.position) - (fix?.accuracy ?? 0) : 0)
-    const tooFar = confirmed !== arrival.tripKey && metres > TOO_FAR_M
-    if (tooFar && arrival.status !== 'scheduled') return
+    // About to be confirmed by default: the bus followed may become a later one.
+    if (reachable) return
 
-    // Neither the buttons nor the microphone work with the screen off: the question comes up once it is on again.
-    const screenOff = AppState.currentState !== 'active'
-
-    // Cuts in on a long message only when little time is left to answer.
-    if (!screenOff && !tooFar && confirmed !== arrival.tripKey && !askedFor.current.has(arrival.tripKey) && shouldAsk(arrival)) {
-      if (!isSpeaking() || arrival.etaSec <= 15) askToBoard(arrival)
-      return
-    }
+    const tooFar = (confirmed !== arrival.tripKey || farByDefault) && metres > TOO_FAR_M
+    if (tooFar && arrival.status === 'at-stop') return
 
     if (arrival.status === 'at-stop') {
-      const here = SAY.busHere(leg.route, real, leg.fromStopName)
-      announce(`${arrival.tripKey}:here`, `${here}${confirmed === arrival.tripKey ? '' : ` ${screenOff ? SAY.openToBoard : hears ? SAY.sayToBoard : SAY.pressToBoard}`}`, [400, 150, 400, 150, 400])
+      announce(`${arrival.tripKey}:here`, SAY.busHere(leg.route, real, leg.fromStopName), [400, 150, 400, 150, 400])
     } else if (arrival.status === 'approaching') {
-      announce(`${arrival.tripKey}:near`, `${SAY.busNear(leg.route)}${screenOff && confirmed !== arrival.tripKey ? ` ${SAY.openToBoard}` : ''}`, [200, 100, 200])
+      announce(`${arrival.tripKey}:near`, SAY.busNear(leg.route), [200, 100, 200])
     } else if (said.current === '' || said.current === 'none' || said.current.startsWith('leg:')) {
       if (announce(`${arrival.tripKey}:first`, SAY.busFirst(leg.route, real, arrival.headsign, arrival.minutes))) minutesSaid.current = arrival.minutes
     } else if (REMINDERS.includes(arrival.minutes) && arrival.minutes < (minutesSaid.current ?? Infinity)) {
@@ -322,10 +367,13 @@ export function JourneyGuide({ trip, news, onNewsSaid, onPickup, help }: Props) 
   /** The ride is over: on to the next bus of the trip, or done. */
   function finishRide(opening: string, wasReal: boolean) {
     if (!leg) return
+    intro.current = null
+    wasThere.current = false
     const more = legs[legIndex + 1]
     if (more) {
       said.current = `leg:${legIndex + 1}`
       watched.current = null
+      setDeclined(false)
       speak(`${opening} ${SAY.changeBus(more.fromStopName, more.route)}`)
       setLegIndex(legIndex + 1)
       setPhase({ name: 'waiting' })
@@ -376,7 +424,7 @@ export function JourneyGuide({ trip, news, onNewsSaid, onPickup, help }: Props) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rideBus?.status, rideBus?.minutes, rideFeed, phase.name, quietTick])
 
-  const canGoBack = phase.name === 'riding' || phase.name === 'riding-real' || (phase.name === 'done' && phase.real && to <= from)
+  const canGoBack = leaving !== null || phase.name === 'riding' || phase.name === 'riding-real' || (phase.name === 'done' && phase.real && to <= from)
   useEffect(() => {
     guiding.current = phase.name !== 'done'
     return () => {
@@ -386,15 +434,10 @@ export function JourneyGuide({ trip, news, onNewsSaid, onPickup, help }: Props) 
 
   // The buttons below, by voice.
   useHeard((text) => {
-    if (question && !qrOpen) {
-      const answer = interpretHeardAnswer(text)
-      if (answer) dialogue.current?.answer(answer)
-      return answer !== null
-    }
     const command = interpretGuideCommand(text, {
       route: leg?.route ?? '',
       atStop: phase.name === 'waiting',
-      waiting: phase.name === 'waiting' && arrival !== undefined,
+      waiting: phase.name === 'waiting' && arrival !== undefined && !leaving,
       boarded: going,
       canGoBack,
       ridingReal: phase.name === 'riding-real',
@@ -429,7 +472,7 @@ export function JourneyGuide({ trip, news, onNewsSaid, onPickup, help }: Props) 
 
   let status: { icon: LucideIcon | null; bg: string; title: string; detail: string }
   if (phase.name === 'done') {
-    status = { icon: MapPinCheck, bg: C.green, title: to > from ? 'Đã đến nơi' : phase.real ? 'Xe có lẽ đã rời trạm' : 'Xe đã rời trạm', detail: to > from ? `Bạn đã xuống tại trạm ${leg.toStopName}.` : 'Chúc bạn đi đường an toàn.' }
+    status = { icon: MapPinCheck, bg: C.green, title: to > from ? 'Đã đến nơi' : phase.real ? 'Xe có lẽ đã rời trạm' : 'Bạn đã lên xe', detail: to > from ? `Bạn đã xuống tại trạm ${leg.toStopName}.` : 'Chúc bạn đi đường an toàn.' }
   } else if (phase.name === 'riding' && ride) {
     status = {
       icon: BusFront,
@@ -445,6 +488,8 @@ export function JourneyGuide({ trip, news, onNewsSaid, onPickup, help }: Props) 
       title: !rideBus ? 'Hãy hỏi tài xế trạm xuống' : near ? 'Sắp đến trạm xuống' : `Còn khoảng ${rideBus.minutes} phút`,
       detail: `Đang trên xe số ${leg.route}. Xuống tại trạm ${leg.toStopName}.${rideBus ? ' Hãy hỏi tài xế trước khi xuống.' : ' Chưa có dữ liệu thật về xe này.'}`,
     }
+  } else if (leaving) {
+    status = { icon: null, bg: C.foreground, title: `Xe ${leg.route} vừa rời trạm`, detail: 'Đang xem vị trí để biết bạn đã lên xe chưa.' }
   } else if (arrival) {
     const here = arrival.status === 'at-stop'
     const soon = arrival.status === 'approaching'
@@ -460,17 +505,23 @@ export function JourneyGuide({ trip, news, onNewsSaid, onPickup, help }: Props) 
     status = { icon: null, bg: C.foreground, title: 'Đang tìm xe…', detail: `Trạm ${leg.fromStopName}.` }
   }
   const StatusIcon = status.icon
+  const boardLabel = !going ? 'Tôi sẽ lên xe này' : told === confirmed ? 'Đã báo tài xế: tôi sẽ lên xe' : 'Đang báo tài xế: tôi sẽ lên xe…'
 
   async function confirm() {
     if (!arrival || !leg) return
     const { tripKey } = arrival
     if (going) {
       setConfirmed(null)
-      const ok = await boarding.confirm(leg.route, tripKey, false, 'button')
+      setDeclined(true)
+      // Without boarding there is nothing to help with.
+      help.current?.cancel(true)
+      // Still being told: that takes itself back.
+      const ok = told !== tripKey || (await boarding.confirm(leg.route, tripKey, false, 'button'))
       return speak(ok ? SAY.driverUntold : SAY.driverUntoldFailed)
     }
     // Kept at once, so the guide goes on even when the bus leaves before the server answers.
-    setConfirmed(tripKey)
+    take(tripKey)
+    help.current?.ask(true)
     const ok = await boarding.confirm(leg.route, tripKey, true, 'button')
     speak(
       ok
@@ -492,6 +543,7 @@ export function JourneyGuide({ trip, news, onNewsSaid, onPickup, help }: Props) 
       if (rideBus.status === 'at-stop') return SAY.rideRealHere(leg.toStopName ?? '')
       return rideBus.status === 'approaching' ? SAY.rideRealNear(leg.toStopName ?? '') : SAY.rideRealMinutes(leg.toStopName ?? '', rideBus.minutes)
     }
+    if (leg && leaving) return SAY.leftChecking(leg.route)
     if (leg && phase.name === 'waiting' && arrival) {
       if (arrival.status === 'at-stop') return SAY.busHere(leg.route, real, leg.fromStopName)
       return arrival.status === 'approaching' ? SAY.busNear(leg.route) : SAY.busStatus(leg.route, real, arrival.headsign, arrival.minutes)
@@ -505,6 +557,10 @@ export function JourneyGuide({ trip, news, onNewsSaid, onPickup, help }: Props) 
     if (!leg) return
     said.current = ''
     watched.current = null
+    intro.current = null
+    if (leaving) setMissed((n) => n + 1)
+    setLeaving(null)
+    qr.close()
     setPhase({ name: 'waiting' })
     speak(SAY.backToWaiting(leg.route, leg.fromStopName))
   }
@@ -512,9 +568,6 @@ export function JourneyGuide({ trip, news, onNewsSaid, onPickup, help }: Props) 
   return (
     <View style={{ gap: 12 }}>
       {qr.pass && qr.open !== null && <BoardingPassDialog large pass={qr.pass} route={qr.open} onClose={qr.close} />}
-      {question && question.tripKey === arrival?.tripKey && (
-        <BoardingQuestion route={leg.route} stage={question.stage} simulated={simulated} onAnswer={(answer) => dialogue.current?.answer(answer)} />
-      )}
       <BigRow bg={status.bg} label={`${label}${status.title}. ${status.detail} Chạm để nghe lại.`} onPress={() => speak(spokenStatus())}>
         {StatusIcon ? <StatusIcon size={52} strokeWidth={2.4} color={C.white} /> : <Spinner color={C.white} />}
         <View style={{ flex: 1 }}>
@@ -536,11 +589,11 @@ export function JourneyGuide({ trip, news, onNewsSaid, onPickup, help }: Props) 
         </BigRow>
       )}
 
-      {phase.name === 'waiting' && arrival && (
-        <BigRow bg={going ? C.green : C.yellow} selected={going} label={going ? 'Đã báo tài xế: tôi sẽ lên xe. Chạm để huỷ.' : 'Tôi sẽ lên xe này'} onPress={() => void confirm()}>
-          {going ? <CheckCircle2 size={46} strokeWidth={2.4} color={C.white} /> : <Hand size={46} strokeWidth={2.4} color={C.foreground} />}
+      {phase.name === 'waiting' && arrival && !leaving && (
+        <BigRow bg={going ? C.green : C.yellow} selected={going} label={going ? `${boardLabel}. Chạm để huỷ.` : boardLabel} onPress={() => void confirm()}>
+          {!going ? <Hand size={46} strokeWidth={2.4} color={C.foreground} /> : told === confirmed ? <CheckCircle2 size={46} strokeWidth={2.4} color={C.white} /> : <Spinner color={C.white} />}
           <T size={22} weight={800} color={going ? C.white : C.foreground} style={{ flex: 1 }}>
-            {going ? 'Đã báo tài xế: tôi sẽ lên xe' : 'Tôi sẽ lên xe này'}
+            {boardLabel}
           </T>
         </BigRow>
       )}

@@ -202,6 +202,7 @@ export const SAY = {
   boardYes: (route: string) => `Được rồi, bạn lên xe số ${route} nhé.`,
   boardNo: 'Vậy mình chờ chuyến sau nhé.',
   passOpen: 'Mã lên xe mở sẵn rồi. Lên xe, bạn đưa màn hình điện thoại vào máy quét nhé.',
+  passSample: 'Mình mở mã lên xe mẫu cho bạn xem thử. Muốn có mã thật thì bạn đăng nhập rồi liên kết căn cước nhé.',
   passClosed: 'Mình đóng mã lên xe rồi.',
   driverTold: (route: string, stop: string) => `Mình đã báo tài xế xe số ${route} là bạn chờ ở ${atStop(stop)}.`,
   driverNotTold: 'Mình chưa báo được tài xế là bạn sẽ lên xe này. Bạn nhờ người ở trạm vẫy xe giúp nhé.',
@@ -212,8 +213,14 @@ export const SAY = {
   backToWaiting: (route: string, stop: string) => `Không sao, mình chờ xe số ${route} ở ${atStop(stop)} tiếp nhé.`,
 
   // ---------------------------------------------------------------- on the bus
+  /** Simulated, without a stop to get off at. */
+  boardedSimulated: (route: string) => `Theo mô phỏng, bạn lên xe số ${route} rồi.`,
+  /** A real bus has gone: whether the rider is on it shows in how they move. */
+  leftChecking: (route: string) => `Xe số ${route} có lẽ đã rời trạm. Mình xem vị trí để biết bạn lên xe chưa nhé.`,
+  stillAtStop: (route: string) => `Bạn vẫn đang ở trạm, chắc là chưa lên được xe số ${route}.`,
+  movingWithBus: (route: string, stop: string | undefined, byVoice = false) => `Bạn đang đi rồi, chắc là đã lên xe số ${route}.${stop ? ` Bạn nhờ tài xế báo khi tới ${atStop(stop)} nhé.` : ''} ${notOn(byVoice)}`,
   /** Counting stops is only possible on a simulated bus. */
-  rideStart: (route: string, stop: string, byVoice = false) => `Theo mô phỏng, xe số ${route} chạy rồi. Mình đếm trạm giúp bạn, gần tới ${atStop(stop)} mình nhắc. ${notOn(byVoice)}`,
+  rideStart: (route: string, stop: string, byVoice = false) => `Theo mô phỏng, bạn lên xe số ${route} rồi và xe đang chạy. Mình đếm trạm giúp bạn, gần tới ${atStop(stop)} mình nhắc. ${notOn(byVoice)}`,
   rideStops: (stops: number, minutes: number) => `Còn ${stops} trạm nữa bạn xuống, khoảng ${minutesLabel(minutes)}.`,
   rideCloser: (next: string, stops: number) => `Trạm tới là ${next}. Còn ${stops} trạm nữa bạn xuống.`,
   rideNextIsYours: (stop: string) => `Theo mô phỏng, trạm tới là ${stop}, bạn xuống ở đó. Bạn chuẩn bị nhé, cần giúp thì nói tài xế.`,

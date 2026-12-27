@@ -59,7 +59,7 @@ export function TrackingPanel({ loaded, lineKey, now, walk, onWalk, onStop, onVi
   const key = `${station.id}:${tripKey}`
   const state: Boarding = saved?.tripKey === tripKey ? saved.state : boarded.has(key) ? 'boarding' : 'idle'
   const going = state === 'boarding' || state === 'cancelling' || state === 'cancel-failed'
-  const qr = useBoardingPass(arrival && going ? { tripKey: key, route, here: hasArrived(arrival) } : null, accountVersion)
+  const qr = useBoardingPass(arrival && going ? { tripKey: key, route, here: hasArrived(arrival), simulated: !loaded.real } : null, accountVersion)
   const qrDialog = qr.pass && qr.open !== null && <BoardingPassDialog pass={qr.pass} route={qr.open} onClose={qr.close} />
 
   if (!arrival) {
@@ -163,7 +163,7 @@ export function TrackingPanel({ loaded, lineKey, now, walk, onWalk, onStop, onVi
         )}
         {going && qr.pass && <Button label={hasArrived(arrival) ? 'Mở mã QR' : 'Mã QR sẽ tự mở khi xe đến'} icon={QrCode} tone="outline" onPress={() => qr.show(route)} />}
         {going && (qr.status === 'signed-out' || qr.status === 'no-cccd') && (
-          <Button label={qr.status === 'signed-out' ? 'Đăng nhập để mã QR tự mở khi xe đến' : 'Liên kết CCCD để mã QR tự mở khi xe đến'} icon={QrCode} tone="outline" onPress={onAccount} />
+          <Button label={qr.status === 'signed-out' ? 'Đăng nhập để có mã QR của bạn' : 'Liên kết CCCD để có mã QR của bạn'} icon={QrCode} tone="outline" onPress={onAccount} />
         )}
         <WalkPanel walk={walk} stopName={station.name} onToggle={onWalk} />
         <View style={{ flexDirection: 'row', gap: 8 }}>

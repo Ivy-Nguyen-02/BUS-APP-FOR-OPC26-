@@ -57,7 +57,7 @@ export function TrackingPanel({ loaded, lineKey, now, walk, onWalk, onStop, onVi
   const key = `${station.id}:${tripKey}`
   const state: Boarding = saved?.tripKey === tripKey ? saved.state : boarded.has(key) ? 'boarding' : 'idle'
   const going = state === 'boarding' || state === 'cancelling' || state === 'cancel-failed'
-  const qr = useBoardingPass(arrival && going ? { tripKey: key, route, etaSec: arrival.etaSec, here: hasArrived(arrival) } : null)
+  const qr = useBoardingPass(arrival && going ? { tripKey: key, route, etaSec: arrival.etaSec, here: hasArrived(arrival), simulated: !loaded.real } : null)
   const qrDialog = qr.pass && qr.open !== null && <BoardingPassDialog pass={qr.pass} route={qr.open} onClose={qr.close} />
 
   if (!arrival) {
@@ -194,7 +194,7 @@ export function TrackingPanel({ loaded, lineKey, now, walk, onWalk, onStop, onVi
             className="mt-1 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-passenger-soft px-3 text-center text-sm font-bold text-passenger hover:bg-passenger-soft/70"
           >
             <QrCode className="size-5 shrink-0" aria-hidden="true" />
-            {qr.status === 'signed-out' ? 'Đăng nhập để mã QR tự mở khi xe đến' : 'Liên kết CCCD để mã QR tự mở khi xe đến'}
+            {qr.status === 'signed-out' ? 'Đăng nhập để có mã QR của bạn' : 'Liên kết CCCD để có mã QR của bạn'}
           </Link>
         )}
 
