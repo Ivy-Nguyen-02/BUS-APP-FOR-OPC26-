@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { BusFront, Compass, LocateFixed, QrCode, Route, Star, TrafficCone, UserRound, type LucideIcon } from 'lucide-react'
+import { Logo } from '@/components/logo'
 import { AccessibilityToggle } from '@/components/accessibility-toggle'
 import { BusMap, MapLoading, PreloadMap, type MapSegment, type MapStop } from '@/components/map'
 import { directionColor, type BusRoute, type LatLng } from '@/lib/bus-data'
@@ -358,9 +359,7 @@ export function NormalPassenger({ routes, start, name, hasTraffic }: { routes: B
       <header className="sticky top-0 z-[1100] border-b bg-white/95 backdrop-blur">
         <div className="flex items-center justify-between gap-3 px-4 py-3 max-[359px]:gap-1 max-[359px]:px-3">
           <Link href="/" aria-label="SmartBus – trang giới thiệu" className="flex items-center gap-2.5">
-            <span className="flex size-11 items-center justify-center rounded-xl bg-passenger text-passenger-foreground">
-              <BusFront className="size-5" aria-hidden="true" />
-            </span>
+            <Logo className="h-11" />
             {/* The header holds three controls; on narrow phones the logo alone names the app. */}
             <div className="hidden leading-tight min-[430px]:block">
               <p className="font-extrabold tracking-tight">SmartBus</p>

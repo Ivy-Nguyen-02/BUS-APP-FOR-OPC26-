@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import {
   ArrowRight,
-  BusFront,
   Camera,
   Contrast,
   HandHelping,
@@ -13,6 +12,7 @@ import {
   Volume2,
   type LucideIcon,
 } from 'lucide-react'
+import { Logo } from '@/components/logo'
 import { AccessibilityToggle } from '@/components/accessibility-toggle'
 import { NearbyArrivals } from '@/components/home/nearby-arrivals'
 import { A11yEntry } from './a11y-entry'
@@ -56,9 +56,7 @@ export function LandingPage({ stats }: { stats: { routes: number; stops: number 
       <header className="sticky top-0 z-50 border-b bg-white/95 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-5 py-3">
           <Link href="/" className="flex items-center gap-2.5" aria-label="SmartBus – trang giới thiệu">
-            <span className="flex size-11 items-center justify-center rounded-xl bg-passenger text-passenger-foreground">
-              <BusFront className="size-5" aria-hidden="true" />
-            </span>
+            <Logo className="h-11" />
             <span className="hidden text-lg font-extrabold tracking-tight min-[430px]:block">SmartBus</span>
           </Link>
           <nav aria-label="Trong trang" className="hidden items-center gap-7 text-sm font-semibold text-muted-foreground md:flex">

@@ -1,0 +1,93 @@
+diff --git a/android/src/main/java/expo/modules/speechrecognition/ExpoAudioRecorder.kt b/android/src/main/java/expo/modules/speechrecognition/ExpoAudioRecorder.kt
+index ae17503e81c630173367a6d00cdbcbc4b4b0a688..0c7b162e4d3ef6422f14f2a97e15847cc655d344 100644
+--- a/android/src/main/java/expo/modules/speechrecognition/ExpoAudioRecorder.kt
++++ b/android/src/main/java/expo/modules/speechrecognition/ExpoAudioRecorder.kt
+@@ -142,7 +142,8 @@ class ExpoAudioRecorder(
+             sampleRateInHz,
+             channelConfig,
+             AudioFormat.ENCODING_PCM_16BIT,
+-            bufferSizeInBytes,
++            // Room for about a third of a second more, so that nothing is lost while the phone is busy
++            bufferSizeInBytes * 8,
+         )
+ 
+     override fun start() {
+@@ -203,6 +204,7 @@ class ExpoAudioRecorder(
+     private fun streamAudioToPipe() {
+         val tempFileOutputStream = FileOutputStream(tempPcmFile)
+         val data = ByteArray(bufferSizeInBytes)
++        val voiceGain = VoiceGain()
+ 
+         while (isRecordingAudio) {
+             val recorder = audioRecorder ?: break
+@@ -217,6 +219,7 @@ class ExpoAudioRecorder(
+ 
+             when {
+                 read > 0 -> {
++                    voiceGain.apply(data, read)
+                     try {
+                         outputStream?.write(data, 0, read)
+                         outputStream?.flush()
+diff --git aandroid/src/main/java/expo/modules/speechrecognition/VoiceGain.java b/android/src/main/java/expo/modules/speechrecognition/VoiceGain.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..aa296696b799a6dfb7c0ee879c6a4f3d975c708a
+--- /dev/null
++++ b/android/src/main/java/expo/modules/speechrecognition/VoiceGain.java
+@@ -0,0 +1,57 @@
++package expo.modules.speechrecognition;
++
++/**
++ * Makes a quiet or distant voice louder before the recogniser gets it. AudioSource.VOICE_RECOGNITION is recorded without
++ * automatic gain, so such a voice can stay below what the recogniser takes for speech.
++ * The gain is learned from speech only: a silent room or the noise of a street is not turned up further.
++ */
++final class VoiceGain {
++    /** The level speech is brought to (RMS of 16-bit samples). */
++    private static final double TARGET = 3000;
++    private static final double MAX_GAIN = 8;
++    private static final double START_GAIN = 3;
++    private static final double PEAK = 30000;
++    /** Speech stands out from the noise around it by at least this much. */
++    private static final double OVER_NOISE = 2.5;
++    private static final double MIN_SPEECH = 40;
++
++    /** The noise around is not made louder than this: a recogniser would take it for speech that never ends. */
++    private static final double MAX_NOISE = 600;
++
++    private double noise = 0;
++    private double speech = TARGET / START_GAIN;
++    private double gain = START_GAIN;
++
++    /** Changes little-endian 16-bit samples in place. */
++    void apply(byte[] data, int length) {
++        int samples = length / 2;
++        if (samples == 0) return;
++        double sum = 0;
++        int peak = 1;
++        for (int i = 0; i < samples; i++) {
++            int v = sample(data, i);
++            sum += (double) v * v;
++            peak = Math.max(peak, Math.abs(v));
++        }
++        double rms = Math.sqrt(sum / samples);
++        // Follows the quietest moments: down at once, up slowly.
++        noise = noise == 0 || rms < noise ? Math.max(rms, 5) : noise * 1.01;
++        if (rms > MIN_SPEECH && rms > noise * OVER_NOISE) speech += (rms - speech) * (rms > speech ? 0.5 : 0.08);
++
++        double wanted = Math.max(1, Math.min(Math.min(MAX_GAIN, MAX_NOISE / noise), TARGET / speech));
++        // Never so much that the loudest sample is cut off. No jump in between: the gain moves over the whole piece.
++        double from = Math.min(gain, Math.max(1, PEAK / peak));
++        double to = Math.min(gain + (wanted - gain) * 0.3, Math.max(1, PEAK / peak));
++        for (int i = 0; i < samples; i++) {
++            double g = from + (to - from) * i / samples;
++            int v = (int) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, Math.round(sample(data, i) * g)));
++            data[2 * i] = (byte) v;
++            data[2 * i + 1] = (byte) (v >> 8);
++        }
++        gain = to;
++    }
++
++    private static int sample(byte[] data, int i) {
++        return (data[2 * i] & 0xff) | (data[2 * i + 1] << 8);
++    }
++}

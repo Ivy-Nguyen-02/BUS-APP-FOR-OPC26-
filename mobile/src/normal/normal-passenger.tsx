@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { KeyboardAvoidingView, Pressable, ScrollView, View, type ScrollViewInstance } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { BusFront, Compass, QrCode, Route, Star, TrafficCone, UserRound, type LucideIcon } from 'lucide-react-native'
+import { Logo } from '../components/logo'
 import type { BoardingPassAnswer } from '@/lib/boarding-pass'
 import { directionColor, MAP_COLORS, type BusRoute, type LatLng } from '@/lib/bus-data'
 import { lineArrivals, liveBuses } from '@/lib/live-arrivals'
@@ -162,9 +163,7 @@ export function NormalPassenger({ onEditServer }: { onEditServer: () => void }) 
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: C.white }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderColor: C.border }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 }}>
-          <View style={{ width: 36, height: 36, borderRadius: R.lg, backgroundColor: C.passenger, alignItems: 'center', justifyContent: 'center' }}>
-            <BusFront size={20} color={C.white} />
-          </View>
+          <Logo height={40} />
           <View style={{ flexShrink: 1 }}>
             <T weight={800} numberOfLines={1} adjustsFontSizeToFit>
               SmartBus

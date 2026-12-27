@@ -152,3 +152,11 @@ export function interpretChoice(spoken: string, names: string[]): number | 'unkn
   if (n && words <= 4 && n <= names.length) return n - 1
   return n && words <= 2 ? 'unknown' : null
 }
+
+/** What riders are likely to say, for recognisers that can be told beforehand. */
+export const EXPECTED_PHRASES = [
+  'về nhà', 'dẫn đường', 'chỉ đường', 'xe sắp đến', 'yêu thích', 'trợ giúp', 'gọi người thân', 'quay lại', 'nói lại', 'dừng lại',
+  'lên xe', 'huỷ xe', 'tôi chưa lên xe', 'tôi đã xuống xe', 'bao lâu nữa có xe', 'còn mấy trạm', 'đi đường nào', 'nhờ tài xế giúp', 'đóng mã',
+  'số một', 'số hai', 'số ba', 'số bốn', 'số năm', 'đọc nhanh hơn', 'đọc chậm lại',
+  'tôi muốn đi', 'đi chợ Bến Thành', 'bệnh viện Chợ Rẫy', 'Đại học Bách Khoa', 'bến xe Miền Đông', 'bến xe Miền Tây', 'sân bay Tân Sơn Nhất',
+]
