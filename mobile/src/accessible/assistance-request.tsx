@@ -1,7 +1,7 @@
 import { useEffect, type RefObject } from 'react'
 import { Pressable, View } from 'react-native'
 import { CheckCircle2, HandHelping, X } from 'lucide-react-native'
-import { useAssistance, type HelpControls, type Pickup } from '@/lib/use-assistance'
+import { helpDetail, helpTitle, useAssistance, type HelpControls, type Pickup } from '@/lib/use-assistance'
 import { T } from '~/components/ui'
 import { api } from '~/lib/api'
 import { speak } from '~/lib/speech'
@@ -21,7 +21,7 @@ type Props = {
 export function AssistanceRequest({ pickup, onNews, controls }: Props) {
   const stored = useAssistanceRequest()
   const [request] = stored
-  const { active, status, sending, error, ask, cancel } = useAssistance({ pickup, stored, api, speak, onNews })
+  const { active, asking, status, error, ask, cancel } = useAssistance({ pickup, stored, api, speak, onNews })
 
   useEffect(() => {
     controls.current = pickup ? { ask, cancel: () => void cancel() } : null
@@ -31,11 +31,11 @@ export function AssistanceRequest({ pickup, onNews, controls }: Props) {
   })
 
   if (!pickup) return null
-  if (!active) {
+  if (!active && !asking) {
     return (
       <View style={{ gap: 8 }}>
-        <BigRow bg={C.orange} label="Nhờ tài xế hỗ trợ lên xe" disabled={sending} onPress={ask}>
-          {sending ? <Spinner color={C.white} /> : <HandHelping size={46} strokeWidth={2.4} color={C.white} />}
+        <BigRow bg={C.orange} label="Nhờ tài xế hỗ trợ lên xe" onPress={ask}>
+          <HandHelping size={46} strokeWidth={2.4} color={C.white} />
           <T size={22} weight={800} color={C.white} style={{ flex: 1 }}>
             Nhờ tài xế hỗ trợ lên xe
           </T>
@@ -49,22 +49,26 @@ export function AssistanceRequest({ pickup, onNews, controls }: Props) {
     )
   }
 
-  const acknowledged = status === 'acknowledged'
+  const acknowledged = active && status === 'acknowledged'
   const fg = acknowledged ? C.white : C.foreground
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: R.xl3, borderWidth: 4, borderColor: C.foreground, padding: 14, backgroundColor: acknowledged ? C.green : C.yellow }}>
-      {acknowledged ? <CheckCircle2 size={46} strokeWidth={2.4} color={fg} /> : <Spinner color={fg} />}
+      {acknowledged ? <CheckCircle2 size={46} strokeWidth={2.4} color={fg} /> : asking ? <Spinner color={fg} /> : <HandHelping size={46} strokeWidth={2.4} color={fg} />}
       <View style={{ flex: 1 }} accessible>
         <T size={19} weight={800} color={fg}>
-          {acknowledged ? 'Tài xế đã nhận yêu cầu hỗ trợ' : 'Đã gửi, đang chờ tài xế xác nhận…'}
+          {helpTitle(asking, acknowledged)}
         </T>
-        <T size={16} weight={700} color={fg}>
-          Trạm {request!.stopName}
-        </T>
+        {active && (
+          <T size={16} weight={700} color={fg}>
+            {helpDetail(request!.stopName, acknowledged)}
+          </T>
+        )}
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel="Huỷ yêu cầu hỗ trợ" onPress={() => void cancel()} style={{ width: 64, height: 64, borderRadius: R.xl2, borderWidth: 4, borderColor: fg, alignItems: 'center', justifyContent: 'center' }}>
-        <X size={30} color={fg} />
-      </Pressable>
+      {active && (
+        <Pressable accessibilityRole="button" accessibilityLabel="Huỷ yêu cầu hỗ trợ" onPress={() => void cancel()} style={{ width: 64, height: 64, borderRadius: R.xl2, borderWidth: 4, borderColor: fg, alignItems: 'center', justifyContent: 'center' }}>
+          <X size={30} color={fg} />
+        </Pressable>
+      )}
     </View>
   )
 }

@@ -4,7 +4,7 @@ import { useEffect, type RefObject } from 'react'
 import { CheckCircle2, HandHelping, Loader2, X } from 'lucide-react'
 import { useAssistanceRequest } from '@/lib/persistent-store'
 import { speak } from '@/lib/speech'
-import { useAssistance, withdrawRequest, type HelpControls, type Pickup } from '@/lib/use-assistance'
+import { helpDetail, helpTitle, useAssistance, withdrawRequest, type HelpControls, type Pickup } from '@/lib/use-assistance'
 import { cn } from '@/lib/utils'
 
 const api = (path: string, init?: RequestInit) => fetch(path, init)
@@ -21,7 +21,7 @@ type Props = {
 export function AssistanceRequest({ pickup, onNews, controls }: Props) {
   const stored = useAssistanceRequest()
   const [request] = stored
-  const { active, status, sending, error, ask, cancel } = useAssistance({ pickup, stored, api, speak, onNews })
+  const { active, asking, status, error, ask, cancel } = useAssistance({ pickup, stored, api, speak, onNews })
 
   useEffect(() => {
     controls.current = pickup ? { ask, cancel: () => void cancel() } : null
@@ -39,20 +39,15 @@ export function AssistanceRequest({ pickup, onNews, controls }: Props) {
   }, [request])
 
   if (!pickup) return null
-  if (!active) {
+  if (!active && !asking) {
     return (
       <div className="flex flex-col gap-2">
         <button
           type="button"
           onClick={ask}
-          disabled={sending}
-          className="flex w-full items-center gap-4 rounded-3xl border-4 border-foreground bg-a11y-orange p-4 text-left text-foreground focus-visible:outline-none focus-visible:ring-8 focus-visible:ring-foreground/30 disabled:opacity-80"
+          className="flex w-full items-center gap-4 rounded-3xl border-4 border-foreground bg-a11y-orange p-4 text-left text-foreground focus-visible:outline-none focus-visible:ring-8 focus-visible:ring-foreground/30"
         >
-          {sending ? (
-            <Loader2 className="size-12 shrink-0 animate-spin" aria-hidden="true" />
-          ) : (
-            <HandHelping className="size-12 shrink-0" strokeWidth={2.4} aria-hidden="true" />
-          )}
+          <HandHelping className="size-12 shrink-0" strokeWidth={2.4} aria-hidden="true" />
           <span className="text-2xl font-extrabold leading-tight">Nhờ tài xế hỗ trợ lên xe</span>
         </button>
         {error && (
@@ -64,7 +59,7 @@ export function AssistanceRequest({ pickup, onNews, controls }: Props) {
     )
   }
 
-  const acknowledged = status === 'acknowledged'
+  const acknowledged = active && status === 'acknowledged'
   return (
     <div
       role="status"
@@ -75,21 +70,25 @@ export function AssistanceRequest({ pickup, onNews, controls }: Props) {
     >
       {acknowledged ? (
         <CheckCircle2 className="size-12 shrink-0" strokeWidth={2.4} aria-hidden="true" />
-      ) : (
+      ) : asking ? (
         <Loader2 className="size-12 shrink-0 animate-spin" aria-hidden="true" />
+      ) : (
+        <HandHelping className="size-12 shrink-0" strokeWidth={2.4} aria-hidden="true" />
       )}
       <p className="flex-1 text-xl font-extrabold leading-tight">
-        {acknowledged ? 'Tài xế đã nhận yêu cầu hỗ trợ' : 'Đã gửi, đang chờ tài xế xác nhận…'}
-        <span className="block text-base font-bold">Trạm {request!.stopName}</span>
+        {helpTitle(asking, acknowledged)}
+        {active && <span className="mt-1 block text-base font-bold">{helpDetail(request!.stopName, acknowledged)}</span>}
       </p>
-      <button
-        type="button"
-        onClick={() => void cancel()}
-        aria-label="Huỷ yêu cầu hỗ trợ"
-        className="flex size-14 shrink-0 items-center justify-center rounded-2xl border-4 border-current"
-      >
-        <X className="size-8" aria-hidden="true" />
-      </button>
+      {active && (
+        <button
+          type="button"
+          onClick={() => void cancel()}
+          aria-label="Huỷ yêu cầu hỗ trợ"
+          className="flex size-14 shrink-0 items-center justify-center rounded-2xl border-4 border-current"
+        >
+          <X className="size-8" aria-hidden="true" />
+        </button>
+      )}
     </div>
   )
 }
