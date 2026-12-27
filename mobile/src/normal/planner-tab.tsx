@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Keyboard, Pressable, TextInput, View } from 'react-native'
 import { ArrowLeftRight, ArrowUpDown, BusFront, ChevronDown, ChevronRight, ChevronUp, Clock, Footprints, LocateFixed, MapPin, MapPinCheck, Ticket, type LucideIcon } from 'lucide-react-native'
 import type { GuideStep, LatLng } from '@/lib/bus-data'
-import { minutesLabel, planSteps } from '@/lib/plan-format'
+import { metersLabel, minutesLabel, placeLine, planSteps } from '@/lib/plan-format'
 import type { Place, PlanOption, PlanResult } from '@/lib/plan-types'
 import type { WalkRoute } from '@/lib/walk'
 import { WALK_OF_STEP, walkLabel, withWalks } from '@/lib/walk-steps'
@@ -47,6 +47,8 @@ export function PlannerTab({ initialDestination, onShow, walks }: { initialDesti
       const body = (await res.json()) as PlanResult & { error?: string }
       if (id !== request.current) return
       if (!res.ok) return setState({ status: 'error', error: body.error ?? 'Không tìm được đường. Hãy thử lại.' })
+      // The server is only given the name and position of a place that was picked.
+      if (toEnd.place) body.to = toEnd.place
       setState({ status: 'done', result: body })
       // Show the suggested option on the map straight away.
       if (body.options[0]) {
@@ -85,7 +87,7 @@ export function PlannerTab({ initialDestination, onShow, walks }: { initialDesti
               label="Điểm đến"
               icon={MapPin}
               iconColor={C.passenger}
-              placeholder="Tên trạm, trường, bệnh viện…"
+              placeholder="Địa chỉ, tên nơi hoặc trạm…"
               value={to}
               near={position}
               onChange={setTo}
@@ -122,7 +124,7 @@ export function PlannerTab({ initialDestination, onShow, walks }: { initialDesti
             </T>
             <T size={14} color={C.mutedForeground}>
               Từ {result.from.name}
-              {result.to.detail ? ` · điểm đến ở ${result.to.detail}` : ''}
+              {placeLine({ ...result.to, stop: undefined }) ? ` · ${placeLine({ ...result.to, stop: undefined })}` : ''}
             </T>
           </View>
           {result.walkOnlyMinutes !== null && (
@@ -132,6 +134,31 @@ export function PlannerTab({ initialDestination, onShow, walks }: { initialDesti
                 Điểm đến ở gần: đi bộ khoảng {minutesLabel(result.walkOnlyMinutes)}.
               </T>
             </View>
+          )}
+          {result.stopsNearby && result.stopsNearby.length > 0 && (
+            <Card style={{ padding: 16, gap: 8 }}>
+              <T size={14} weight={600} accessibilityRole="header">
+                Trạm gần điểm đến
+              </T>
+              {result.stopsNearby.map((stop) => (
+                <View key={stop.id} accessible style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <MapPin size={16} color={C.passenger} />
+                  <View style={{ flex: 1 }}>
+                    <T size={14} weight={500} numberOfLines={1}>
+                      {stop.name}
+                    </T>
+                    {stop.street && (
+                      <T size={12} color={C.mutedForeground} numberOfLines={1}>
+                        {stop.street}
+                      </T>
+                    )}
+                  </View>
+                  <T size={12} color={C.mutedForeground}>
+                    {metersLabel(stop.meters)}
+                  </T>
+                </View>
+              ))}
+            </Card>
           )}
           {result.options.length === 0 && <Notice>{result.message ?? 'Chưa có xe buýt phù hợp.'}</Notice>}
           {result.options.map((option, i) => (
@@ -247,7 +274,7 @@ type PlaceInputProps = {
   onSubmit?: () => void
 }
 
-/** A text field that suggests places (named groups of stops) while the rider types. */
+/** A text field that suggests places, addresses and stops while the rider types. */
 function PlaceInput({ label, icon: Icon, iconColor, placeholder, value, near, onChange, onPick, onSubmit }: PlaceInputProps) {
   const [suggestions, setSuggestions] = useState<{ for: string; places: Place[] }>({ for: '', places: [] })
   const [focused, setFocused] = useState(false)
@@ -293,9 +320,9 @@ function PlaceInput({ label, icon: Icon, iconColor, placeholder, value, near, on
         <Card style={{ marginTop: 6, paddingVertical: 4, borderRadius: R.xl }}>
           {suggestions.places.map((place) => (
             <Pressable
-              key={`${place.name}.${place.position.join(',')}`}
+              key={`${place.name}.${place.kind}.${place.position.join(',')}`}
               accessibilityRole="button"
-              accessibilityLabel={`Chọn ${place.name}${place.detail ? `, ${place.detail}` : ''}`}
+              accessibilityLabel={`Chọn ${place.name}, ${placeLine(place)}`}
               onPress={() => {
                 onChange({ text: place.name, place })
                 setFocused(false)
@@ -308,11 +335,9 @@ function PlaceInput({ label, icon: Icon, iconColor, placeholder, value, near, on
                 <T size={14} weight={500} numberOfLines={1}>
                   {place.name}
                 </T>
-                {place.detail && (
-                  <T size={12} color={C.mutedForeground} numberOfLines={1}>
-                    {place.detail}
-                  </T>
-                )}
+                <T size={12} color={C.mutedForeground} numberOfLines={2}>
+                  {placeLine(place)}
+                </T>
               </View>
             </Pressable>
           ))}

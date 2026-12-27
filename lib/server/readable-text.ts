@@ -154,7 +154,8 @@ export function toReadableText(text: string) {
       .replace(/\b(\d+)\s*[-–]\s*(\d+)(?=\s*(?:phút|giờ|km|m|mét|đồng)(?!\p{L}))/gu, '$1 đến $2')
       // Route 63-1 and house 12/5.
       .replace(/\b(\d+)-(\d+)\b/g, '$1 gạch $2')
-      .replace(/\b(\d+)\/(\d+)\b/g, '$1 trên $2')
+      // House 268/12/3.
+      .replace(/(?<=\d\p{Lu}?)\/(?=\d)/gu, ' trên ')
       .replace(/(\d)\s*km\/h(?!\p{L})/gu, '$1 ki lô mét trên giờ')
       .replace(/(\d)\s*km(?!\p{L})/gu, '$1 ki lô mét')
       .replace(/(\d)\s*m(?!\p{L})/gu, '$1 mét')

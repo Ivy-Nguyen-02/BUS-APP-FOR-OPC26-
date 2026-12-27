@@ -1,5 +1,5 @@
 import type { GuideStep, Trip } from './bus-data'
-import type { PlanOption, PlanResult } from './plan-types'
+import type { Place, PlanOption, PlanResult } from './plan-types'
 
 /** 95 → "1 giờ 35 phút" */
 export function minutesLabel(minutes: number) {
@@ -13,6 +13,10 @@ export function metersLabel(meters: number) {
   if (meters < 1000) return `${Math.max(10, Math.round(meters / 10) * 10)} mét`
   return `${(meters / 1000).toFixed(1).replace('.', ',')} km`
 }
+
+/** What is written under the name of a place: "Chùa · 103 Âu Cơ · cách trạm Chợ Tân Phước 90 mét". */
+export const placeLine = (place: Place) =>
+  [place.kind, place.detail, place.stop && (place.stop.meters < 30 ? `ngay trạm ${place.stop.name}` : `cách trạm ${place.stop.name} ${metersLabel(place.stop.meters)}`)].filter(Boolean).join(' · ')
 
 /** What the voice guide calls a stop: its name alone. Some are named only by a house number, which says nothing without the street. */
 export const stopLabel = (stop: { name: string; street?: string | null }) => (/^\d+$/.test(stop.name.trim()) && stop.street ? stop.street : stop.name)
@@ -38,11 +42,12 @@ export function planToTrip(result: PlanResult): Trip | null {
   if (!option) return null
   return {
     id: -1,
-    name: `Đến ${result.to.name}`,
+    name: `Đến ${result.to.name.replace(/^Gần /, 'gần ')}`,
     destination: result.to.name,
     route: option.legs[0].route,
     fromStopId: option.legs[0].from.id,
     duration: `khoảng ${minutesLabel(option.totalMinutes)}`,
+    note: result.to.note,
     steps: planSteps(option, result.to.name, { streets: false }),
     legs: option.legs.map((leg) => ({
       route: leg.route,

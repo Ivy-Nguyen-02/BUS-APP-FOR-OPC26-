@@ -77,6 +77,8 @@ export type Trip = {
   /** Stop where the rider boards; used to ask the driver for boarding help. */
   fromStopId: string
   duration: string
+  /** Said before the trip itself: how the place found differs from the one asked for. */
+  note?: string
   steps: GuideStep[]
   /** The buses to ride, in order, so the voice guide can follow each one live. */
   legs?: TripLeg[]

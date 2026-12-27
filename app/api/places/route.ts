@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server'
 import { searchPlaces } from '@/lib/server/planner'
 
-/** Places (named groups of bus stops) matching ?q=, nearest to ?near=<lat>,<lng> first among equals. */
+/** Places, addresses, streets and bus stops matching ?q=, nearest to ?near=<lat>,<lng> first among equals. */
 export async function GET(request: NextRequest) {
   const q = (request.nextUrl.searchParams.get('q') ?? '').slice(0, 80)
   if (q.trim().length < 2) return Response.json([])

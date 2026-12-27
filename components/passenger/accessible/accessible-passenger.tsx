@@ -183,7 +183,7 @@ export function AccessiblePassenger() {
   async function goTo(place: string, quiet = false): Promise<string | null> {
     const mine = ++turn.current
     if (!quiet) speak(SAY.searching(place), { remember: false })
-    const found = await findTripTo(fetch, place, origin)
+    const found = await findTripTo(fetch, place, origin, !quiet)
     if (mine !== turn.current) return null
     if (found.trip) {
       misses.current = 0
