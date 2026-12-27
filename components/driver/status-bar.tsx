@@ -120,7 +120,9 @@ export function StatusBar({ route, vehicle, driverName, gpsStatus, gpsStale, gps
 
       <div className="flex flex-wrap items-center gap-2">
         <ConnectionPill icon={Satellite} label="GPS" tone={gps.tone} detail={gps.detail} />
-        <ConnectionPill icon={Camera} label="Camera AI" tone={cameraLive ? 'ok' : 'warn'} detail={cameraLive ? 'đang gửi số liệu' : 'chưa có số liệu'} />
+        <Link href="/tai-xe/camera" className="rounded-full hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-driver focus-visible:ring-offset-2">
+          <ConnectionPill icon={Camera} label="Camera AI" tone={cameraLive ? 'ok' : 'warn'} detail={cameraLive ? 'đang gửi số liệu' : 'chưa có số liệu'} />
+        </Link>
       </div>
 
       <div className="ml-auto flex items-center gap-2 sm:gap-3">

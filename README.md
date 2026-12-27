@@ -103,16 +103,24 @@ pnpm camera:simulate            # gửi số liệu giả cho mọi camera mẫu
 pnpm camera:simulate --assist   # thêm một yêu cầu hỗ trợ người khiếm thị tại ĐH Bách Khoa
 ```
 
-### Camera AI trên trình duyệt (mỗi trạm một thiết bị)
+### Camera AI trên trình duyệt (dùng điện thoại, laptop làm camera)
 
-Mở http://localhost:3000/camera trên laptop hoặc điện thoại, chọn trạm (hoặc xe) mà thiết bị này canh, bấm **Bật camera**. AI (MediaPipe, chạy ngay trên thiết bị) nhận diện người, đếm, và gửi số lên máy chủ mỗi 2 giây, giống script Python. Video không rời khỏi thiết bị.
+Trang `/camera` (cuối trang chủ: **Sử dụng thiết bị này làm camera AI**) biến laptop hoặc điện thoại thành camera. Người dùng không phải nhập khoá nào. AI (MediaPipe, chạy ngay trên thiết bị) nhận diện người, đếm, và gửi số lên máy chủ mỗi 2 giây, giống script Python. Video không rời khỏi thiết bị.
 
-- Khi chạy local, API key mẫu được điền sẵn. Khi deploy, tạo key bằng `pnpm camera:add`.
+- **Camera trên xe**: tài xế đăng nhập, bấm **Dùng thiết bị này làm camera** (hoặc chạm **Camera AI** trên thanh trạng thái). Server tự cấp khoá cho đúng xe của tài xế đó. Nếu xe đã có camera khác, trang hỏi trước khi thay.
+- **Camera ở trạm**: người phụ trách đăng ký camera rồi mở liên kết cài đặt (hoặc quét mã QR in ra) một lần trên thiết bị sẽ làm camera:
+
+  ```bash
+  pnpm camera:add STATION_BKHCMC_01 station bach-khoa https://<địa chỉ web>
+  ```
+
+  Mã trạm lấy trong `data/bus/stops.csv`. Khoá nằm sau dấu `#` nên không gửi lên server hay ghi vào log; mở xong, trang xoá nó khỏi thanh địa chỉ và lưu trên thiết bị. Mỗi liên kết chỉ dùng cho một thiết bị, đừng đăng công khai. Chạy lại lệnh với cùng mã camera để lấy liên kết mới; thiết bị cũ ngừng hoạt động.
+- Khi chạy local (`pnpm dev`), trang `/camera` có thêm mục **Dev: dùng camera mẫu** để chọn nhanh một trạm hoặc xe. Nếu một xe đã được tài xế dùng thiết bị khác làm camera, khoá mẫu của xe đó hết tác dụng (kể cả với `camera:simulate`) cho đến khi `pnpm db:reset`.
 - Nếu đang chạy `pnpm camera:simulate`, bỏ camera đó ra khỏi giả lập: `pnpm camera:simulate --skip STATION_BKHCMC_01`.
 - **Điện thoại chỉ cho mở camera trên HTTPS.** Chạy `pnpm dev:https`, rồi trên điện thoại mở `https://<IP máy tính>:3000/camera` và chấp nhận cảnh báo chứng chỉ.
 - Xe `51B-DEMO` chỉ có 4 chỗ (tài khoản tài xế `demo` / `oisp2026`): 3 người trước camera là "Đông", 5 người là "Quá tải".
 
-**Kịch bản demo:** laptop A mở `/camera` (Trạm ĐH Bách Khoa); laptop B mở `/hanh-khach` (mục "Trạm gần bạn") và `/tai-xe`. Người đứng vào/ra khỏi khung hình làm số người chờ thay đổi trên app; che camera thì tài xế thấy cảnh báo.
+**Kịch bản demo:** laptop A mở `/camera` (đã cài cho Trạm ĐH Bách Khoa); laptop B mở `/hanh-khach` (mục "Trạm gần bạn") và `/tai-xe`. Người đứng vào/ra khỏi khung hình làm số người chờ thay đổi trên app; che camera thì tài xế thấy cảnh báo.
 
 ### Chỉ đường đi bộ
 
@@ -140,7 +148,7 @@ pnpm db:studio     # xem/sửa dữ liệu trên trình duyệt (https://local.d
 pnpm bus:check     # kiểm tra dữ liệu tuyến/trạm trong data/bus/
 pnpm bus:city --cache .city-cache            # cập nhật toàn bộ tuyến, trạm, lịch chạy từ hệ thống xe buýt TP.HCM
 pnpm bus:osm --network --cache .osm-cache    # nguồn phụ: OpenStreetMap
-pnpm camera:add <mã camera> <bus|station> <mã xe | mã trạm>   # đăng ký camera, in ra API key
+pnpm camera:add <mã camera> <bus|station> <mã xe | mã trạm> [địa chỉ web]   # đăng ký camera, in ra liên kết cài đặt
 ```
 
 > Với PGlite, chỉ một tiến trình được mở `.data/pglite` cùng lúc: **tắt `pnpm dev` trước khi chạy `db:*` (kể cả `db:studio`) hay `camera:add`**.
@@ -154,6 +162,7 @@ Bảng chính (`lib/db/schema.ts`): `routes`, `stops`, `route_directions`, `rout
 | Method | Đường dẫn | Ai gọi | Mô tả |
 |---|---|---|---|
 | POST | `/api/telemetry` | Camera AI (`Authorization: Bearer <key>`) | Gửi một bản ghi: JSON giống hệt script trong `bus_ai_core` in ra |
+| GET | `/api/cameras/me` | Camera AI (`Authorization: Bearer <key>`) | Khoá này thuộc camera nào; dùng khi cài đặt thiết bị |
 | GET | `/api/live` | Mọi người | Số người chờ ở từng trạm và số khách trên từng xe (camera trong 60 giây gần nhất) |
 | GET | `/api/driver/live` | Tài xế đã đăng nhập | Như trên, kèm yêu cầu hỗ trợ trên tuyến của tài xế |
 | GET | `/api/routes`, `/api/routes/:number` | Mọi người | Tuyến, lịch chạy; với `:number` thêm lượt đi/lượt về, trạm theo thứ tự và đường đi |
