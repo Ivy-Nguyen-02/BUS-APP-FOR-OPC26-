@@ -112,7 +112,7 @@ export function AccessiblePassenger() {
   }, { interrupt: true })
   const hears = mic !== 'unsupported' && mic !== 'denied'
 
-  const help = () => (hears ? { words: SAY.helpOpen, tone: SAY.helpOpenTone, touch: SAY.helpOpenTouch }[waysToInterrupt()] : SAY.helpByHand)
+  const help = () => (hears ? { words: SAY.helpOpen, touch: SAY.helpOpenTouch }[waysToInterrupt()] : SAY.helpByHand)
 
   // Said once, so a rider who cannot see knows why nothing answers.
   const toldMic = useRef('')
@@ -232,8 +232,12 @@ export function AccessiblePassenger() {
 
   async function obey(text: string) {
     const command = interpretHeard(text, awaitsPlace())
-    // Not for the app: people talking nearby get no answer.
-    if (!command) return
+    if (!command) {
+      // The name of a place alone, on the main screen. Anything else is people talking nearby, who get no answer.
+      const words = text.trim().split(/\s+/).length
+      if (view.name === 'home' && !guiding.current && words >= 2 && words <= 6) await goTo(text, true)
+      return
+    }
     // During a trip nothing said nearby may end it; only "quay lại" does.
     if (guiding.current && (command.kind === 'home' || command.kind === 'set-home' || command.kind === 'favorites' || command.kind === 'go')) {
       if (command.kind !== 'go' || command.sure) speak(SAY.stillGuiding, { remember: false })
