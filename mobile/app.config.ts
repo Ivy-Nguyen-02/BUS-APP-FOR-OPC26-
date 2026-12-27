@@ -7,7 +7,7 @@ const isProduction = process.env.EAS_BUILD_PROFILE === 'production'
 const config: ExpoConfig = {
   name: 'SmartBus',
   slug: 'smartbus',
-  version: '0.3.3',
+  version: '0.3.4',
   platforms: ['android'],
   orientation: 'portrait',
   userInterfaceStyle: 'light',
@@ -17,7 +17,7 @@ const config: ExpoConfig = {
     // Không đổi được nữa sau khi đã đưa lên Google Play.
     package: 'com.smartbus.passenger',
     // Tăng mỗi lần phát hành, để Android nhận ra bản mới.
-    versionCode: 6,
+    versionCode: 7,
     adaptiveIcon: {
       backgroundColor: '#008c45',
       foregroundImage: './assets/adaptive-foreground.png',

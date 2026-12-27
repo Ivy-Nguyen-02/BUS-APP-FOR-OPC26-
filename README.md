@@ -44,16 +44,15 @@ Mục **Tìm đường** của hành khách (và "Dẫn đường" bằng giọn
 
 ### Mã QR tự mở khi xe đến
 
-Hành khách đã đăng nhập và liên kết CCCD, bấm (hoặc nói) **Lên xe** cho một chuyến, thì lúc xe đó tới trạm màn hình tự mở mã QR đi xe để đưa vào máy quét. Mã được tải sẵn từ lúc bấm nên mở được ngay, chỉ giữ trong bộ nhớ, mỗi chuyến tự mở một lần. Khoảng 5 phút trước khi xe đến, màn hình được giữ sáng. Chưa đăng nhập hoặc chưa liên kết CCCD thì thẻ theo dõi xe nhắc trước. Có cả trên web và app Android.
+Hành khách đã đăng nhập và liên kết CCCD, bấm (hoặc nói) **Lên xe** cho một chuyến, thì lúc xe đó tới trạm màn hình tự mở mã QR đi xe để đưa vào máy quét. Mã được tải sẵn từ lúc bấm nên mở được ngay, chỉ giữ trong bộ nhớ, mỗi chuyến tự mở một lần. Trên xe mô phỏng, người chưa đăng nhập hay chưa liên kết CCCD sẽ thấy **mã mẫu** (`SAMPLE_PASS`), máy quét không nhận. Khoảng 5 phút trước khi xe đến, màn hình được giữ sáng. Chưa đăng nhập hoặc chưa liên kết CCCD thì thẻ theo dõi xe nhắc trước. Có cả trên web và app Android.
 
 ### Chế độ hỗ trợ người khiếm thị
 
 Bật công tắc **Hỗ trợ khiếm thị** ở góc màn hình. Màn hình chính có sáu nút lớn và ba mức tốc độ đọc. Micro **luôn bật** trong chế độ này: cứ nói "về nhà", "xe sắp đến", "tôi muốn đi chợ Bến Thành", "quay lại"…, không cần bấm nút. App đang đọc thì cứ nói chen vào: app tự dừng để nghe, và đọc tiếp từ chỗ dở nếu đó không phải lệnh cho app (`lib/barge-in.ts` lọc tiếng của chính app mà micro thu lại). Chen lời bằng giọng nói cần Chrome, Edge hoặc Cốc Cốc trên máy tính hay Android; trên iPhone và Safari thì chạm nút dài ở dưới cùng (đang thử nói chen: mở `/hanh-khach?chen=1`). Safari có cách phát tiếng và nghe riêng vì lỗi WebKit 321436, xem `isSafari` trong `lib/speech.ts`. App chỉ làm theo câu ngắn, đúng lệnh, nên không trả lời chuyện người bên cạnh. Trình duyệt gửi tiếng nói cho dịch vụ nhận giọng nói của nó (Chrome dùng Google).
 
 - **Dẫn suốt chuyến đi** (`journey-guide.tsx`): sau khi chọn một lộ trình, ứng dụng đọc xe còn mấy phút, báo và rung khi xe sắp vào trạm và khi xe đến; khi hành khách xác nhận lên xe thì tài xế được báo và khi xe rời trạm ứng dụng đếm trạm, nhắc trước một trạm và báo khi đến trạm xuống. Lộ trình hai tuyến được dẫn tiếp sang xe thứ hai.
-- **Xác nhận lên xe bằng giọng nói** (`lib/boarding-dialogue.ts`, dùng chung với app Android): trên web, tìm được đường là tài xế được báo sẵn rằng bạn sẽ lên chuyến gần nhất mà bạn đi bộ kịp; chạm nút xanh để huỷ, app không hỏi lại. Trên app Android, khi xe sắp tới ứng dụng hỏi "Bạn có muốn lên chuyến này không?", phát tiếng bíp 880 Hz rồi nghe tối đa 5 giây. Nói "Có", "Xác nhận", "Lên xe", "Đúng rồi" để lên; "Không", "Hủy", "Bỏ qua" để chờ chuyến sau. Nghe không rõ thì hỏi lại một lần, sau đó chuyển sang hai nút nửa màn hình (hai nút này bấm được bất cứ lúc nào).
-  - Hỏi trước khi xe đến 2 phút. Vì giờ mô phỏng chạy nhanh gấp 10, bản demo hỏi trước 30 giây thật (màn hình ghi khoảng 5 phút) để đủ thời gian trả lời.
-  - Trong lúc hỏi và nghe, mọi thông báo khác phải chờ để micro không thu nhầm tiếng loa.
+- **Báo tài xế sẵn** (web và app Android): tìm được đường là tài xế được báo rằng bạn sẽ lên chuyến gần nhất mà bạn đi bộ kịp. App không hỏi lại, chỉ nhắc khi xe sắp vào trạm. Chạm nút xanh hoặc nói "huỷ xe" để huỷ.
+- **Biết khách đã lên xe chưa**: xe mô phỏng tới trạm là coi như khách lên xe, dù đang ở đâu. Với xe thật, khi xe rời trạm app xem vị trí: khách đi xa trạm quá 150 mét là đã lên xe, sau 2 phút vẫn ở trạm là lỡ xe và app chuyển sang chuyến sau. Không có vị trí thì app đoán là đã lên và khách có thể nói "tôi chưa lên xe".
 - **Xe sắp đến**: liệt kê xe sắp tới trạm gần nhất, chạm một xe để được báo khi xe đến.
 - **Dẫn đường** và lệnh nói dùng bộ tìm đường ở trên; lộ trình tìm được có thể **lưu vào yêu thích** (lưu trên thiết bị).
 - Dòng chữ lớn cuối màn hình hiện câu đang đọc. Cần trình duyệt có giọng đọc tiếng Việt; nhận giọng nói chỉ chạy trên trình duyệt hỗ trợ (Chrome, Safari).

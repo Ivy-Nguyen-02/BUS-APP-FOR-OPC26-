@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { KEEP_ON_SEC, type BoardingPassAnswer } from './boarding-pass'
+import { KEEP_ON_SEC, passFor, type BoardingPassAnswer } from './boarding-pass'
 
 const RETRY_MS = 5000
 
@@ -35,7 +35,7 @@ function useScreenOn(on: boolean) {
 }
 
 /** The bus the rider said they board, or null. `here` once it is at the stop. */
-type Trip = { tripKey: string; route: string; etaSec: number; here: boolean } | null
+type Trip = { tripKey: string; route: string; etaSec: number; here: boolean; simulated: boolean } | null
 
 /**
  * The rider's QR code, fetched as soon as they say they board a bus and opened when that bus arrives. It is kept in
@@ -44,7 +44,7 @@ type Trip = { tripKey: string; route: string; etaSec: number; here: boolean } | 
 export function useBoardingPass(trip: Trip) {
   const [answer, setAnswer] = useState<BoardingPassAnswer | null>(null)
   /** The route it is open for. */
-  const [open, setOpen] = useState<string | null>(null)
+  const [open, setOpen] = useState<{ route: string; simulated: boolean } | null>(null)
   const wanted = trip !== null
 
   useEffect(() => {
@@ -68,12 +68,13 @@ export function useBoardingPass(trip: Trip) {
     }
   }, [wanted, answer])
 
-  const pass = answer?.status === 'ready' ? answer.pass : null
+  const simulated = trip?.simulated ?? open?.simulated ?? false
+  const pass = passFor(answer, simulated)
   const due = trip?.here && pass ? trip : null
   useEffect(() => {
     if (!due || shown.has(due.tripKey)) return
     shown.add(due.tripKey)
-    setOpen(due.route)
+    setOpen({ route: due.route, simulated: due.simulated })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [due?.tripKey])
 
@@ -83,8 +84,8 @@ export function useBoardingPass(trip: Trip) {
     /** Null until the server has answered. */
     status: answer?.status ?? null,
     pass,
-    open: pass ? open : null,
-    show: (route: string) => setOpen(route),
+    open: pass && open ? open.route : null,
+    show: (route: string) => setOpen({ route, simulated }),
     close: () => setOpen(null),
   }
 }

@@ -49,7 +49,7 @@ export function BoardingPassDialog({ pass, route, onClose, large }: Props) {
               {pass.fullName}
             </T>
             <T size={14} color={C.mutedForeground}>
-              CCCD •••• •••• {pass.cccdLast4}
+              {pass.sample ? 'Chỉ để xem thử trên xe mô phỏng' : `CCCD •••• •••• ${pass.cccdLast4}`}
             </T>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, marginTop: 10 }}>
               {riderBadges(pass).map((b) => (
@@ -60,19 +60,19 @@ export function BoardingPassDialog({ pass, route, onClose, large }: Props) {
                 </View>
               ))}
             </View>
-            <View accessible accessibilityRole="image" accessibilityLabel={`Mã QR CCCD của ${pass.fullName}`} style={{ width: '100%', maxWidth: 280, aspectRatio: 1, marginTop: 16 }}>
+            <View accessible accessibilityRole="image" accessibilityLabel={pass.sample ? 'Mã QR mẫu' : `Mã QR CCCD của ${pass.fullName}`} style={{ width: '100%', maxWidth: 280, aspectRatio: 1, marginTop: 16 }}>
               <SvgXml xml={pass.svg} width="100%" height="100%" />
             </View>
             <T size={14} weight={500} style={{ marginTop: 12, textAlign: 'center' }}>
-              Đưa mã này vào máy quét khi lên xe
+              {pass.sample ? 'Đăng nhập và liên kết CCCD để có mã đi xe thật' : 'Đưa mã này vào máy quét khi lên xe'}
             </T>
           </View>
-          <View style={{ flexDirection: 'row', gap: 8, maxWidth: 384 }}>
+          {!pass.sample && <View style={{ flexDirection: 'row', gap: 8, maxWidth: 384 }}>
             <ShieldAlert size={16} color={C.white} />
             <T size={12} color={C.white} style={{ flex: 1 }}>
               Mã này chứa thông tin trên CCCD của bạn. Không chụp màn hình hay gửi cho người khác.
             </T>
-          </View>
+          </View>}
           <Button label="Đóng mã QR" icon={X} tone="outline" labelSize={large ? 24 : 16} onPress={onClose} style={{ width: '100%', maxWidth: 384, minHeight: large ? 80 : 56, borderColor: C.white }} />
         </ScrollView>
       </View>

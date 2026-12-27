@@ -32,10 +32,10 @@ export function BoardingPassDialog({ pass, route, onClose, large }: Props) {
           Lên xe {route}
         </p>
         <PassCard pass={pass} />
-        <p className="flex max-w-sm gap-2 text-xs text-passenger-foreground/90">
+        {!pass.sample && <p className="flex max-w-sm gap-2 text-xs text-passenger-foreground/90">
           <ShieldAlert className="size-4 shrink-0" aria-hidden="true" />
           Mã này chứa thông tin trên CCCD của bạn. Không chụp màn hình hay gửi cho người khác.
-        </p>
+        </p>}
         <button
           type="button"
           onClick={onClose}
