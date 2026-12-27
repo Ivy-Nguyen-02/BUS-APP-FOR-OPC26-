@@ -5,18 +5,14 @@ import { Gauge, LocateOff, Loader2, TriangleAlert } from 'lucide-react'
 import { BusMap, type MapStop } from '@/components/map'
 import type { DriverProfile } from '@/lib/driver-auth'
 import type { SimRoute } from '@/lib/route-geometry'
-import { simulatedRequests, useDriverTrip, type TrafficLevel } from '@/lib/use-driver-trip'
+import { simulatedRequests, useDriverTrip } from '@/lib/use-driver-trip'
 import { useGeolocation, type GpsStatus } from '@/lib/use-geolocation'
 import { useLiveStatus } from '@/lib/use-live-status'
 import { useTripSimulation } from '@/lib/use-trip-simulation'
-import { cn } from '@/lib/utils'
 import { AssistanceList, LivePanel, useAssistanceAlert } from './live-panel'
 import { QuickActions } from './quick-actions'
 import { StatusBar } from './status-bar'
 import { StopAssistant, type DriverStop } from './stop-assistant'
-
-const TRAFFIC_LABEL: Record<TrafficLevel, string> = { free: 'Thông thoáng', busy: 'Đông xe', jam: 'Ùn tắc' }
-const TRAFFIC_DOT: Record<TrafficLevel, string> = { free: 'bg-traffic-free', busy: 'bg-traffic-busy', jam: 'bg-traffic-jam' }
 
 const GPS_MESSAGE: Record<Exclude<GpsStatus, 'active'>, { title: string; body: string }> = {
   pending: {
@@ -155,23 +151,6 @@ export function DriverDashboard({ driver, route }: { driver: DriverProfile; rout
               </div>
             )}
 
-            {fix && !trip.offRoute && !gps.stale && (
-              <div className="pointer-events-none absolute right-3 top-3 z-[400] flex flex-col items-end gap-2">
-                <div className="pointer-events-auto rounded-xl bg-white/95 p-3 shadow-md backdrop-blur">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Giao thông phía trước (mô phỏng)</p>
-                  <p className="mt-1 flex items-center gap-2 text-lg font-extrabold">
-                    <span className={cn('size-3 rounded-full', TRAFFIC_DOT[trip.levelAtBus])} aria-hidden="true" />
-                    {TRAFFIC_LABEL[trip.levelAtBus]}
-                  </p>
-                  <div className="mt-2 flex gap-1" aria-hidden="true">
-                    {trip.trafficAhead.map((level, i) => (
-                      <span key={i} className={cn('h-1.5 w-8 rounded-full', TRAFFIC_DOT[level])} />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-
             <div className="absolute bottom-3 right-3 z-[400] flex items-center gap-2 rounded-xl bg-white/95 px-3 py-2 shadow-md backdrop-blur">
               <Gauge className="size-5 text-driver" aria-hidden="true" />
               <span className="text-lg font-extrabold tabular-nums">
@@ -180,18 +159,10 @@ export function DriverDashboard({ driver, route }: { driver: DriverProfile; rout
               <span className="text-xs text-muted-foreground">km/h</span>
             </div>
 
-            <ul className="absolute bottom-3 left-3 z-[400] flex max-w-[60%] flex-wrap gap-x-3 gap-y-1 rounded-xl bg-white/95 px-3 py-2 text-xs font-semibold shadow-md backdrop-blur">
-              {(['free', 'busy', 'jam'] as const).map((level) => (
-                <li key={level} className="flex items-center gap-1.5">
-                  <span className={cn('h-1.5 w-5 rounded-full', TRAFFIC_DOT[level])} aria-hidden="true" />
-                  {TRAFFIC_LABEL[level]}
-                </li>
-              ))}
-              <li className="flex items-center gap-1.5 text-muted-foreground">
-                <span className="size-3 rounded-full border-2 border-dashed border-driver" aria-hidden="true" />
-                Bán kính 1,5 km
-              </li>
-            </ul>
+            <p className="absolute bottom-3 left-3 z-[400] flex items-center gap-1.5 rounded-xl bg-white/95 px-3 py-2 text-xs font-semibold text-muted-foreground shadow-md backdrop-blur">
+              <span className="size-3 rounded-full border-2 border-dashed border-driver" aria-hidden="true" />
+              Bán kính 1,5 km
+            </p>
           </div>
 
           <QuickActions position={fix && !gps.stale ? fix.position : null} />

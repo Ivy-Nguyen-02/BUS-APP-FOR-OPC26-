@@ -123,14 +123,10 @@ export function useDriverTrip(route: SimRoute, fix: GpsFix | null) {
       }
     })
 
-    const trafficAhead = chunks.slice(chunkAtBus, chunkAtBus + 4).map((_, offset) => trafficFor(chunkAtBus + offset, phase))
-
     return {
       stops,
       nextStop: stops.find((s) => !s.passed) ?? stops[stops.length - 1],
       segments,
-      levelAtBus,
-      trafficAhead,
       offRoute,
       offRouteMeters,
     }
