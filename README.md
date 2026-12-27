@@ -35,9 +35,10 @@ Nút hình cọc giao thông trên bản đồ của hành khách tô tình tr�
 
 ### Tìm đường
 
-Mục **Tìm đường** của hành khách (và "Dẫn đường" bằng giọng nói ở chế độ khiếm thị) tính lộ trình trên tuyến và trạm trong database: đi bộ tới trạm, đi một hoặc hai tuyến, rồi đi bộ tới nơi. Điểm đi và điểm đến là tên trạm (bến xe, trường, bệnh viện, chợ… có trạm mang tên đó), gõ không dấu hoặc viết tắt `đh`, `bv`, `bx` đều được. Chọn một phương án để xem từng bước và vẽ lên bản đồ.
+Mục **Tìm đường** của hành khách (và "Dẫn đường" bằng giọng nói ở chế độ khiếm thị) tính lộ trình trên tuyến và trạm trong database: đi bộ tới trạm, đi một hoặc hai tuyến, rồi đi bộ tới nơi. Điểm đi và điểm đến có thể là **địa chỉ** (`268 Lý Thường Kiệt`, `268/12 …`, `hẻm 216 …`), **tên đường**, **tên một nơi** (chùa, nhà thờ, trung tâm thương mại, rạp phim, công viên, bệnh viện, trường…), **loại nơi** (`chùa gần đây`, `siêu thị quận 5`) hoặc tên trạm; gõ không dấu hoặc viết tắt `đh`, `bv`, `bx`, `tttm`, `cmt8` đều được. Kết quả cho biết trạm gần nhất. Chọn một phương án để xem từng bước và vẽ lên bản đồ.
 
-- API: `/api/places?q=<tên>` gợi ý địa điểm, `/api/plan?from=<lat>,<lng>&toq=<tên>` trả các phương án. Mã nguồn: `lib/server/planner.ts`.
+- API: `/api/places?q=<tên hoặc địa chỉ>&near=<lat>,<lng>` gợi ý địa điểm kèm trạm gần nhất, `/api/plan?from=<lat>,<lng>&toq=<tên hoặc địa chỉ>` trả các phương án. Mã nguồn: `lib/server/planner.ts` (lộ trình), `lib/server/places.ts` (tìm địa điểm).
+- Địa điểm, đường và số nhà nằm trong `data/places/`, lấy từ OpenStreetMap (© OpenStreetMap contributors, ODbL) trong vòng 1,5 km quanh các trạm; cập nhật bằng `pnpm places:osm`. Việc tìm chạy trên server của app, không gửi nội dung tìm cho bên thứ ba. Không phải số nhà nào cũng có trên OpenStreetMap: khi thiếu, app dẫn tới số gần nhất hoặc đầu hẻm và nói rõ là gần đúng.
 - **Thời gian là ước tính**: xe chạy trung bình 20 km/h theo chuỗi trạm, chờ bằng nửa giãn cách chuyến, đi bộ 75 m/phút; chưa dùng lịch từng chuyến và chưa tính kẹt xe. Giá vé là vé lượt cả tuyến.
 - Vị trí hành khách là GPS của điện thoại; chưa có thì dùng điểm mẫu gần ĐH Bách Khoa (`USER_LOCATION`) và ghi rõ.
 
@@ -140,6 +141,7 @@ pnpm db:studio     # xem/sửa dữ liệu trên trình duyệt (https://local.d
 pnpm bus:check     # kiểm tra dữ liệu tuyến/trạm trong data/bus/
 pnpm bus:city --cache .city-cache            # cập nhật toàn bộ tuyến, trạm, lịch chạy từ hệ thống xe buýt TP.HCM
 pnpm bus:osm --network --cache .osm-cache    # nguồn phụ: OpenStreetMap
+pnpm places:osm                              # cập nhật địa điểm, đường, số nhà cho ô tìm kiếm
 pnpm camera:add <mã camera> <bus|station> <mã xe | mã trạm>   # đăng ký camera, in ra API key
 ```
 

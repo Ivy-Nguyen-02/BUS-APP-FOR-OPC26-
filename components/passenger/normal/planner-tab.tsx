@@ -5,12 +5,13 @@ import { ArrowLeftRight, ArrowUpDown, BusFront, ChevronDown, ChevronRight, Clock
 import type { GuideStep, LatLng } from '@/lib/bus-data'
 import { useCrowdClock } from '@/lib/crowd-sim'
 import type { LiveSnapshot, LiveVehicle } from '@/lib/live-types'
-import { minutesLabel, planSteps } from '@/lib/plan-format'
+import { metersLabel, minutesLabel, placeLine, planSteps } from '@/lib/plan-format'
 import { WALK_OF_STEP, walkLabel, withWalks } from '@/lib/walk-steps'
 import type { WalkRoute } from '@/lib/walk'
 import type { Place, PlanOption, PlanResult } from '@/lib/plan-types'
 import { cn } from '@/lib/utils'
 import { BusLoadPanel } from './bus-load-panel'
+import { PlaceList, usePlaceSuggestions } from './place-suggestions'
 import { RouteBadge } from './route-badge'
 import { WalkSteps } from './walk-panel'
 
@@ -36,10 +37,13 @@ type Props = {
   fromGps: boolean
   live: LiveSnapshot | null
   initialDestination: string
+  /** The place itself, when the destination was picked from the suggestions. */
+  initialPlace: Place | null
   /** Draw this option on the map; null clears it. */
   onShow: (plan: ShownPlan | null) => void
   /** The ways on foot of the option on the map, as far as they are known. */
   walks: (WalkRoute | null)[]
+  onOpenStop: (stopId: string) => void
 }
 
 function endParams(end: End, key: 'from' | 'to', near: string) {
@@ -48,11 +52,11 @@ function endParams(end: End, key: 'from' | 'to', near: string) {
   return `${key}q=${encodeURIComponent(end.text.trim())}`
 }
 
-export function PlannerTab({ here, fromGps, live, initialDestination, onShow, walks }: Props) {
+export function PlannerTab({ here, fromGps, live, initialDestination, initialPlace, onShow, walks, onOpenStop }: Props) {
   const near = here.join(',')
   const crowdNow = useCrowdClock()
   const [from, setFrom] = useState<End>({ text: HERE, place: null })
-  const [to, setTo] = useState<End>({ text: initialDestination, place: null })
+  const [to, setTo] = useState<End>({ text: initialDestination, place: initialPlace })
   const [state, setState] = useState<{ status: 'idle' | 'loading' | 'done' | 'error'; result?: PlanResult; error?: string }>({ status: 'idle' })
   const [open, setOpen] = useState<string | null>(null)
   const request = useRef(0)
@@ -68,6 +72,8 @@ export function PlannerTab({ here, fromGps, live, initialDestination, onShow, wa
       const body = (await res.json()) as PlanResult & { error?: string }
       if (id !== request.current) return
       if (!res.ok) return setState({ status: 'error', error: body.error ?? 'Không tìm được đường. Hãy thử lại.' })
+      // The server is only given the name and position of a place that was picked.
+      if (toEnd.place) body.to = toEnd.place
       setState({ status: 'done', result: body })
       // Show the suggested option on the map straight away.
       if (body.options[0]) {
@@ -81,7 +87,7 @@ export function PlannerTab({ here, fromGps, live, initialDestination, onShow, wa
 
   // A destination handed over from the home screen or the search box is looked up at once.
   useEffect(() => {
-    if (initialDestination.trim()) void search({ text: HERE, place: null }, { text: initialDestination, place: null })
+    if (initialDestination.trim()) void search({ text: HERE, place: null }, { text: initialDestination, place: initialPlace })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -106,6 +112,8 @@ export function PlannerTab({ here, fromGps, live, initialDestination, onShow, wa
       <form
         onSubmit={(e) => {
           e.preventDefault()
+          // Closes the suggestions and the phone's keyboard, which cover the results.
+          if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur()
           void search(from, to)
         }}
         className="rounded-2xl border bg-white p-4 shadow-sm"
@@ -121,7 +129,7 @@ export function PlannerTab({ here, fromGps, live, initialDestination, onShow, wa
             <PlaceInput
               label="Điểm đến"
               near={near}
-              placeholder="Tên trạm, bến xe, trường, bệnh viện, chợ…"
+              placeholder="Địa chỉ, tên nơi hoặc trạm…"
               value={to}
               onChange={setTo}
               onPick={(place) => void search(from, { text: place.name, place })}
@@ -167,7 +175,7 @@ export function PlannerTab({ here, fromGps, live, initialDestination, onShow, wa
             </h2>
             <p className="mb-3 text-sm text-muted-foreground">
               Từ {!fromGps && result.from.name === HERE ? 'khu vực ĐH Bách khoa (chưa có GPS)' : result.from.name}
-              {result.to.detail ? ` · điểm đến ở ${result.to.detail}` : ''}
+              {placeLine({ ...result.to, stop: undefined }) && ` · ${placeLine({ ...result.to, stop: undefined })}`}
             </p>
 
             {result.walkOnlyMinutes !== null && (
@@ -175,6 +183,27 @@ export function PlannerTab({ here, fromGps, live, initialDestination, onShow, wa
                 <Footprints className="size-4 shrink-0" aria-hidden="true" />
                 Điểm đến ở gần: đi bộ khoảng {minutesLabel(result.walkOnlyMinutes)}.
               </p>
+            )}
+
+            {result.stopsNearby && result.stopsNearby.length > 0 && (
+              <div className="mb-3 rounded-2xl border bg-white p-4 shadow-sm">
+                <h3 className="text-sm font-semibold">Trạm gần điểm đến</h3>
+                <ul className="mt-1 divide-y">
+                  {result.stopsNearby.map((stop) => (
+                    <li key={stop.id}>
+                      <button type="button" onClick={() => onOpenStop(stop.id)} className="flex min-h-11 w-full items-center gap-2.5 py-2 text-left text-sm hover:text-passenger">
+                        <MapPin className="size-4 shrink-0 text-passenger" aria-hidden="true" />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-medium">{stop.name}</span>
+                          {stop.street && <span className="block truncate text-xs text-muted-foreground">{stop.street}</span>}
+                        </span>
+                        <span className="shrink-0 text-xs text-muted-foreground">{metersLabel(stop.meters)}</span>
+                        <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
 
             {result.options.length === 0 ? (
@@ -305,30 +334,13 @@ type PlaceInputProps = {
   onPick?: (place: Place) => void
 }
 
-/** A text field that suggests places (named groups of stops) while the rider types. */
+/** A text field that suggests places, addresses and stops while the rider types. */
 function PlaceInput({ near, label, placeholder, value, onChange, onPick }: PlaceInputProps) {
   const id = useId()
-  const [suggestions, setSuggestions] = useState<Place[]>([])
   const [focused, setFocused] = useState(false)
   const text = value.text.trim()
-  const wanted = focused && !value.place && text.length >= 2 && text !== HERE
+  const shown = usePlaceSuggestions(text, near, focused && !value.place && text !== HERE)
 
-  useEffect(() => {
-    if (!wanted) return
-    const controller = new AbortController()
-    const timer = setTimeout(() => {
-      fetch(`/api/places?q=${encodeURIComponent(text)}&near=${near}`, { signal: controller.signal })
-        .then((res) => (res.ok ? (res.json() as Promise<Place[]>) : []))
-        .then(setSuggestions)
-        .catch(() => {})
-    }, 200)
-    return () => {
-      clearTimeout(timer)
-      controller.abort()
-    }
-  }, [wanted, text, near])
-
-  const shown = wanted ? suggestions : []
   return (
     <div className="relative">
       <label className="sr-only" htmlFor={id}>
@@ -348,30 +360,15 @@ function PlaceInput({ near, label, placeholder, value, onChange, onPick }: Place
         onBlur={() => setTimeout(() => setFocused(false), 150)}
         className="h-11 w-full min-w-0 rounded-xl bg-muted px-3 text-base outline-none focus:ring-2 focus:ring-passenger/30"
       />
-      {shown.length > 0 && (
-        <ul aria-label={`Gợi ý ${label.toLowerCase()}`} className="absolute inset-x-0 top-12 z-20 max-h-72 overflow-y-auto rounded-xl border bg-white py-1 shadow-lg">
-          {shown.map((place) => (
-            <li key={`${place.name}.${place.position.join(',')}`}>
-              <button
-                type="button"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => {
-                  onChange({ text: place.name, place })
-                  setFocused(false)
-                  onPick?.(place)
-                }}
-                className="flex min-h-11 w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-muted"
-              >
-                <MapPin className="size-4 shrink-0 text-passenger" aria-hidden="true" />
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium">{place.name}</span>
-                  {place.detail && <span className="block truncate text-xs text-muted-foreground">{place.detail}</span>}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <PlaceList
+        label={`Gợi ý ${label.toLowerCase()}`}
+        places={shown}
+        onPick={(place) => {
+          onChange({ text: place.name, place })
+          setFocused(false)
+          onPick?.(place)
+        }}
+      />
     </div>
   )
 }

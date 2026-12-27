@@ -82,23 +82,24 @@ export const SAY = {
 
   // ---------------------------------------------------------------- finding the way
   whereTo: 'Bạn muốn đi đâu? Bạn nói sau tiếng bíp nhé.',
-  whereToByHand: 'Bạn muốn đi đâu? Ở đây mình không nghe được, nhờ ai đó nhập giúp tên nơi đến nhé.',
+  whereToByHand: 'Bạn muốn đi đâu? Ở đây mình không nghe được, nhờ ai đó nhập giúp tên nơi đến hoặc địa chỉ nhé.',
   gotIt: 'Được rồi.',
   /** Begins with words that are always the same, so they are heard at once while the rest is being made. */
   searching: (place: string) => `Được rồi. Để mình tìm đường đến ${place.trim()}.`,
-  homeAsk: 'Mình chưa biết nhà bạn ở đâu. Bạn nói tên một nơi gần nhà, như chợ, trường hay bến xe.',
+  homeAsk: 'Mình chưa biết nhà bạn ở đâu. Bạn nói số nhà với tên đường, hoặc một nơi gần nhà như chợ hay trường học.',
   afterTone: 'Bạn nói sau tiếng bíp nhé.',
-  homeAskByHand: 'Mình chưa biết nhà bạn ở đâu. Nhờ ai đó nhập giúp tên một nơi gần nhà nhé.',
+  homeAskByHand: 'Mình chưa biết nhà bạn ở đâu. Nhờ ai đó nhập giúp địa chỉ nhà nhé.',
   homeSaved: (place: string) => `Mình nhớ rồi, nhà bạn gần ${place.trim()}. Muốn đổi, bạn nói: đổi nhà.`,
   searchingTrip: 'Để mình tìm chuyến cho bạn.',
-  notFound: (place: string) => `Mình chưa tìm được xe buýt đến ${place.trim()}. Bạn thử nói tên một cái chợ, trường học hay bệnh viện gần đó nhé.`,
+  notFound: (place: string) => `Mình chưa tìm được xe buýt đến ${place.trim()}. Bạn thử nói số nhà với tên đường, hoặc một nơi gần đó như chợ, chùa hay bệnh viện nhé.`,
   offlineRetrying: 'Mình chưa lấy được giờ xe, có thể do mạng yếu. Mình đang thử lại.',
   offline: 'Mình chưa kết nối được, có thể do mạng yếu. Lát nữa bạn thử lại nhé.',
   /** Only how to get to the bus. The rest is said when it is needed, and is written on the screen. */
   trip(trip: Trip) {
     // Not how far: planned distances are as the crow flies, and the way on foot can be several times that.
     const stop = trip.legs?.[0]?.fromStopName
-    return stop ? `Bạn đi đến ${atStop(stop)} để đón xe số ${trip.route}.` : `Bạn đón xe số ${trip.route}.`
+    const note = trip.note ? `${trip.note} ` : ''
+    return note + (stop ? `Bạn đi đến ${atStop(stop)} để đón xe số ${trip.route}.` : `Bạn đón xe số ${trip.route}.`)
   },
 
   // ---------------------------------------------------------------- walking to the stop

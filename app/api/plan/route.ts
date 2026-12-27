@@ -5,22 +5,23 @@ import { planTrip, searchPlaces } from '@/lib/server/planner'
 /**
  * Bus trips between two points.
  *   ?from=<lat>,<lng>            where the rider is (or ?fromq=<tên nơi đi>)
- *   &to=<lat>,<lng>&toName=…     a place picked from /api/places, or &toq=<tên nơi đến> to look it up
+ *   &to=<lat>,<lng>&toName=…     a place picked from /api/places, or &toq=<tên nơi đến, địa chỉ> to look it up
+ *   &sure=1|0                    the place was said, not typed; 0 when it may not have been said to the app: take only a name that is all there
  */
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams
   const fromPoint = parsePoint(params.get('from'))
   const from = await resolve(params.get('fromq'), fromPoint, params.get('fromName') ?? 'Vị trí của bạn', undefined)
   if (!from) return Response.json({ error: 'Không tìm thấy điểm đi. Hãy chọn một nơi trong danh sách gợi ý.' }, { status: 404 })
-  const to = await resolve(params.get('toq'), parsePoint(params.get('to')), params.get('toName') ?? 'Điểm đến', from.position)
-  if (!to) return Response.json({ error: 'Không tìm thấy điểm đến. Hãy thử tên một trạm, bến xe, trường, bệnh viện hoặc chợ.' }, { status: 404 })
+  const to = await resolve(params.get('toq'), parsePoint(params.get('to')), params.get('toName') ?? 'Điểm đến', from.position, params.get('sure'))
+  if (!to) return Response.json({ error: 'Không tìm thấy điểm đến. Hãy thử số nhà và tên đường, hoặc tên một nơi gần đó như chợ, chùa, trường, bệnh viện.' }, { status: 404 })
   return Response.json(await planTrip(from, to))
 }
 
-async function resolve(query: string | null, point: [number, number] | null, name: string, around: [number, number] | undefined): Promise<Place | null> {
+async function resolve(query: string | null, point: [number, number] | null, name: string, around: [number, number] | undefined, sure: string | null = null): Promise<Place | null> {
   if (point) return { name: name.slice(0, 120), detail: null, position: point }
   if (!query?.trim()) return null
-  const [place] = await searchPlaces(query.slice(0, 80), around, 1)
+  const [place] = await searchPlaces(query.slice(0, 80), around, { limit: 1, spoken: sure !== null, sure: sure !== '0' })
   return place ?? null
 }
 

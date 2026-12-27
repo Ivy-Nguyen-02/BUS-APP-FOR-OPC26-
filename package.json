@@ -24,6 +24,7 @@
     "bus:sync": "tsx scripts/bus-data.ts sync",
     "bus:osm": "tsx scripts/import-osm.ts",
     "bus:city": "tsx scripts/import-city.ts",
+    "places:osm": "tsx scripts/import-places.ts",
     "voice:make": "tsx --conditions=react-server scripts/make-voice.ts",
     "camera:add": "tsx scripts/add-camera.ts",
     "camera:simulate": "tsx scripts/simulate-cameras.ts",
