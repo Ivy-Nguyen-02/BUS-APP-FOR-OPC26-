@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState, useTransition } from 'react'
-import { CameraOff, Check, Eye, Loader2, TriangleAlert, UsersRound } from 'lucide-react'
+import Link from 'next/link'
+import { Camera, CameraOff, Check, Eye, Loader2, TriangleAlert, UsersRound } from 'lucide-react'
 import { acknowledgeAssistance } from '@/app/tai-xe/actions'
 import { CROWD_LABEL } from '@/lib/crowd'
 import type { AssistanceRequestView, LiveVehicle } from '@/lib/live-types'
@@ -23,9 +24,18 @@ function minutesAgo(iso: string) {
 function OnboardLoad({ vehicle }: { vehicle: LiveVehicle | undefined }) {
   if (!vehicle) {
     return (
-      <div className="flex items-center gap-3 rounded-2xl border bg-white p-4 text-sm text-muted-foreground">
-        <CameraOff className="size-6 shrink-0" aria-hidden="true" />
-        Camera trên xe chưa gửi dữ liệu.
+      <div className="flex flex-col gap-3 rounded-2xl border bg-white p-4 text-sm text-muted-foreground">
+        <p className="flex items-center gap-3">
+          <CameraOff className="size-6 shrink-0" aria-hidden="true" />
+          Camera trên xe chưa gửi dữ liệu.
+        </p>
+        <Link
+          href="/tai-xe/camera?bat=1"
+          className="flex h-12 items-center justify-center gap-2 rounded-xl border border-driver/30 bg-white text-sm font-semibold text-driver hover:bg-driver-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-driver focus-visible:ring-offset-2"
+        >
+          <Camera className="size-5" aria-hidden="true" />
+          Dùng thiết bị này làm camera
+        </Link>
       </div>
     )
   }

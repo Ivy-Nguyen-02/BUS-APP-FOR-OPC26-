@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { connection } from 'next/server'
-import { CameraStation } from '@/components/camera/camera-station'
+import { StationCamera } from '@/components/camera/station-camera'
 import { listCameras } from '@/lib/server/cameras'
 
 export const metadata: Metadata = {
@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 
 export default async function CameraPage() {
   await connection()
-  const cameras = await listCameras()
-  return <CameraStation cameras={cameras} />
+  // Sample cameras can be picked by hand on a developer's machine only; other devices need a setup link.
+  const samples = process.env.NODE_ENV === 'development' ? await listCameras() : []
+  return <StationCamera samples={samples} />
 }

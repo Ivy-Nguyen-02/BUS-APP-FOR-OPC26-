@@ -2,6 +2,7 @@ import Link from 'next/link'
 import {
   ArrowRight,
   BusFront,
+  Camera,
   Contrast,
   HandHelping,
   LogIn,
@@ -35,6 +36,12 @@ const FEATURES: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: Vibrate, title: 'Rung khi chạm', text: 'Điện thoại rung nhẹ khi bấm nút, trên những máy có hỗ trợ.' },
   { icon: HandHelping, title: 'Nhờ tài xế hỗ trợ', text: 'Một nút để nhờ tài xế giúp lên xe. Tài xế nhận lời là app báo lại ngay.' },
   { icon: Phone, title: 'Gọi người thân', text: 'Lưu số một lần. Khi cần, bấm nút đỏ là gọi được ngay.' },
+]
+
+/** What a spare phone, tablet or laptop can be used for. */
+const DEVICE_ROLES: { href: string; icon: LucideIcon; label: string }[] = [
+  { href: '/tram', icon: MonitorPlay, label: 'Sử dụng thiết bị này làm bảng điện tử' },
+  { href: '/camera', icon: Camera, label: 'Sử dụng thiết bị này làm camera AI' },
 ]
 
 export function LandingPage({ stats }: { stats: { routes: number; stops: number } }) {
@@ -193,13 +200,18 @@ export function LandingPage({ stats }: { stats: { routes: number; stops: number 
             <br />
             Dữ liệu tuyến và trạm: hệ thống thông tin xe buýt TP.HCM
           </p>
-          <Link
-            href="/tram"
-            className="inline-flex min-h-12 items-center gap-2 rounded-2xl border-2 border-passenger/25 bg-white px-4 text-center text-sm font-semibold sm:px-5 sm:text-base text-passenger hover:border-passenger focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-passenger/40"
-          >
-            <MonitorPlay className="size-5 shrink-0" aria-hidden="true" />
-            Sử dụng thiết bị này làm bảng điện tử
-          </Link>
+          <div className="flex flex-col gap-3">
+            {DEVICE_ROLES.map(({ href, icon: Icon, label }) => (
+              <Link
+                key={href}
+                href={href}
+                className="inline-flex min-h-12 items-center gap-2 rounded-2xl border-2 border-passenger/25 bg-white px-4 text-center text-sm font-semibold sm:px-5 sm:text-base text-passenger hover:border-passenger focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-passenger/40"
+              >
+                <Icon className="size-5 shrink-0" aria-hidden="true" />
+                {label}
+              </Link>
+            ))}
+          </div>
         </div>
       </footer>
     </div>

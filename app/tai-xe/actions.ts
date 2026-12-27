@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 import { getDb } from '@/lib/db'
 import { assistanceRequests, driverReports } from '@/lib/db/schema'
 import { clearDriverSession, getDriverSession } from '@/lib/driver-auth'
+import { claimBusCamera, getBusCameraState } from '@/lib/server/cameras'
 
 export async function logoutDriver() {
   await clearDriverSession()
@@ -61,4 +62,19 @@ export async function acknowledgeAssistance(requestId: number) {
     .returning({ id: assistanceRequests.id })
   if (updated.length === 0) return { ok: false as const, error: 'Yêu cầu không còn hiệu lực.' }
   return { ok: true as const }
+}
+
+const cameraKey = (value: unknown) => (typeof value === 'string' && value.length > 0 && value.length <= 128 ? value : null)
+
+/** Is the driver's bus free for this device's camera? `savedKey` is what this device got last time, if anything. */
+export async function checkOwnBusCamera(savedKey: string | null) {
+  const driver = await getDriverSession()
+  return driver ? getBusCameraState(driver.vehicleId, cameraKey(savedKey)) : null
+}
+
+/** Make this device the camera of the driver's own bus. The bus comes from the session, never from the device. */
+export async function claimOwnBusCamera(savedKey: string | null, takeOver: boolean) {
+  const driver = await getDriverSession()
+  if (!driver) return { ok: false as const, error: 'Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại nhé.' }
+  return claimBusCamera(driver.vehicleId, cameraKey(savedKey), takeOver === true)
 }

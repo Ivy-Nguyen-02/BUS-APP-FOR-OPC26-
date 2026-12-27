@@ -1,19 +1,16 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { ObjectDetector } from '@mediapipe/tasks-vision'
-import { ArrowLeft, BusFront, Camera, CameraOff, Loader2, MapPin, Play, Square, SwitchCamera, UsersRound } from 'lucide-react'
+import { ArrowLeft, Camera, CameraOff, Loader2, Play, Square, SwitchCamera, UsersRound } from 'lucide-react'
 import { BackLink } from '@/components/back-link'
 import { CROWD_LABEL, type CrowdLevel } from '@/lib/crowd'
 import { createPersonDetector, detectPeople, isCameraBlocked, median, type PersonBox } from '@/lib/person-detector'
 import type { CameraOption } from '@/lib/server/cameras'
-import { cn, normalizeSearch } from '@/lib/utils'
+import { cn } from '@/lib/utils'
 
 const REPORT_EVERY_MS = 2000 // same rhythm as the Python scripts
 const DETECT_EVERY_MS = 100 // ~10 detections per second is plenty and keeps phones cool
-const SELECTED_KEY = 'smartbus:camera-id'
-const KEYS_KEY = 'smartbus:camera-keys'
-const IS_DEV = process.env.NODE_ENV === 'development'
 
 type Phase = 'idle' | 'starting' | 'running'
 type Report = { at: Date; ok: boolean; message: string; level?: CrowdLevel }
@@ -25,32 +22,35 @@ const LEVEL_TONE: Record<CrowdLevel, string> = {
   overload: 'bg-red-800 text-white',
 }
 
-function readKeys(): Record<string, string> {
-  try {
-    return JSON.parse(localStorage.getItem(KEYS_KEY) ?? '{}')
-  } catch {
-    return {}
-  }
-}
-
 function cameraErrorMessage(error: unknown) {
   const name = error instanceof DOMException ? error.name : ''
   if (name === 'NotAllowedError') return 'Bạn chưa cho phép dùng camera. Hãy bấm biểu tượng camera trên thanh địa chỉ và chọn "Cho phép".'
   if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'Không tìm thấy camera trên thiết bị này.'
   if (name === 'NotReadableError') return 'Camera đang được ứng dụng khác dùng. Hãy tắt ứng dụng đó rồi thử lại.'
-  return error instanceof Error ? error.message : 'Không mở được camera.'
+  return 'Không mở được camera.'
 }
 
-export function CameraStation({ cameras }: { cameras: CameraOption[] }) {
-  const stations = cameras.filter((c) => c.kind === 'station')
-  const buses = cameras.filter((c) => c.kind === 'bus')
+/** What the server needs to know a device by: the camera id and its key. */
+export type CameraCredential = { id: string; key: string }
 
-  // ĐH Bách Khoa is the stop shown first in the passenger app, so it is the default.
-  const defaultCamera = stations.find((c) => c.id === 'STATION_BKHCMC_01') ?? stations[0] ?? cameras[0]
-  const [cameraId, setCameraId] = useState(defaultCamera?.id ?? '')
-  const [apiKey, setApiKey] = useState('')
-  const [cameraQuery, setCameraQuery] = useState('')
-  const matches = (option: CameraOption) => option.id === cameraId || normalizeSearch(option.label).includes(normalizeSearch(cameraQuery))
+type Props = {
+  /** What this device counts for; null while it has not been set up. Remount (key) to change it. */
+  camera: CameraOption | null
+  /** Called once the camera is open. An empty error means the page explains it in another way. */
+  connect: () => Promise<({ ok: true } & CameraCredential) | { ok: false; error?: string }>
+  /** The server no longer accepts this device: its key was replaced. */
+  onRejected: () => void
+  /** Where Back goes when the user came from another site. */
+  back: string
+  /** Turn true to start without a tap. */
+  autoStart?: boolean
+  startLabel?: string
+  /** Shown above the start button. */
+  children?: ReactNode
+}
+
+/** Counts people with this device's camera and sends the number, never the picture. */
+export function CameraStation({ camera, connect, onRejected, back, autoStart = false, startLabel = 'Bật camera và bắt đầu đếm', children }: Props) {
   const [phase, setPhase] = useState<Phase>('idle')
   const [error, setError] = useState<string | null>(null)
   const [count, setCount] = useState(0)
@@ -67,22 +67,19 @@ export function CameraStation({ cameras }: { cameras: CameraOption[] }) {
   const streamRef = useRef<MediaStream | null>(null)
   const rafRef = useRef<number | null>(null)
   const wakeLockRef = useRef<WakeLockSentinel | null>(null)
-  const sessionRef = useRef({ cameraId: '', apiKey: '' })
+  const credentialRef = useRef<CameraCredential | null>(null)
+  /** Goes up on every start and stop, so that a start still in progress knows it was called off. */
+  const runRef = useRef(0)
+  const autoStarted = useRef(false)
 
-  const selected = cameras.find((c) => c.id === cameraId)
-
-  // Restore the last camera and its key on this device.
-  useEffect(() => {
-    setSecure(window.isSecureContext)
-    const saved = localStorage.getItem(SELECTED_KEY)
-    if (saved && cameras.some((c) => c.id === saved)) setCameraId(saved)
-  }, [cameras])
+  useEffect(() => setSecure(window.isSecureContext), [])
 
   useEffect(() => {
-    if (!cameraId) return
-    localStorage.setItem(SELECTED_KEY, cameraId)
-    setApiKey(readKeys()[cameraId] ?? (IS_DEV ? `dev-key-${cameraId}` : ''))
-  }, [cameraId])
+    if (!autoStart || autoStarted.current) return
+    void start()
+    // Only the change of autoStart matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoStart])
 
   useEffect(() => () => stop(), [])
 
@@ -112,11 +109,11 @@ export function CameraStation({ cameras }: { cameras: CameraOption[] }) {
   }
 
   async function sendReport(passengers: number, cameraBlocked: boolean) {
-    const { cameraId: id, apiKey: key } = sessionRef.current
-    const camera = cameras.find((c) => c.id === id)
-    if (!camera) return
+    const run = runRef.current
+    const credential = credentialRef.current
+    if (!camera || !credential) return
     const body = {
-      [camera.kind === 'bus' ? 'bus_id' : 'station_id']: id,
+      [camera.kind === 'bus' ? 'bus_id' : 'station_id']: credential.id,
       passenger_count: passengers,
       is_camera_blocked: cameraBlocked,
       timestamp: Math.floor(Date.now() / 1000),
@@ -124,13 +121,17 @@ export function CameraStation({ cameras }: { cameras: CameraOption[] }) {
     try {
       const res = await fetch('/api/telemetry', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${credential.key}` },
         body: JSON.stringify(body),
       })
       const data = await res.json().catch(() => ({}))
+      // Stopped while this was on its way.
+      if (run !== runRef.current) return
       if (res.ok) setReport({ at: new Date(), ok: true, message: 'Đã gửi lên máy chủ', level: data.level })
-      else if (res.status === 401) setReport({ at: new Date(), ok: false, message: 'Sai API key của camera' })
-      else setReport({ at: new Date(), ok: false, message: data.error ?? `Lỗi máy chủ (${res.status})` })
+      else if (res.status === 401) {
+        stop()
+        onRejected()
+      } else setReport({ at: new Date(), ok: false, message: `Máy chủ chưa nhận được (lỗi ${res.status})` })
     } catch {
       setReport({ at: new Date(), ok: false, message: 'Mất kết nối tới máy chủ' })
     }
@@ -177,41 +178,66 @@ export function CameraStation({ cameras }: { cameras: CameraOption[] }) {
   }
 
   async function openCamera(mode: 'environment' | 'user') {
+    const run = runRef.current
     streamRef.current?.getTracks().forEach((t) => t.stop())
     const stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: { ideal: mode }, width: { ideal: 1280 }, height: { ideal: 720 } },
       audio: false,
     })
+    const video = videoRef.current
+    if (run !== runRef.current || !video) {
+      stream.getTracks().forEach((t) => t.stop())
+      return
+    }
     streamRef.current = stream
-    const video = videoRef.current!
     video.srcObject = stream
     await video.play()
   }
 
   async function start() {
-    if (!selected) return
-    if (!apiKey.trim()) {
-      setError('Nhập API key của camera (lấy bằng lệnh pnpm camera:add).')
+    if (!camera) return
+    if (!navigator.mediaDevices) {
+      setError('Trình duyệt này không mở được camera. Bạn thử Chrome hoặc Safari bản mới nhé.')
       return
     }
+    const run = ++runRef.current
+    autoStarted.current = true
     setError(null)
     setReport(null)
     setPhase('starting')
-    localStorage.setItem(KEYS_KEY, JSON.stringify({ ...readKeys(), [selected.id]: apiKey.trim() }))
-    sessionRef.current = { cameraId: selected.id, apiKey: apiKey.trim() }
     try {
-      const [detector] = await Promise.all([detectorRef.current ?? createPersonDetector(), openCamera(facing)])
+      const loading = Promise.resolve(detectorRef.current ?? createPersonDetector()).catch(() => null)
+      const [detector] = await Promise.all([loading, openCamera(facing)])
+      if (run !== runRef.current) return
+      if (!detector) {
+        stop()
+        setError('Chưa tải được phần nhận diện người. Bạn kiểm tra mạng rồi thử lại nhé.')
+        return
+      }
       detectorRef.current = detector
-      wakeLockRef.current = await navigator.wakeLock?.request('screen').catch(() => null)
+      // Last, so that a device whose camera does not open never takes the place of another one.
+      const connected = await connect()
+      if (run !== runRef.current) return
+      if (!connected.ok) {
+        stop()
+        setError(connected.error ?? null)
+        return
+      }
+      credentialRef.current = connected
+      const lock = await navigator.wakeLock?.request('screen').catch(() => null)
+      if (run !== runRef.current) return void lock?.release().catch(() => {})
+      wakeLockRef.current = lock ?? null
       setPhase('running')
       runLoop()
     } catch (e) {
+      if (run !== runRef.current) return
       stop()
-      setError(e instanceof DOMException ? cameraErrorMessage(e) : `Không tải được mô hình AI: ${(e as Error).message}`)
+      setError(cameraErrorMessage(e))
     }
   }
 
   function stop() {
+    runRef.current += 1
     if (rafRef.current) cancelAnimationFrame(rafRef.current)
     rafRef.current = null
     streamRef.current?.getTracks().forEach((t) => t.stop())
@@ -240,7 +266,7 @@ export function CameraStation({ cameras }: { cameras: CameraOption[] }) {
   return (
     <div className="flex min-h-dvh flex-col bg-neutral-950 text-white">
       <header className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
-        <BackLink fallback="/hanh-khach" aria-label="Quay lại" className="flex size-10 items-center justify-center rounded-xl hover:bg-white/10">
+        <BackLink fallback={back} aria-label="Quay lại" className="flex size-10 items-center justify-center rounded-xl hover:bg-white/10">
           <ArrowLeft className="size-5" aria-hidden="true" />
         </BackLink>
         <div className="min-w-0 flex-1 leading-tight">
@@ -248,7 +274,7 @@ export function CameraStation({ cameras }: { cameras: CameraOption[] }) {
             <Camera className="size-5 text-emerald-400" aria-hidden="true" />
             Camera AI đếm người
           </h1>
-          <p className="truncate text-xs text-white/60">{running && selected ? selected.label : 'Biến thiết bị này thành camera của một trạm xe buýt'}</p>
+          <p className="truncate text-xs text-white/60">{camera ? camera.label : 'Đếm người ở trạm hoặc trên xe buýt'}</p>
         </div>
         {running && (
           <span className="flex items-center gap-1.5 rounded-full bg-red-600 px-3 py-1 text-xs font-bold">
@@ -325,42 +351,11 @@ export function CameraStation({ cameras }: { cameras: CameraOption[] }) {
           <section className="flex flex-col gap-4 rounded-2xl bg-white p-5 text-foreground">
             {!secure && (
               <p role="alert" className="rounded-xl bg-amber-100 p-3 text-sm font-semibold text-amber-900">
-                Trình duyệt chỉ cho mở camera trên HTTPS hoặc localhost. Trên điện thoại, hãy mở trang qua địa chỉ HTTPS (xem README, mục Camera AI trên trình duyệt).
+                Trình duyệt chỉ cho mở camera khi địa chỉ trang bắt đầu bằng https://. Bạn mở lại trang bằng địa chỉ đó nhé.
               </p>
             )}
 
-            <fieldset className="flex flex-col gap-2">
-              <legend className="mb-2 text-sm font-bold">Thiết bị này là camera của</legend>
-              <label className="mb-1 flex flex-col gap-1.5">
-                <span className="sr-only">Tìm trạm hoặc xe</span>
-                <input
-                  type="search"
-                  value={cameraQuery}
-                  onChange={(e) => setCameraQuery(e.target.value)}
-                  placeholder="Tìm trạm hoặc xe"
-                  className="h-11 rounded-xl border px-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
-                />
-              </label>
-              <div className="flex max-h-72 flex-col gap-3 overflow-y-auto">
-                <CameraGroup title="Trạm xe buýt" icon={MapPin} options={stations.filter(matches)} value={cameraId} onChange={setCameraId} />
-                {buses.length > 0 && <CameraGroup title="Trên xe buýt" icon={BusFront} options={buses.filter(matches)} value={cameraId} onChange={setCameraId} />}
-              </div>
-            </fieldset>
-
-            <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-bold">API key của camera</span>
-              <input
-                type="password"
-                value={apiKey}
-                onChange={(e) => setApiKey(e.target.value)}
-                autoComplete="off"
-                placeholder="Dán API key"
-                className="h-11 rounded-xl border px-3 font-mono text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
-              />
-              <span className="text-xs text-muted-foreground">
-                {IS_DEV ? 'Khi chạy local đã điền sẵn key mẫu.' : 'Lấy key bằng lệnh pnpm camera:add. Key được lưu trên thiết bị này.'}
-              </span>
-            </label>
+            {children}
 
             {error && (
               <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">
@@ -368,58 +363,23 @@ export function CameraStation({ cameras }: { cameras: CameraOption[] }) {
               </p>
             )}
 
-            <button
-              type="button"
-              onClick={start}
-              disabled={phase === 'starting' || !selected}
-              className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-emerald-600 text-lg font-bold text-white hover:bg-emerald-500 disabled:opacity-70"
-            >
-              {phase === 'starting' ? <Loader2 className="size-6 animate-spin" aria-hidden="true" /> : <Play className="size-6" aria-hidden="true" />}
-              {phase === 'starting' ? 'Đang tải mô hình AI…' : 'Bật camera và bắt đầu đếm'}
-            </button>
+            {camera && (
+              <button
+                type="button"
+                onClick={start}
+                disabled={phase === 'starting'}
+                className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-emerald-600 text-lg font-bold text-white hover:bg-emerald-500 disabled:opacity-70"
+              >
+                {phase === 'starting' ? <Loader2 className="size-6 animate-spin" aria-hidden="true" /> : <Play className="size-6" aria-hidden="true" />}
+                {phase === 'starting' ? 'Đang mở camera…' : startLabel}
+              </button>
+            )}
             <p className="text-xs text-muted-foreground">
               Hình ảnh chỉ được xử lý ngay trên thiết bị này; máy chủ chỉ nhận số người đếm được.
             </p>
           </section>
         )}
       </main>
-    </div>
-  )
-}
-
-function CameraGroup({
-  title,
-  icon: Icon,
-  options,
-  value,
-  onChange,
-}: {
-  title: string
-  icon: typeof MapPin
-  options: CameraOption[]
-  value: string
-  onChange: (id: string) => void
-}) {
-  return (
-    <div>
-      <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        <Icon className="size-3.5" aria-hidden="true" />
-        {title}
-      </p>
-      <div className="grid gap-2 sm:grid-cols-2">
-        {options.map((option) => (
-          <label
-            key={option.id}
-            className={cn(
-              'flex cursor-pointer items-center gap-3 rounded-xl border-2 px-3 py-2.5 text-sm font-semibold',
-              value === option.id ? 'border-emerald-600 bg-emerald-50' : 'border-border hover:border-emerald-600/50',
-            )}
-          >
-            <input type="radio" name="camera" value={option.id} checked={value === option.id} onChange={() => onChange(option.id)} className="accent-emerald-600" />
-            {option.label}
-          </label>
-        ))}
-      </div>
     </div>
   )
 }
