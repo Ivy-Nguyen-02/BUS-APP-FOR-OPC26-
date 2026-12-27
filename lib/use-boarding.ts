@@ -59,6 +59,8 @@ export function useBoarding(stopId: string) {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ station_id: stopId, route_id: routeNumber, bus_id: tripKey, confirmed, method, timestamp: new Date().toISOString() }),
+          // Also when the page is being closed.
+          keepalive: true,
         })
         return res.ok
       } catch {
