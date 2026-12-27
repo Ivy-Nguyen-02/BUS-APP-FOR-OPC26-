@@ -35,6 +35,11 @@ export async function withdrawRequest(api: Api, request: { id: number; token: st
   return false
 }
 
+/** What the block on screen says: the driver is told by default, without the rider asking. */
+export const helpTitle = (asking: boolean, acknowledged: boolean) =>
+  asking ? 'Đang tự động báo tài xế giúp bạn lên xe…' : acknowledged ? 'Tài xế đã nhận lời giúp bạn lên xe' : 'Đã tự động báo tài xế giúp bạn lên xe'
+export const helpDetail = (stopName: string, acknowledged: boolean) => `Trạm ${stopName}${acknowledged ? '' : ' · chờ tài xế xác nhận'}`
+
 type Options = {
   /** Null while the rider is not waiting for a bus. */
   pickup: Pickup | null
@@ -53,6 +58,8 @@ export function useAssistance({ pickup, stored: [request, setRequest], api, spea
   const [status, setStatus] = useState<AssistanceStatus | null>(null)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  /** The wait (`stop|route`) whose first request has gone out, failed or been called off. */
+  const [settled, setSettled] = useState('')
   const announced = useRef<number | null>(null)
 
   const stopId = pickup?.stopId
@@ -75,7 +82,12 @@ export function useAssistance({ pickup, stored: [request, setRequest], api, spea
 
   /** 'rider': asked for just now. The others go by themselves; 'renew' replaces a request that ended, without a word. */
   async function send(why: 'rider' | 'first' | 'retry' | 'renew') {
-    if (!stopId || !route || busy.current) return
+    if (!stopId || !route) return
+    if (busy.current) {
+      // Still busy with the stop before this one.
+      if (why === 'first') retryTimer.current = setTimeout(() => void send('first'), 1000)
+      return
+    }
     const key = `${stopId}|${route}`
     busy.current = true
     clearTimeout(retryTimer.current)
@@ -103,6 +115,7 @@ export function useAssistance({ pickup, stored: [request, setRequest], api, spea
     } finally {
       busy.current = false
       setSending(false)
+      setSettled(key)
     }
     if (waitingFor.current !== key) return
     setError(message)
@@ -162,6 +175,7 @@ export function useAssistance({ pickup, stored: [request, setRequest], api, spea
     retries.current = renewals.current = 0
     const timer = setTimeout(() => {
       if (!isFor(latest.current, stopId, route) && declined.current !== key) void send('first')
+      else setSettled(key)
     }, ASK_AFTER_MS)
     return () => {
       clearTimeout(timer)
@@ -182,6 +196,8 @@ export function useAssistance({ pickup, stored: [request, setRequest], api, spea
   }, [missed])
 
   const active = isFor(request, stopId, route) && status !== 'expired' && status !== 'cancelled'
+  /** A request is on its way, or about to go by itself: there is nothing for the rider to press. */
+  const asking = !active && (sending || (pickup !== null && settled !== `${stopId}|${route}`))
 
   function ask() {
     declined.current = ''
@@ -193,6 +209,7 @@ export function useAssistance({ pickup, stored: [request, setRequest], api, spea
   async function cancel() {
     const mine = latest.current
     declined.current = `${stopId}|${route}`
+    setSettled(declined.current)
     clearTimeout(retryTimer.current)
     if (mine) {
       if (!(await withdrawRequest(api, mine, 1))) {
@@ -205,5 +222,5 @@ export function useAssistance({ pickup, stored: [request, setRequest], api, spea
     speak(SAY.helpCancelled)
   }
 
-  return { active, status, sending, error, ask, cancel }
+  return { active, asking, status, error, ask, cancel }
 }
