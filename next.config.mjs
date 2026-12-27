@@ -4,6 +4,8 @@ const nextConfig = {
   // ws picks its optional native helpers at run time.
   serverExternalPackages: ['@electric-sql/pglite', 'ws'],
   outputFileTracingIncludes: {
+    '/api/places': ['./data/places/*.json'],
+    '/api/plan': ['./data/places/*.json'],
     '/api/tts': ['./data/voice/**/*', './lib/server/voice-worker.mjs'],
   },
   typescript: {

@@ -7,6 +7,7 @@ import { AccessibilityToggle } from '@/components/accessibility-toggle'
 import { BusMap, MapLoading, PreloadMap, type MapSegment, type MapStop } from '@/components/map'
 import { directionColor, type BusRoute, type LatLng } from '@/lib/bus-data'
 import { lineArrivals, liveBuses, type PreparedLine } from '@/lib/live-arrivals'
+import type { Place } from '@/lib/plan-types'
 import { TRAFFIC_LEVELS, TRAFFIC_MIN_ZOOM } from '@/lib/traffic'
 import { useBack } from '@/lib/use-back'
 import { useLiveStatus } from '@/lib/use-live-status'
@@ -100,6 +101,8 @@ export function NormalPassenger({ routes, start, name, hasTraffic }: { routes: B
   const panel = useRef<HTMLElement>(null)
   const [tab, setTab] = useState<Tab>(start?.tracking ? 'explore' : (start?.tab ?? 'explore'))
   const [destination, setDestination] = useState(start?.destination ?? '')
+  /** The place behind `destination`, when it was picked from the suggestions. */
+  const [destinationPlace, setDestinationPlace] = useState<Place | null>(null)
   const [selectedRoute, setSelectedRoute] = useState<string | null>(null)
   const [routeDirection, setRouteDirection] = useState(0)
   // The trip option opened in the planner, drawn on the map while that tab is in front.
@@ -280,12 +283,13 @@ export function NormalPassenger({ routes, start, name, hasTraffic }: { routes: B
     toTop()
   }
 
-  function plan(value: string) {
+  function plan(value: string, place: Place | null = null) {
     goHome()
     setOpenStop(null)
     setTracking(null)
     setShownPlan(null)
     setDestination(value)
+    setDestinationPlace(place)
     setTab('plan')
     toTop()
   }
@@ -439,7 +443,7 @@ export function NormalPassenger({ routes, start, name, hasTraffic }: { routes: B
           {exploring && (
             <>
               <div className="absolute inset-x-3 top-3 z-[1001] lg:right-auto lg:w-[26rem]">
-                <MapSearch onPlan={plan} />
+                <MapSearch near={here.join(',')} onPlan={plan} />
               </div>
               <button
                 type="button"
@@ -494,7 +498,12 @@ export function NormalPassenger({ routes, start, name, hasTraffic }: { routes: B
             <StopPanel key={openStop} loaded={opened} failed={focusFailed.length > 0} now={now} walk={walk} onWalk={() => setWalkingTo(walk ? null : openStop)} onClose={() => setOpenStop(null)} onTrack={track} />
           )}
           {!showStop && tab === 'explore' && <ExploreTab failed={stationsFailed} live={live} nearby={listed} note={note} now={now} stations={stations} onTrack={track} onOpenStop={openStopPanel} />}
-          {!showStop && tab === 'plan' && <PlannerTab key={destination} here={here} fromGps={fromGps} live={live} initialDestination={destination} onShow={setShownPlan} walks={walks} />}
+          {/* Kept while a stop near the destination is open, to come back to the same results. */}
+          {tab === 'plan' && (
+            <div hidden={showStop}>
+              <PlannerTab key={`${destination}.${destinationPlace?.position.join(',')}`} here={here} fromGps={fromGps} live={live} initialDestination={destination} initialPlace={destinationPlace} onShow={setShownPlan} walks={walks} onOpenStop={openStopPanel} />
+            </div>
+          )}
           {!showStop && tab === 'routes' && <RoutesTab {...routesTab} />}
           {!showStop && tab === 'favorites' && (
             <div className="flex flex-col gap-3">

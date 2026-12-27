@@ -62,7 +62,7 @@ export function NavigateView({ home, onSearch, onBack }: Props) {
           id="a11y-destination"
           value={typed}
           onChange={(e) => setTyped(e.target.value)}
-          placeholder="Hoặc nhập nơi muốn đến"
+          placeholder="Hoặc nhập địa chỉ, tên nơi"
           className="h-16 min-w-0 flex-1 rounded-2xl border-4 border-foreground px-4 text-xl font-semibold outline-none focus:ring-8 focus:ring-a11y-blue/30"
         />
         <button

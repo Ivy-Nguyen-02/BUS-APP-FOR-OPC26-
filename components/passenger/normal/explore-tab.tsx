@@ -1,12 +1,15 @@
 'use client'
 
+import { useState } from 'react'
 import { Briefcase, ChevronRight, GraduationCap, House, LocateOff, MapPin, Search, Users } from 'lucide-react'
 import type { NearbyStop } from '@/lib/bus-data'
 import { CROWD_LABEL } from '@/lib/crowd'
 import { etaLabel, stationArrivals } from '@/lib/live-arrivals'
 import type { LiveSnapshot } from '@/lib/live-types'
+import type { Place } from '@/lib/plan-types'
 import type { LoadedStation } from '@/lib/use-stations'
 import { cn } from '@/lib/utils'
+import { PlaceList, usePlaceSuggestions } from './place-suggestions'
 import { RouteBadge } from './route-badge'
 
 const QUICK_PLACES = [
@@ -150,7 +153,10 @@ export function ExploreTab({ failed, live, nearby, note, now, stations, onTrack,
 }
 
 /** "Bạn muốn đi đâu?" and the usual places, laid over the map. */
-export function MapSearch({ onPlan }: { onPlan: (destination: string) => void }) {
+export function MapSearch({ near, onPlan }: { /** Suggestions close to this point ("lat,lng") come first. */ near: string; onPlan: (destination: string, place?: Place) => void }) {
+  const [text, setText] = useState('')
+  const [focused, setFocused] = useState(false)
+  const suggestions = usePlaceSuggestions(text.trim(), near, focused)
   return (
     <div className="flex flex-col gap-2">
       {/* The address and the links do the same as the handlers, for a tap before the page's code has arrived. */}
@@ -161,7 +167,7 @@ export function MapSearch({ onPlan }: { onPlan: (destination: string) => void })
           const value = new FormData(e.currentTarget).get('den')?.toString() ?? ''
           onPlan(value)
         }}
-        className="flex items-center gap-2 rounded-2xl border bg-white p-1.5 pl-4 shadow-md focus-within:border-passenger focus-within:ring-2 focus-within:ring-passenger/20"
+        className="relative flex items-center gap-2 rounded-2xl border bg-white p-1.5 pl-4 shadow-md focus-within:border-passenger focus-within:ring-2 focus-within:ring-passenger/20"
       >
         <input type="hidden" name="tab" value="plan" />
         <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -171,7 +177,18 @@ export function MapSearch({ onPlan }: { onPlan: (destination: string) => void })
         <input
           id="explore-search"
           name="den"
-          placeholder="Bạn muốn đi đâu?"
+          placeholder="Tìm địa chỉ, nơi muốn đến"
+          autoComplete="off"
+          onChange={(e) => {
+            setText(e.target.value)
+            setFocused(true)
+          }}
+          onFocus={(e) => {
+            setText(e.target.value)
+            setFocused(true)
+          }}
+          // Leave time for a tap on a suggestion to register before the list closes.
+          onBlur={() => setTimeout(() => setFocused(false), 150)}
           className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
         />
         <button
@@ -180,6 +197,7 @@ export function MapSearch({ onPlan }: { onPlan: (destination: string) => void })
         >
           Tìm
         </button>
+        <PlaceList label="Gợi ý điểm đến" places={suggestions} onPick={(place) => onPlan(place.name, place)} className="top-full mt-2" />
       </form>
 
       <div className="flex w-fit max-w-full gap-2 overflow-x-auto pb-2 [@media(max-height:500px)]:hidden">

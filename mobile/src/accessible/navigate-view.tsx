@@ -73,7 +73,7 @@ export function NavigateView({ home, onSearch, onBack }: { /** Asks for a place 
           onChangeText={setTyped}
           onSubmitEditing={() => void search(typed)}
           returnKeyType="search"
-          placeholder="Hoặc nhập nơi muốn đến"
+          placeholder="Hoặc nhập địa chỉ, tên nơi"
           placeholderTextColor={C.mutedForeground}
           style={[text(19, 600), { lineHeight: undefined, minHeight: 64, borderRadius: R.xl2, borderWidth: 4, borderColor: C.foreground, paddingHorizontal: 16 }]}
         />

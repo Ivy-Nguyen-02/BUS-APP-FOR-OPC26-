@@ -4,7 +4,9 @@ import { asc, eq } from 'drizzle-orm'
 import type { LatLng } from '@/lib/bus-data'
 import { getDb } from '@/lib/db'
 import { routeDirections, routeStops, routes, stops } from '@/lib/db/schema'
+import { normalize } from '@/lib/place-names'
 import type { BoxStop, MapBox, NearStop, Place, PlanLeg, PlanOption, PlanResult, PlanStop } from '@/lib/plan-types'
+import { expand, findAddress, findKind, findNamed, findStreets, rankName, splitArea, type Hit } from './places'
 
 /**
  * Trip planner over the routes and stops in the database: walk to a stop, ride one bus or two, walk on.
@@ -63,18 +65,6 @@ export async function stopsInBox({ south, west, north, east }: MapBox): Promise<
   return [...boardable]
     .filter((s) => s.lat >= south && s.lat <= north && s.lng >= west && s.lng <= east)
     .map((s) => ({ id: s.id, name: s.name, position: [s.lat, s.lng] }))
-}
-
-/** "Đại học Bách Khoa" → "dai hoc bach khoa" */
-export function normalize(text: string) {
-  return text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
 }
 
 const cellOf = (lat: number, lng: number) => `${Math.floor(lat / CELL)}:${Math.floor(lng / CELL)}`
@@ -156,61 +146,104 @@ function near(network: Network, lat: number, lng: number, radius: number) {
 
 // ------------------------------------------------------------------ places
 
-const ABBREVIATIONS: [RegExp, string][] = [
-  [/\bdh\b/g, 'dai hoc'],
-  [/\bbv\b/g, 'benh vien'],
-  [/\bbx\b/g, 'ben xe'],
-  [/\bktx\b/g, 'ky tuc xa'],
-  [/\bkcn\b/g, 'khu cong nghiep'],
-  [/\bthpt\b/g, 'trung hoc pho thong'],
-  [/\bubnd\b/g, 'uy ban nhan dan'],
-  [/\btp\b/g, 'thanh pho'],
-  // Names people use that no stop carries.
-  [/\bga (sai gon|xe lua)\b/g, 'ga hoa hung'],
-  [/^san bay$/, 'san bay tan son nhat'],
-]
-
 /** Words that say what kind of place it is; a stop name may leave them out ("Bến Thành" for "chợ Bến Thành"). */
 const GENERIC = new Set(['tram', 'cho', 'ben', 'xe', 'buyt', 'duong', 'nga', 'tu', 'ba', 'khu', 'truong'])
 
-function queryTokens(text: string) {
-  let norm = normalize(text)
-  for (const [pattern, full] of ABBREVIATIONS) norm = norm.replace(pattern, full)
-  return norm.split(' ').filter(Boolean)
-}
-
-/**
- * Places whose stop name contains the words typed. Stops that share a name and stand
- * within 600 m of each other (the two sides of a road, a bus station's bays) are one place.
- */
-export async function searchPlaces(query: string, around?: LatLng, limit = 8): Promise<Place[]> {
-  const tokens = queryTokens(query)
-  if (tokens.length === 0) return []
-  const network = await getNetwork()
-  const whole = tokens.join(' ')
-
-  const match = (required: string[]) => network.stops.filter((s) => required.every((t) => ` ${s.norm} `.includes(` ${t}`)))
-  let hits = match(tokens)
-  // "chợ Bến Thành": retry without the generic word when the full phrase names no stop.
-  const specific = tokens.filter((t) => !GENERIC.has(t))
-  if (hits.length === 0 && specific.length > 0 && specific.length < tokens.length) hits = match(specific)
-  if (hits.length === 0) return []
-
-  const clusters: { name: string; norm: string; members: Stop[] }[] = []
-  for (const s of hits) {
+/** Stops whose name contains the words. Those that share a name and stand within 600 m of each other (the two sides of a road, a bus station's bays) are one place. */
+function findStops(network: Network, whole: string, spoken: boolean): Hit[] {
+  const tokens = whole.split(' ')
+  const clusters: { norm: string; rank: number; members: Stop[] }[] = []
+  for (const s of network.stops) {
+    const rank = rankName(s.norm, whole, tokens, spoken)
+    if (rank === null) continue
     const cluster = clusters.find((c) => c.norm === s.norm && meters(c.members[0].lat, c.members[0].lng, s.lat, s.lng) <= 600)
     if (cluster) cluster.members.push(s)
-    else clusters.push({ name: s.name, norm: s.norm, members: [s] })
+    else clusters.push({ norm: s.norm, rank, members: [s] })
   }
-  const places = clusters.map((c) => {
-    const lat = c.members.reduce((sum, s) => sum + s.lat, 0) / c.members.length
-    const lng = c.members.reduce((sum, s) => sum + s.lng, 0) / c.members.length
-    const rank = c.norm === whole ? 0 : c.norm.startsWith(whole) ? 1 : c.norm.includes(whole) ? 2 : 3
-    const away = around ? meters(around[0], around[1], lat, lng) : 0
-    return { place: { name: c.name, detail: c.members.find((s) => s.street)?.street ?? null, position: [lat, lng] as LatLng }, rank, away, size: c.members.length }
+  return clusters.map(({ rank, members }) => {
+    const lat = members.reduce((sum, s) => sum + s.lat, 0) / members.length
+    const lng = members.reduce((sum, s) => sum + s.lng, 0) / members.length
+    return { place: { name: members[0].name, detail: members.find((s) => s.street)?.street ?? null, position: [lat, lng], kind: STOP }, rank, weight: Math.min(members.length, 8) * 0.4 }
   })
-  places.sort((a, b) => a.rank - b.rank || b.size - a.size || a.away - b.away || a.place.name.length - b.place.name.length)
-  return places.slice(0, limit).map((p) => p.place)
+}
+
+type SearchOptions = {
+  limit?: number
+  /** Said rather than typed: then the words are whole. */
+  spoken?: boolean
+  /** False for words that may not have been meant for the app: then only a name that is all there will do. */
+  sure?: boolean
+}
+
+/** Kilometres a better answer is worth going farther for, by rank: "vincom" is the one near the rider, not the one called just that in the next province. */
+const RANK_KM = [0, 4, 15, 40]
+const STOP = 'Trạm xe buýt'
+
+/**
+ * What a rider may be looking for: an address, a street, a place by name or of a kind ("chùa gần đây"), or a stop.
+ * Each comes with the closest stop.
+ */
+export async function searchPlaces(query: string, around?: LatLng, { limit = 8, spoken = false, sure = true }: SearchOptions = {}): Promise<Place[]> {
+  const typed = expand(normalize(query))
+  if (!typed) return []
+  const network = await getNetwork()
+
+  const byName = async (text: string, from: LatLng | undefined) => {
+    const [named, streets] = await Promise.all([findNamed(text, spoken), sure ? findStreets(text, from) : []])
+    const stopHits = findStops(network, text, spoken)
+    // A stop is named after the place it serves the way people call it: "Nhà thờ Đức Bà" is the cathedral, not another church whose name begins so.
+    const servedBy = new Map<Hit, Hit>()
+    for (const h of stopHits) {
+      const served = named.find((n) => n.rank <= h.rank + 1 && meters(n.place.position[0], n.place.position[1], h.place.position[0], h.place.position[1]) < 300)
+      if (!served) continue
+      servedBy.set(h, served)
+      served.rank = Math.min(served.rank, h.rank)
+    }
+    const all = [...named, ...streets, ...stopHits]
+    const best = Math.min(...all.map((h) => h.rank))
+    const hits = all.filter((h) => (sure ? h.rank < 3 || best > 2 : h.rank <= 1))
+    const cost = new Map(hits.map((h) => [h, (from ? meters(from[0], from[1], h.place.position[0], h.place.position[1]) / 1000 : 0) + RANK_KM[h.rank] * (from ? 1 : 100) - h.weight]))
+    // The stop itself comes right after the place.
+    for (const [stop, place] of servedBy) if (cost.has(stop) && cost.has(place)) cost.set(stop, Math.max(cost.get(stop)!, cost.get(place)! + 0.01))
+    return hits.sort((a, b) => cost.get(a)! - cost.get(b)! || a.place.name.length - b.place.name.length)
+  }
+
+  const kind = sure && around ? await findKind(typed, around, limit) : null
+  const found: Place[] = kind ?? (await findAddress(query, around, sure)) ?? []
+  // Next to an address, names that only share some words are noise.
+  if (!kind && !(found.length > 0 && found[0].kind !== 'Đường')) {
+    let hits = await byName(typed, around)
+    // "chùa quận 5", "Vincom Gò Vấp": the name without the area, near the middle of it.
+    const area = splitArea(typed)
+    if (sure && area.rest !== typed && !hits.some((h) => h.rank <= 2)) {
+      const from = area.around ?? around
+      const there = from ? await findKind(area.rest, from, limit, false) : null
+      if (there) return withStops(network, there)
+      hits = [...(await byName(area.rest, from)), ...hits]
+    }
+    // "chợ Bến Thành": retry without the generic word when the full phrase names nothing.
+    const specific = typed.split(' ').filter((t) => !GENERIC.has(t)).join(' ')
+    if (sure && hits.length === 0 && found.length === 0 && specific && specific !== typed) hits = await byName(specific, around)
+    for (const { place } of hits) {
+      if (found.length >= limit) break
+      // A stop named after the place it is at, or the same place under two kinds.
+      if (!found.some((f) => normalize(f.name) === normalize(place.name) && meters(f.position[0], f.position[1], place.position[0], place.position[1]) < 600)) found.push(place)
+    }
+  }
+  const places = withStops(network, found.slice(0, limit))
+  // "Vincom" said aloud leads to one of many: the rider has to hear which.
+  const first = places[0]
+  if (spoken && first && !first.note && !normalize(first.name).split(' ').every((word) => ` ${typed} `.includes(` ${word} `))) first.note = `Mình dẫn bạn tới ${first.name.split(',')[0]} nhé.`
+  return places
+}
+
+/** Adds the closest stop to each place. */
+function withStops(network: Network, places: Place[]): Place[] {
+  return places.map((place) => {
+    let best: { name: string; meters: number } | undefined
+    for (const [s, m] of near(network, place.position[0], place.position[1], WIDE_WALK_M)) if (!best || m < best.meters) best = { name: s.name, meters: m }
+    return best && place.kind !== STOP ? { ...place, stop: { name: best.name, meters: Math.round(best.meters) } } : place
+  })
 }
 
 // ------------------------------------------------------------------ planning
@@ -256,7 +289,10 @@ export async function planTrip(from: Place, to: Place): Promise<PlanResult> {
   const network = await getNetwork()
   const straight = meters(from.position[0], from.position[1], to.position[0], to.position[1])
   const walkOnlyMinutes = straight <= WALK_ONLY_M ? Math.max(1, Math.round(walkMin(straight))) : null
-  const base = { from, to, walkOnlyMinutes }
+  // The two sides of a road are one stop to a rider.
+  const around = await nearestStops(to.position[0], to.position[1], 12, WIDE_WALK_M)
+  const stopsNearby = around.filter((s, i) => around.findIndex((o) => o.name === s.name) === i).slice(0, 3)
+  const base = { from, to, walkOnlyMinutes, stopsNearby }
 
   // Stops within walking distance of each end; look wider when nothing is close.
   let origin = near(network, from.position[0], from.position[1], MAX_WALK_M)

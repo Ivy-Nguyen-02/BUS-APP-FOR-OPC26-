@@ -27,11 +27,11 @@ const fromHere = (trip: Trip, origin: Origin) => (origin.source === 'gps' ? with
 
 type Request = (path: string) => Promise<Response>
 
-/** The trip to a place by name, asked with `request`. Offline it falls back to the trips kept in the app. */
-export async function findTripTo(request: Request, place: string, origin: Origin): Promise<TripAnswer> {
+/** The trip to a place by name or address, asked with `request`. `sure` is false when the words may not have been meant for the app. Offline it falls back to the trips kept in the app. */
+export async function findTripTo(request: Request, place: string, origin: Origin, sure = true): Promise<TripAnswer> {
   const name = place.trim()
   try {
-    const res = await request(`/api/plan?from=${origin.position.join(',')}&toq=${encodeURIComponent(name)}`)
+    const res = await request(`/api/plan?from=${origin.position.join(',')}&toq=${encodeURIComponent(name)}&sure=${sure ? 1 : 0}`)
     if (res.ok) return answer((await res.json()) as PlanResult)
     if (res.status !== 404) throw new Error(String(res.status))
   } catch {

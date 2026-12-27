@@ -1,7 +1,18 @@
 import type { LatLng } from './bus-data'
 
-/** A destination or origin the planner understands: a named cluster of stops. */
-export type Place = { name: string; detail: string | null; position: LatLng }
+/** A destination or origin the planner understands: a place, an address, a street or a named cluster of stops. */
+export type Place = {
+  name: string
+  /** Its address, or how close to the address asked for it is. */
+  detail: string | null
+  position: LatLng
+  /** What it is, in words for the rider: "Chùa", "Địa chỉ". */
+  kind?: string
+  /** The closest stop, unless it is one itself. */
+  stop?: { name: string; meters: number }
+  /** What a rider who cannot see the screen has to be told about this answer. */
+  note?: string
+}
 
 export type PlanStop = { id: string; name: string; street: string | null; position: LatLng }
 
@@ -48,6 +59,8 @@ export type PlanResult = {
   options: PlanOption[]
   /** Set when the trip is short enough to walk. */
   walkOnlyMinutes: number | null
+  /** The stops closest to the destination, nearest first. */
+  stopsNearby?: NearStop[]
   /** Why there are no options, in words for the rider. */
   message?: string
 }
