@@ -61,6 +61,27 @@ export function riderWords(heard: string, justRead: string): RiderWords {
   return { text: (after.length > 0 ? after : words.slice(0, runs[0].from)).join(' '), echo: true }
 }
 
+/**
+ * How many words at the start of what was heard are the app's own, once it has finished speaking and the microphone stayed
+ * on. The voice comes back up to its last words: an answer such as "số 2" is no echo, although the app has just read it out.
+ */
+export function echoLength(heard: string, justRead: string) {
+  const keys = toWords(heard).map(key)
+  const own = toWords(justRead).map(key)
+  for (let to = keys.length; to > 0; to--) {
+    // The last word may not have been caught.
+    for (const end of [own.length, own.length - 1]) {
+      let n = 0
+      while (n < to && n < end && keys[to - 1 - n] === own[end - 1 - n]) n++
+      if (n >= 2) return to
+    }
+  }
+  return 0
+}
+
+export const countWords = (text: string) => toWords(text).length
+export const dropWords = (text: string, count: number) => (count > 0 ? toWords(text).slice(count).join(' ') : text.trim())
+
 /** Whether these words are something the app can act on. */
 function isRequest(text: string) {
   if (interpretHeard(text, false) || interpretHeardAnswer(text)) return true

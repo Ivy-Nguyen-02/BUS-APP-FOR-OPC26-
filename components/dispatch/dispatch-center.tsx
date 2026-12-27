@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { BusFront, CameraOff, Home, Loader2, MapPin, Siren, Users, type LucideIcon } from 'lucide-react'
+import { Logo } from '@/components/logo'
 import type { LatLng } from '@/lib/bus-data'
 import { crowdLevel } from '@/lib/crowd-sim'
 import { buildAlerts, buildFleet, buildSnapshot, type Selection, type SosCall } from '@/lib/dispatch-sim'
@@ -162,9 +163,7 @@ export function DispatchCenter() {
     <div className="flex min-h-dvh flex-col bg-slate-100 text-slate-900 lg:h-dvh">
       <header className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b bg-white px-4 py-3">
         <div className="flex items-center gap-2.5">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-slate-900 text-white">
-            <BusFront className="size-5" aria-hidden="true" />
-          </span>
+          <Logo className="h-9" />
           <div className="leading-tight">
             <h1 className="font-extrabold tracking-tight">Trung tâm điều phối</h1>
             <p className="text-xs text-slate-500">SmartBus · Tuyến 8, 50, 52</p>

@@ -50,6 +50,7 @@ App dùng theo thứ tự: địa chỉ nhập trong app (**Đổi địa chỉ 
 
 - Lần đầu mở, app nói trước là điện thoại sắp hỏi quyền vị trí rồi micro, vì hai câu hỏi đó của Android không có tiếng nếu không bật TalkBack. Điện thoại đang tắt định vị thì app cũng nói trước khi hiện câu hỏi bật.
 - Ngắt lời được: app đang đọc mà bạn nói thì giọng đọc dừng để nghe; không phải lệnh thì đọc tiếp từ chỗ dừng. Tiếng của chính app lọt vào micro được lọc bỏ (`lib/barge-in.ts`). Tắt màn hình, bật TalkBack, hoặc đang đọc bằng giọng có sẵn của máy thì không ngắt bằng lời được.
+- Micro mở liên tục, kể cả sau khi app đọc xong, để không mất đầu câu trả lời. Giọng nhỏ hay ở xa được khuếch đại trước khi đưa cho bộ nhận giọng nói (`patches/expo-speech-recognition@58.2.0.patch`, lớp `VoiceGain`); nâng cấp thư viện đó thì phải làm lại bản vá.
 - Quanh đó có nhiều trạm thì app đọc từng trạm kèm khoảng cách để chọn bằng số hoặc bằng cách chạm.
 - Chọn xe xong, app chỉ đường đi bộ tới trạm, tự báo tài xế là bạn sẽ lên xe và cần giúp, rồi báo xe còn mấy phút. Chạm nút xanh để huỷ.
 - Tắt màn hình, cất máy vào túi: app vẫn chỉ đường và báo xe.

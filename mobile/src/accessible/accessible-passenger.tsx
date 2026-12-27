@@ -8,6 +8,7 @@ import { SPEECH_RATE_LABEL, type SpeechRate } from '@/lib/speech-text'
 import { withdrawRequest } from '@/lib/use-assistance'
 import { interpretCommand, interpretHeard, type HeardCommand } from '@/lib/voice-command'
 import { AccessibilityToggle } from '~/components/a11y-toggle'
+import { Logo } from '../components/logo'
 import { Button, T } from '~/components/ui'
 import { api } from '~/lib/api'
 import { useBack } from '~/lib/hooks'
@@ -205,16 +206,17 @@ export function AccessiblePassenger() {
   const endsTrip = (command: { kind: HeardCommand['kind'] }) => guiding.current && ['home', 'set-home', 'favorites', 'go'].includes(command.kind)
 
   /** With the microphone always on: people talking nearby get no answer. */
-  function overhear(text: string) {
-    if (screen.current?.(text)) return
+  function overhear(text: string): boolean {
+    if (screen.current?.(text)) return true
     const command = interpretHeard(text, awaitsPlace())
-    if (!command) return
+    if (!command) return false
     if (endsTrip(command)) {
       if (command.kind !== 'go' || command.sure) speak(SAY.stillGuiding, { remember: false })
-      return
+      return true
     }
     if (command.kind !== 'go' || command.sure) buzz()
     obey(command)
+    return true
   }
 
   function obey(command: HeardCommand) {
@@ -263,7 +265,10 @@ export function AccessiblePassenger() {
     <SafeAreaView style={{ flex: 1, backgroundColor: C.white }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottomWidth: 4, borderColor: C.foreground, paddingHorizontal: 16, paddingVertical: 10 }}>
         <AccessibilityToggle />
-        <HomeTitle key={view.name === 'home' ? 'home' : 'other'} home={view.name === 'home'} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Logo height={40} />
+          <HomeTitle key={view.name === 'home' ? 'home' : 'other'} home={view.name === 'home'} />
+        </View>
       </View>
 
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>

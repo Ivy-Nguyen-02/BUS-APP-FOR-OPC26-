@@ -1,5 +1,6 @@
-import { ArrowLeft, UserRound } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { BackLink } from '@/components/back-link'
+import { Logo } from '@/components/logo'
 
 /** Centered layout shared by the passenger sign-in and sign-up pages. */
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
@@ -14,9 +15,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
       <div className="flex flex-1 items-center justify-center px-4 pb-16">
         <div className="w-full max-w-sm">
           <div className="mb-8 flex flex-col items-center text-center">
-            <span className="mb-4 flex size-16 items-center justify-center rounded-2xl bg-passenger text-passenger-foreground shadow-lg shadow-passenger/20">
-              <UserRound className="size-9" aria-hidden="true" />
-            </span>
+            <Logo className="mb-4 h-24" />
             <h1 className="text-2xl font-extrabold tracking-tight text-balance">{title}</h1>
             <p className="mt-1.5 text-sm text-pretty text-muted-foreground">{subtitle}</p>
           </div>
